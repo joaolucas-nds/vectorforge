@@ -14,7 +14,7 @@ Os 6 tipos do Minimal saíam iguais para qualquer seed (distintos 1, formas 1, s
 - [x] `symbol` e `mark` com repertórios próprios (o mesmo gerador servia aos dois; parâmetro `kind`, como o `style` do DEC-019).
 - [x] `line` com gerador próprio (`genMinLine`); o `genDivider` não muda para os outros estilos.
 - [x] `glyph` com texto no Text→Form desenha o texto como antes; sem texto, sinal assêmico desenhado com traços (a régua vê; o `<text>` ✦ não via).
-- [ ] Roteiro visual do dono.
+- [x] Roteiro visual do dono — 1–9 ok [relatado pelo dono, 2026-11-21].
 
 ## Decisões
 - **Esqueleto por tipo:** symbol — contorno × miolo × escala × posição; mark — 7 composições × giro × escala × deslocamento; line — comprimento × 1–3 linhas × espaçamento × alinhamento × acento; grid — campo × tipo de grade; circle — 6 arranjos × direção × escala; glyph — 1–3 «letras» de traços.

@@ -65,7 +65,7 @@
 - [x] Anti-repetição no sorteio — R e Surprise escolhem, entre até 12 candidatos, o que menos repete as últimas 10 imagens (silhueta + escolhas do `pickOne`); colunas informativas `caras` e `escolhas` no `npm run seeds`. v0.11.0, DEC-022, análise `261119-ANALISE-anti-repeticao.md`. O sorteio chega a 0,2 do piso teórico; o resto é falta de caras.
 - [ ] Esqueleto nos 19 tipos dos lotes 2 e 3 (o piloto convenceu: roteiro 1–6 ok em 2026-11-17).
 - [x] Lote 5a — Minimal com esqueleto semeado nos 6 tipos (`symbol`/`mark` com repertórios próprios, `line` com gerador próprio, `glyph` assêmico sem texto). v0.12.0, DEC-023, `specs/261120-esqueleto-minimal.md`. Placar: silhueta>=25% 22/53 → 28/53.
-- [ ] Lote 5b — Orgânico com esqueleto: `spiral`, `flower`, `mandala`, `phyllotaxis` parados; `leaf`, `branch`, `wave`, `flow` variam por ruído, sem esqueleto.
+- [x] Lote 5b — Orgânico com esqueleto semeado nos 8 tipos (`mandala` com gerador próprio). v0.13.0, DEC-024, `specs/261121-esqueleto-organico.md`. Placar: silhueta>=25% 28/53 → 35/53.
 - [ ] Modificadores universais: traço tracejado/duplo/pontilhado, camadas, espelho, deformação leve por ruído.
 
 ---

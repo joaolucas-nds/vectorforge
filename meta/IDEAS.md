@@ -58,6 +58,9 @@ A sonda `../261112-sonda-ui/behave.cjs` (pasta-pai, fora do repo, 18 checagens d
 ### 2026-11-15 — `.gitattributes` fixando LF
 Ver o item do backlog do STATUS: `* text=auto eol=lf` acaba com o aviso de CRLF em toda WO e com a dúvida «o arquivo está em LF ou CRLF?» nos relatórios.
 
+### 2026-11-21 — Primeiro número do `mkRand` correlacionado com seeds baixos
+Na folha de contato do lote 5b, os seeds 1, 2, 3 e 6 deram a MESMA primeira escolha do `pickOne` em vários tipos (`flower` tulipa, `leaf` ramo, `spiral` voluta dupla). O R sorteia entre 1 e 999 e a anti-repetição filtra, então o usuário quase não vê; mas folha de contato com seeds 1–10 engana e o padrão do seed inicial (42) fica sujeito a isso. Remédio barato: descartar 1–2 números do PRNG no `mkRand` — muda TODAS as saídas (regress inteiro), então só junto com uma mudança que já regrave tudo. Gatilho: o dono notar que seeds vizinhos se parecem, ou um lote que regrave a linha de base inteira.
+
 ### 2026-11-19 — Régua de «mesma cara» que veja o motivo
 A silhueta 16×16 junta motivos diferentes no mesmo contorno (concordou com o olho em 7/16 pares; análise 261119, §5, folha `../261119-1720-CALIBRA-caras.png`). Malha fina, folga de uma célula e estrutura de elementos não passaram de 10/16. Candidatos: descritor de forma por anéis/setores (histograma radial da tinta), comparação depois de alinhar giro e escala, ou uma folha maior marcada pelo dono para escolher o limiar. Gatilho: o roteiro da anti-repetição mostrar repetição que os números não contam, ou `caras` ser cogitada como meta.
 

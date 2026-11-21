@@ -10,6 +10,14 @@
 
 ---
 
+## [0.13.0] — 2026-11-21
+### Alterado
+- **Orgânico com variedade de verdade** (F5, lote 5b, com esqueleto semeado por cima do ruído): folhas (radial, única com nervuras, par no caule, ramo, leque), espiral (disco, náutilo com septos, báculo de samambaia, voluta dupla, trio), galho (ereto, inclinado, chorão, coral, trepadeira; pontas com bolinhas ou folhinhas), flor (corola, dobrada, no caule, tulipa, ramalhete; quatro formatos de pétala), mandala (contorno, inteira ou meia, motivo por anel), filotaxia (disco, anel, girassol, oval, setor, par de cabeças), ondas (horizontal, vertical, diagonal; página, faixa ou metade) e flow field (disco, quadrado, oval, faixa, anel; três escalas de campo).
+- **`organic/mandala` com gerador próprio** (`genOrganicMandala`); até v0.12.0 era a mandala geométrica com 8 eixos. A `genMandala` não muda para o Geométrico.
+- Placar `npm run seeds`: formas>1 47/53 → 52/53, silhueta>=25% 28/53 → 35/53. Linha de base do `npm run regress` regravada para as 48 chaves `organic/*`; os outros estilos não mudam.
+
+---
+
 ## [0.12.0] — 2026-11-20
 ### Alterado
 - **Minimal com variedade de verdade** (F5, lote 5a, com esqueleto semeado): símbolo (contorno círculo, quadrado, triângulo, hexágono, arco aberto ou nenhum × miolo raios, cruz, anel, ponto, meia-lua ou barra × escala × posição), marca (círculos sobrepostos, círculo no quadrado, quartos de círculo, barras escalonadas, chevrons, meio cheio, arco sobre ponto; girada e deslocada), linha (comprimento, 1–3 linhas, alinhamento, acento), grade (página, quadrado, círculo, faixa ou coluna × linhas, pontos, células ou tijolos), círculos (concêntricos, tangentes, fileira, sobrepostos, órbita, pilha, em quatro direções). Até v0.11.0 os 6 tipos saíam iguais para qualquer seed.

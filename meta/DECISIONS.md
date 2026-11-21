@@ -593,4 +593,26 @@ O dono escolheu a frente A, Minimal + Orgânico com esqueleto [relatado pelo don
 - Pior caso (canvas 400): `grid` 41,4 KB. `dist` 108,1 → 115,8 KB.
 - Resta o Orgânico (lote 5b) e o esqueleto nos 19 tipos dos lotes 2 e 3.
 
+---
+
+## DEC-024 — Lote 5b da F5: Orgânico com esqueleto semeado
+**Data:** 2026-11-21 · **Status:** aceita
+
+### Contexto
+Segunda metade da frente A [relatado pelo dono, 2026-11-20 e 2026-11-21]. `spiral`, `flower`, `mandala` e `phyllotaxis` marcavam silhueta 0% (1 cara); `leaf`, `branch`, `wave` e `flow` variavam pelo ruído dentro do mesmo contorno (12–27%). `organic/mandala` reusava a `genMandala` geométrica, que também serve ao Geométrico (com `vary`), ao fallback do dispatcher e ao Text→Form vazio.
+
+### Decisão
+1. **Esqueleto semeado nos 8 tipos** — arranjo, hábito de crescimento, composição, envelope, orientação, escala — por cima do ruído Simplex, que segue dando a textura.
+2. **`genOrganicMandala` própria;** a `genMandala` não muda (o regress confere: 0 chaves fora de `organic/*`).
+3. **Identidade:** curvas, crescimento, nada de quina reta; os sliders mantêm o papel (Complexity = densidade, Symmetry = repetição radial).
+
+### Alternativas consideradas
+- **Passar `vary` à `genMandala` no Orgânico** — rejeitada: a mandala continuaria geométrica (mesma lição do lote 4, DEC-021).
+- **Só trocar o contorno da mandala dentro do mesmo disco** — medida e descartada: 4 contornos deram silhueta 10%; o que move a miniatura é escala, proporção e forma aberta (meia mandala).
+
+### Consequências
+- Placar: formas>1 47/53 → 52/53, silhueta>=25% 28/53 → 35/53; silhueta do Orgânico 37–73%. Regress: exatamente 48 chaves mudaram, todas `organic/*`.
+- Pior caso (canvas 400): `flow` 105,2 KB; o resto ≤ 56,2 KB. `dist` 115,8 → 124,3 KB.
+- Frente A concluída. Restam na F5 os 18 tipos dos lotes 2 e 3 abaixo de 25%.
+
 
