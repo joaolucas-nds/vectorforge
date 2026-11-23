@@ -12,7 +12,7 @@
 - [x] Identidade do Orgânico: curvas, crescimento, ruído; nada de quina reta — folhas de contato `../261121-lote5b-organico-10-seeds.png` e `../261121-lote5b-flower-spiral-12.png`.
 - [x] Pior caso (Complexity 0,95 · Symmetry 1, canvas 400) ≤ 120 KB: `flow` 105,2 KB; o resto ≤ 56,2 KB.
 - [x] `organic/mandala` com gerador próprio (`genOrganicMandala`); a `genMandala` não muda para o Geométrico, o fallback e o Text→Form.
-- [ ] Roteiro visual do dono.
+- [x] Roteiro visual do dono — 1–9 ok [relatado pelo dono, 2026-11-23].
 
 ## Decisões
 - **Esqueleto por tipo:** leaf — arranjo (radial · única · par · ramo · leque) × formato; spiral — composição (disco · náutilo · báculo · voluta dupla · trio) × sentido; branch — hábito (ereto · inclinado · chorão · coral · trepadeira) × remate; flower — forma (corola · dobrada · no caule · tulipa · ramalhete) × pétala; mandala — contorno × forma (inteira · meia) × escala × motivo por anel; phyllotaxis — envelope (disco · anel · girassol · oval · setor · par) × perfil do ponto × escala; wave — orientação × extensão × comprimento de onda; flow — envelope × escala do campo.
