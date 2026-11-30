@@ -27,13 +27,17 @@ Leia `meta/CEREBRO.md` → o doc de contexto do projeto (ex.: `meta/CONTEXT.md`)
 
 ## Push e relatório — nesta ordem, sempre
 - **Verde** (validação passou, ou WO só de doc com o `git diff` conferido) → `add`, `commit` e **`push`, sem perguntar.** Não peça permissão para o que já está decidido.
-- **Vermelho** (validação falhou, âncora não encontrada, `git diff` com arquivo fora do previsto) → **não commite e não empurre.** E **não pergunte em prosa** («posso dar push?») — pergunta escrita no meio do texto passa despercebida. Feche com um **menu numerado** de saídas reais, a recomendada em **1** — ex.: `1) corrigir <o quê> e revalidar (recomendado)  2) reverter as edições  3) commitar local, sem push  4) empurrar assim mesmo`.
+- **Vermelho** (validação falhou, âncora não encontrada, `git diff` com arquivo fora do previsto) → **não commite e não empurre.** E **não pergunte em prosa** («posso dar push?») — pergunta escrita no meio do texto passa despercebida. Feche com um **menu de opções** pela ferramenta `AskUserQuestion`, com saídas reais e a recomendada em primeiro, marcada `(Recomendado)` — ex.: corrigir <o quê> e revalidar (recomendado) · reverter as edições · commitar local, sem push · empurrar assim mesmo. Sem a ferramenta, caia no menu numerado em texto e diga que caiu no fallback (as skills `apply-wo` e `wrap` dizem o mesmo).
 - **O relatório é o ÚLTIMO passo** — só depois de resolvido o push. Ele diz o que de fato aconteceu: empurrado (com o hash), não empurrado (com o motivo), ou aguardando a escolha do menu. **Relatório escrito antes da decisão conta metade da história** e vira mentira assim que o push sai; se a escolha chegar depois, **reescreva o relatório**, não deixe a versão velha valendo.
 
 ## Relatório em arquivo (sempre, sem pedir)
 - Ao fechar QUALQUER tarefa (`/apply-wo` ou `/wrap`), grave o MESMO relatório também em `../AAMMDD-HHMM-code-<slug>-<ato>-<alvo>.txt` — pasta-PAI do repo, fora do versionamento. **`<slug>`** = nome curto do projeto (a pasta-pai costuma ser compartilhada por vários repos). **`<ato>`** = vocabulário FECHADO: `apply` · `wrap` · `probe` · `explore` — nada fora desta lista. **`<alvo>`** = a WO (`wo0108`) quando houver uma; senão, duas ou três palavras com hífen sobre o que foi feito (`teto-narrative`). Exemplo: `260903-2011-code-kcm-apply-wo0108.txt`. O nome existe para responder «qual relatório trata do quê» sem abrir nenhum deles.
 - Exige `permissions.additionalDirectories` no `.claude/settings.json`. Se a escrita for negada, DIGA e siga — o relatório no chat continua sendo a entrega.
 - **Para desligar:** apague esta seção. O relatório no chat não muda.
+
+## Auditoria das instruções (depois de um update do kit)
+- Depois de fundir um pacote do KCM, ou de trocar de modelo, rode `/doctor prompt-audit .` (também `/checkup prompt-audit`; Claude Code 2.1.283 ou mais novo). Ele lê este `CLAUDE.md`, as regras, as skills e os comandos, aponta instrução velha, referência a arquivo ou comando que não existe e contradição, e **propõe** a edição sem aplicar: a proposta vira WO como qualquer outra.
+- Ele não lê o `meta/CEREBRO.md` nem o `meta/GUIA-DO-KIT.md`, que não são arquivos do Code: para esses, a rede continua sendo a varredura do merge.
 
 ## Config (modelo × esforço)
 - WO com diff exato já validado → **Sonnet**, esforço proporcional (mecânico = baixo/médio).

@@ -615,4 +615,29 @@ Segunda metade da frente A [relatado pelo dono, 2026-11-20 e 2026-11-21]. `spira
 - Pior caso (canvas 400): `flow` 105,2 KB; o resto ≤ 56,2 KB. `dist` 115,8 → 124,3 KB.
 - Frente A concluída. Restam na F5 os 18 tipos dos lotes 2 e 3 abaixo de 25%.
 
+---
+
+## DEC-025 — Merge do Kit de Contexto v1.135.0 → v1.162.1
+**Data:** 2026-11-25 · **Status:** aceita
+
+### Contexto
+O projeto estava no kit v1.135.0 (carimbos do CEREBRO, das 3 skills e do modelo de WO). Chegou na pasta-pai o pacote `261125-kcm-update-dev-v1.162.1/` (nicho Desenvolvimento; modos: Code sim, ASU, compartilhado e skills-do-nicho não). O pacote v1.151.0 de 2026-11-18 não foi fundido: o dono o tirou da pasta-pai [relatado pelo dono, 2026-11-25], e o v1.162.1 contém as mudanças dele. O pacote foi gerado com o perfil em branco (nome e sistema operacional vazios); o dono escolheu seguir com ele e transplantar os dois campos (opção B, 2026-11-25), em vez de regerar.
+
+### Decisão
+1. **CEREBRO e Instruções fundidos sobre o pacote** — a base é o arquivo do pacote. Transplantados do vivo: os 8 itens de «Técnicas específicas deste projeto», o nome `HISTORICO.md`, a nota do CMD em «Commit pronto ao final» e a seção «Ambiente (sistema operacional)»; nas Instruções, o título «Projeto: Vectorforge», `HISTORICO.md` e a linha do Windows. Do pacote saíram só as 2 linhas que os transplantes substituem em cada arquivo (no CEREBRO, o marcador vazio de «Técnicas» e a linha `HISTORY.md` da tabela; nas Instruções, o título genérico e a linha `HISTORY.md`). Instruções: 5.515 → 5667 caracteres (`LC_ALL=C.UTF-8 wc -m`).
+2. **`meta/GUIA-DO-KIT.md` novo, do kit, inteiro.** As quatro seções que saíram do CEREBRO (template-update, canal de reserva, sonda e correspondência) moram nele; nenhuma tinha linha própria deste projeto (conferido frase a frase: das 899 frases do CEREBRO vivo, 740 ficam no resultado, 147 estão só no GUIA e 12 são texto antigo do kit que o pacote reescreveu).
+3. **Skills, modelo de WO e LOG-TEMPLATE do pacote**, com uma exceção local: a skill `wrap` cita `INSTRUCOES-PROJETO.md` (nome vivo, DEC-012).
+4. **Linhas revogadas do manifesto (4 termos):** nenhuma instrução viva com o comportamento revogado; 34 linhas de grep, todas justificadas (relato, contraste, termo do produto ou texto igual ao do pacote).
+5. **Desvios registrados:** `.flatdropignore` não volta (FlatDrop descontinuado, DEC-012); `SETUP.md` não é criado (o README cobre o ambiente); o `CLAUDE.md` mantém os comandos reais deste projeto e alinha o fecho vermelho às skills — cartão `AskUserQuestion`, menu numerado só como reserva —, ao contrário do `CLAUDE.md` do pacote, que ainda manda «menu numerado».
+
+### Alternativas consideradas
+- **Regerar o pacote com o perfil preenchido** — o remédio que o manifesto recomenda; o dono preferiu transplantar, porque são 2 campos e nenhum outro arquivo gerado aqui depende deles.
+- **Fundir partindo do vivo** — rejeitada pela regra do pacote: partir do vivo só soma (o merge não sabe subtrair), e o projeto estava 27 versões atrás.
+
+### Consequências
+- Carimbos do kit (CEREBRO, GUIA, 3 skills, modelo de WO) em v1.162.1.
+- O CEREBRO vai de 106.955 para 94033 bytes: as quatro seções movidas estão no GUIA.
+- O CONTEXT ganha «Build e validação», que a seção nova «A rede deste projeto» do CEREBRO procura lá.
+- O merge fecha quando o dono colar as Instruções fundidas no painel do Projeto; até lá, o painel segue com o texto anterior.
+
 

@@ -16,3 +16,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 
+# o Claude Code cria e enche de caminhos desta maquina; e do usuario, nao do projeto (DEC-025)
+.claude/settings.local.json
+

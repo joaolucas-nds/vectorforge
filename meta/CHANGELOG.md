@@ -6,7 +6,8 @@
 ---
 
 ## [Não lançado]
-*(vazio)*
+### Alterado
+- **Método de trabalho (só tooling/docs, sem mudança no produto):** Kit de Contexto v1.135.0 → v1.162.1 — CEREBRO e Instruções fundidos sobre o pacote; `meta/GUIA-DO-KIT.md` novo (referência do kit lida sob demanda: template-update, canal de reserva, sonda, correspondência); skills `apply-wo`/`wrap`/`sondar`, modelo de WO e LOG-TEMPLATE do pacote; `.claude/settings.json` com comandos só de leitura; `.gitignore` com `.claude/settings.local.json`; CONTEXT com «Build e validação». Ver DEC-025.
 
 ---
 

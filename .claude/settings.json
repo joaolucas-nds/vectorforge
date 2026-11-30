@@ -1,11 +1,37 @@
 {
   "permissions": {
     "allow": [
-      "Read", "Write", "Edit", "Grep", "Glob",
-      "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git add:*)", "Bash(git commit:*)", "Bash(git push:*)",
-      "Bash(npm ci:*)", "Bash(npm run build:*)", "Bash(npm run regress:*)", "Bash(npm run seeds:*)", "Bash(node scripts/seeds.mjs:*)", "Bash(node scripts/regress.mjs:*)", "Bash(date:*)"
+      "Read",
+      "Write",
+      "Edit",
+      "Grep",
+      "Glob",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(npm ci:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run regress:*)",
+      "Bash(npm run seeds:*)",
+      "Bash(node scripts/seeds.mjs:*)",
+      "Bash(node scripts/regress.mjs:*)",
+      "Bash(date:*)",
+      "Bash(git show:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git cat-file:*)",
+      "Bash(sha1sum:*)",
+      "Bash(wc:*)",
+      "Bash(grep:*)",
+      "Bash(head:*)"
     ],
-    "deny": ["Bash(rm -rf:*)"],
-    "additionalDirectories": ["../"]
+    "deny": [
+      "Bash(rm -rf:*)"
+    ],
+    "additionalDirectories": [
+      "../"
+    ]
   }
 }

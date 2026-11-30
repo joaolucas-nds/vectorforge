@@ -33,6 +33,18 @@ VectorForge é um gerador procedural de arte vetorial que roda inteiramente no b
 
 ---
 
+## Build e validação (a rede deste projeto)
+
+> Lida pela seção «A rede deste projeto» do CEREBRO. Os comandos e as regras de uso estão no `CLAUDE.md` («Build / validação») e em «Técnicas específicas» do CEREBRO; aqui fica só o mapa.
+
+- **Rede automática:** `npm run regress` — compara todas as combinações estilo×tipo com a linha de base e sai 1 se uma saída antiga mudou (DEC-014). `npm run seeds` — catraca de variedade por tipo; sai 1 se algum tipo PERDER variedade (DEC-017, meta de silhueta em DEC-020).
+- **Linha de base:** `scripts/regress-baseline.json` e `scripts/seeds-baseline.json`, regravadas com `-- --update` no MESMO commit da mudança intencional.
+- **Build:** `npm run build` gera `dist/vectorforge.html` (versionado, DEC-010). Conferência do artefato: `grep -c "//__SCRIPT__" dist/vectorforge.html` = 0 (Armadilha 9) — o regress e o seeds testam `src/`, não o `dist/`.
+- **Na tela, pelo dono:** todo gerador novo ou ajustado pede roteiro visual do dono; nenhum instrumento vê aparência.
+- **O que o ambiente do chat não roda:** o navegador de verdade. O chat roda as sondas jsdom da pasta-pai (`../261112-sonda-ui/`) sobre o `dist`; o resto é roteiro do dono.
+
+---
+
 ## Estrutura do Projeto
 
 ```

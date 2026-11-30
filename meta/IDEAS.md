@@ -151,6 +151,9 @@ O usuário trouxe, como adendo direto nas instruções (não como atualização 
 ### 2026-11-11 — Merge v1.135.0 num projeto ~40 versões atrás, com troca ASU→Code
 Três observações do merge: (1) o manifesto listava 4 linhas revogadas, mas a varredura pelo fato achou 51 linhas afetadas, quase todas o par «sessão/turno» espalhado em CEREBRO, Instruções, STATUS, CONTEXT, LOG-TEMPLATE e GLOSSARY — o «número é piso» do manifesto se confirmou; (2) a skill `wrap` do pacote cita `INSTRUCOES-DO-PROJETO.md` por nome fixo — projeto com outro nome precisa especializar a skill (feito aqui); seria mais robusto a skill dizer «o arquivo de Instruções do projeto (ver CLAUDE.md)»; (3) migrar de modo deixou artefatos do modo antigo fora do repo (backups do aplicador ASU na pasta-pai) que nenhum template cobre — vale o manifesto lembrar de procurar sobras de ferramenta FORA do repo também. Desvios registrados em DEC-012: nomes `INSTRUCOES-PROJETO.md` e `HISTORICO.md` mantidos; `.flatdropignore` dispensado.
 
+### 2026-11-25 — Merge v1.162.1: três defeitos do próprio pacote
+(1) O `CLAUDE.md` do pacote manda fechar o vermelho com «menu numerado»; as skills `apply-wo` e `wrap` do MESMO pacote mandam o cartão `AskUserQuestion` e chamam o menu numerado de reserva — o Code lê os dois. Aqui o `CLAUDE.md` foi alinhado às skills (DEC-025). (2) As skills `apply-wo` e `wrap` do pacote ainda usam «sessão» onde a revogação v1.106.0 manda «conversa» («o bloco da sessão anterior», «o que a próxima sessão lê»): o manifesto revoga um par de palavras que o texto do próprio kit mantém. (3) O pacote saiu com o perfil em branco (nome e sistema operacional): sem o SO, o CEREBRO gerado perde a seção «Ambiente» e as Instruções a linha do Windows, sem nenhum aviso no arquivo gerado. O manifesto manda perguntar, e o dono escolheu transplantar; o gerador poderia recusar gerar sem o campo, ou carimbar «SO não informado» no próprio CEREBRO.
+
 ---
 
 ## 📮 Feedback para o ASU *(encerrado em 2026-11-11 — ASU descontinuado, DEC-012; mantido como histórico)*
@@ -168,3 +171,7 @@ O guia já é rigoroso sobre indentação exata; vale adicionar nota explícita 
 
 ### 2026-07-24 — Confirmação prática: acentuação em português também quebra âncora, não só símbolos
 Ao gerar a instrução para DEC-011, escrevi uma âncora com "correc" (sem cedilha) esperando que ela fosse prefixo de "correções" — mas "correções" é c-o-r-r-e-**ç**-õ-e-s: o "ç" vem logo depois do "e", não existe um "c" puro ali. A âncora falhou silenciosamente na validação local (0 matches) até eu inspecionar caractere a caractere. Isso é uma instância nova do padrão já registrado em 2026-06-30 (âncoras não-ASCII), mas mostra que o risco não é só de símbolos "exóticos" (setas, box-drawing) — palavras comuns em PT-BR com acento/cedilha têm o mesmo problema, e são muito mais fáceis de "achar que é ASCII" porque visualmente parecem uma palavra normal. Reforça a sugestão: para qualquer projeto com docs em PT-BR, vale o ASU (ou o gerador da instrução) sinalizar quando uma âncora contém um caractere fora do intervalo ASCII básico, independente de "parecer" um símbolo especial ou uma letra acentuada comum.
+
+---
+
+> **Fim do IDEAS.** Acréscimo entra sob o título da seção certa, nunca aqui embaixo: o fim do arquivo é a seção de feedback (aqui, o histórico encerrado do ASU), e o que cai nela se perde do lugar dele.
