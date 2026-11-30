@@ -640,4 +640,28 @@ O projeto estava no kit v1.135.0 (carimbos do CEREBRO, das 3 skills e do modelo 
 - O CONTEXT ganha «Build e validação», que a seção nova «A rede deste projeto» do CEREBRO procura lá.
 - O merge fecha quando o dono colar as Instruções fundidas no painel do Projeto; até lá, o painel segue com o texto anterior.
 
+---
+
+## DEC-026 — Método C e merge do Kit v1.162.1 → v1.170.0
+**Data:** 2026-11-30 · **Status:** aceita — **emenda DEC-012** na divisão das raias
+
+### Contexto
+Duas cartas do KCM (2026-11-27 e 2026-11-28) trouxeram os pacotes v1.169.0 e v1.170.0; a segunda substitui a primeira, que não foi fundida. O v1.170.0 vem com um `_DELTA.md` (v1.162.1 → v1.170.0, mesmo nicho, modos e perfil): 23 arquivos, 8 com mudança, 115 linhas. O pacote traz o **método C** (kit v1.168.0) como proposta, a fundir só com o sim do dono. Até aqui vigorava a divisão de DEC-012: o chat escrevia inteiros CEREBRO, CONTEXT, Instruções e GLOSSARY, e STATUS, DECISIONS e IDEAS mudavam por WO com âncora, aplicada pelo Code.
+
+### Decisão
+1. **Método C adotado** [relatado pelo dono, 2026-11-30: «Método C: adotado, funda o v1.170.0 inteiro»]. O chat grava na pasta tudo o que entra no commit — código e documentos, STATUS e DECISIONS inclusive — por troca exata (script, ocorrência única, sobre o arquivo lido do disco no turno); arquivo novo vai inteiro. A WO só existe quando se paga — passo que o chat não roda, git arriscado, lote grande, ou `.claude/` — e vem na forma «conferência»: o Code confere inventário, sha1, `numstat` e o diff inteiro, gera o build, valida, commita e empurra, e não escreve em doc. Fora disso, o dono versiona pelo bloco de git (`git -C "<pasta do repo>"` em cada linha).
+2. **Alarme permanente:** um erro que chegue a um commit, ou duas WOs seguidas paradas por conteúdo, suspende o método — a seguinte vai na forma «edições» e o dono decide. Contador no STATUS («Em progresso», linha do Kit).
+3. **Merge do v1.170.0 pelo `_DELTA.md`**, por fusão de três vias (base = pacote v1.162.1 arquivado; outro lado = pacote v1.170.0; vivo = o repositório). 6 conflitos, todos resolvidos sem pergunta: o nome do projeto (fica «VectorForge»/«Vectorforge»), o fecho vermelho do `CLAUDE.md` (fica o do pacote, que agora diz o mesmo que o nosso), o nome `INSTRUCOES-PROJETO.md` na skill `wrap` (fica o vivo, DEC-012), a lista do `allow` (união: o pacote + `npm`/`node` deste projeto), o parágrafo «Commit pronto» e a linha do Windows (ficam os do pacote). A seção «Ambiente», que agora vem no pacote, tinha entrado duplicada: fica a do pacote, na posição dele. O CEREBRO resultante é o pacote v1.170.0 mais exatamente os transplantes deste projeto (os 8 itens de «Técnicas» e o nome `HISTORICO.md`); os títulos `##` do CEREBRO e das Instruções batem com os do pacote.
+4. **Varredura da troca de método:** 4 pontos vivos ainda descreviam o método antigo — 3 no CONTEXT (fluxo de trabalho, raias, arquivos críticos) e 1 no GLOSSARY (a skill `wrap` com «append») —, trocados; o GLOSSARY ganha «Método C» e a WO com as duas formas.
+
+### Alternativas consideradas
+- **Manter «doc por WO» e fundir o v1.170.0 sem o método C** — oferecida ao dono com o desvio registrado; recusada por ele. O argumento a favor era o segundo par de olhos do Code ao posicionar cada âncora; no C ele vira a conferência de inventário, sha1 e diff inteiro.
+- **Fundir o v1.169.0 e depois o v1.170.0** — desnecessário: o v1.170.0 o substitui (carta 02).
+
+### Consequências
+- Ciclo só de doc deixa de custar uma sessão do Code: vira bloco de git do dono. Lote de código continua por WO (build, regress e seeds no Windows), na forma «conferência».
+- O merge desta DEC já vai por WO de conferência (WO 0021: lote grande e `.claude/`).
+- Carimbos do kit (CEREBRO, GUIA, 3 skills, modelo de WO) em v1.170.0. Instruções: 5.667 → 5.663 caracteres.
+- O merge fecha quando o dono colar as Instruções no painel do Projeto.
+
 

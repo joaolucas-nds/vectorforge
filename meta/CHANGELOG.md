@@ -8,6 +8,7 @@
 ## [Não lançado]
 ### Alterado
 - **Método de trabalho (só tooling/docs, sem mudança no produto):** Kit de Contexto v1.135.0 → v1.162.1 — CEREBRO e Instruções fundidos sobre o pacote; `meta/GUIA-DO-KIT.md` novo (referência do kit lida sob demanda: template-update, canal de reserva, sonda, correspondência); skills `apply-wo`/`wrap`/`sondar`, modelo de WO e LOG-TEMPLATE do pacote; `.claude/settings.json` com comandos só de leitura; `.gitignore` com `.claude/settings.local.json`; CONTEXT com «Build e validação». Ver DEC-025.
+- **Método de trabalho (só tooling/docs):** Kit v1.162.1 → v1.170.0, fundido pelo `_DELTA.md`, e adoção do método C — o chat grava tudo por troca exata; WO só quando se paga, na forma «conferência»; bloco de git com `git -C`. `meta/GUIA-DO-KIT.md` ganha «Análise antes do compromisso — como escrever», «Refino das Instruções — como refinar» e «Método C — a WO de conferência e o bloco». Ver DEC-026.
 
 ---
 

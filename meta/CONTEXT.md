@@ -96,7 +96,7 @@ vectorforge/
 └── README.md                    # apresentação pública: o que é, como abrir (Pages), estilos, dev
 ```
 
-**Fluxo de trabalho a partir de agora:** editar arquivos em `src/` (nunca `dist/vectorforge.html` diretamente — seria sobrescrito no próximo build), rodar `npm run build` (ou deixar `npm run watch` rodando), testar `dist/vectorforge.html` no browser. Código é editado pelo Claude Code direto em `src/`; mudança de doc grande chega por WO (`meta/workorders/`, `/apply-wo`).
+**Fluxo de trabalho a partir de agora:** editar arquivos em `src/` (nunca `dist/vectorforge.html` diretamente — seria sobrescrito no próximo build), rodar `npm run build` (ou deixar `npm run watch` rodando), testar `dist/vectorforge.html` no browser. Desde 2026-11-30 vale o método C (DEC-026): o chat grava código e documentos na pasta por troca exata e testa numa cópia do HEAD; o Claude Code gera o build, confere, valida e publica pela WO de conferência quando ela se paga (`meta/workorders/`, `/apply-wo`); fora disso, o dono versiona pelo bloco de git.
 
 ---
 
@@ -134,7 +134,7 @@ doGen()                                    [src/core/generate.js]
 - **Seed para reproducibilidade** — `mkRand(seed)` retorna closure PRNG; seed igual = arte igual. Ver DEC-003.
 - **`outerHTML` replacement para atualizar o canvas** — necessário para trocar `viewBox`; requer re-query pós-replace. Ver DEC-004.
 - **Modo draw (freehand) acumula `<g>` no SVG existente** — não regera; é aditivo por design. Ver DEC-005.
-- **Duas raias: chat (planeja, autora CEREBRO/CONTEXT/Instruções/GLOSSARY e WOs) e Claude Code (código, build, append em STATUS/DECISIONS/CHANGELOG, aplica WOs, commita).** ASU descontinuado. Ver DEC-012 (substitui DEC-007/008/009).
+- **Duas raias, método C: o chat grava tudo o que entra no commit — código e documentos, STATUS e DECISIONS inclusive — por troca exata; o Claude Code gera o build, confere, valida, commita e empurra quando a WO se paga, e escreve só o relatório na pasta-pai.** ASU descontinuado. Ver DEC-012 (substitui DEC-007/008/009) e DEC-026.
 - **Bundle IIFE + `window` explícito para handlers `onclick=""`** — o bundler não vaza funções para o escopo global como um `<script>` clássico fazia; `main.js` expõe a lista fixa de funções que o HTML referencia inline. Ver DEC-010 e Armadilha 8.
 
 ---
@@ -197,7 +197,7 @@ Todo gerador segue a assinatura `gen*(cx, cy, sz, comp, sym, rnd, SO, FG, [FG2],
 - **`dist/vectorforge.html`** — o arquivo que o usuário efetivamente abre (e que o GitHub Pages serve). Versionado no Git — ver DEC-010. Nunca editar à mão.
 - **`index.html`** (raiz) — redirect para `dist/vectorforge.html`, existe só por causa do GitHub Pages. Não confundir com `src/index.html` (o template do build).
 - **`scripts/build.js`** — lógica de bundling + inlining. Mudar com cuidado.
-- **`meta/CEREBRO.md`, `INSTRUCOES-PROJETO.md`, `CLAUDE.md` e `.claude/`** — comportamento do assistente e permissões do Code. CEREBRO/Instruções mudam pelo chat (arquivo inteiro); `.claude/settings.json` nunca pelo próprio Code (ver CEREBRO).
+- **`meta/CEREBRO.md`, `INSTRUCOES-PROJETO.md`, `CLAUDE.md` e `.claude/`** — comportamento do assistente e permissões do Code. CEREBRO/Instruções mudam pelo chat (troca exata; o painel do Projeto recebe a cópia das Instruções); `.claude/settings.json` nunca pelo próprio Code (ver CEREBRO).
 
 ---
 

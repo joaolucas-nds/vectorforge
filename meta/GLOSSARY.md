@@ -68,8 +68,9 @@
 - **esbuild** — bundler JS/CSS usado só em tempo de desenvolvimento (devDependency); não é dependência de runtime do app entregue.
 - **IIFE (Immediately Invoked Function Expression)** — formato de bundle escolhido (`format: 'iife'` no esbuild) para que o JS bundlado se comporte como o `<script>` clássico original (execução síncrona, sem defer de módulo). Funções declaradas dentro do IIFE não vazam para `window` automaticamente — por isso `main.js` expõe explicitamente as usadas em `onclick=""` inline (ver Armadilha 8 no CONTEXT.md).
 - **ASU** *(descontinuado em 2026-11-11, DEC-012)* — Atualizador Automático de Scripts; aplicava patches YAML (`AAMMDD-asuNNNN.yaml`) em `src/` e em anexos de DECISIONS/CONTEXT. Mantido aqui porque DEC-007/008/009 e os logs antigos o citam.
-- **WO (work order)** — ordem de trabalho do chat para o Claude Code, em `meta/workorders/AAMMDD-woNNNN-desc.md`, aplicada com `/apply-wo`. Âncora exata ou para e reporta.
-- **`/apply-wo` · `/wrap` · `/sondar`** — skills do Claude Code em `.claude/skills/`: aplicar WO; fechar a tarefa (append em STATUS/DECISIONS, log, commit, push, relatório); passada exploratória que devolve candidatos, não veredito.
+- **WO (work order)** — ordem de trabalho do chat para o Claude Code, em `meta/workorders/AAMMDD-woNNNN-desc.md`, aplicada com `/apply-wo`, e só quando se paga (CEREBRO, «Desenvolvimento no Claude Code»). Duas formas: **conferência** (método C, a padrão: o chat já gravou tudo; o Code confere inventário, sha1 e diff, gera o build, commita e empurra) e **edições** (âncora exata ou para e reporta; volta quando o alarme do método C dispara, ou sem a pasta).
+- **`/apply-wo` · `/wrap` · `/sondar`** — skills do Claude Code em `.claude/skills/`: aplicar WO; fechar a tarefa (STATUS rolante, DECISIONS que só cresce, log, commit, push, relatório); passada exploratória que devolve candidatos, não veredito.
+- **Método C** — divisão das raias desde 2026-11-30 (DEC-026): o chat grava tudo por troca exata; a WO, na forma «conferência», só confere e publica; o resto versiona pelo bloco de git do dono, com `git -C`. Alarme no STATUS: um erro que chegue a um commit, ou duas WOs seguidas paradas por conteúdo, suspende o método.
 - **Relatório de trabalho** — `../AAMMDD-HHMM-code-vectorforge-<ato>-<alvo>.txt` na pasta-pai, gravado pelo Code ao fechar qualquer tarefa.
 
 ## Identificadores
