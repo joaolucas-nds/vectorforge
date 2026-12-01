@@ -6,7 +6,14 @@
 ---
 
 ## [Não lançado]
+*(vazio)*
+
+---
+
+## [0.14.0] — 2026-12-01
 ### Alterado
+- **Art Deco e Geométrico com variedade de forma** (F5, lote B1, esqueleto semeado nos 8 tipos que estavam abaixo de 25%): canto em 5 arranjos (único, par, oposto, os quatro cantos de uma moldura, dois de costas no centro); divisores com comprimento e linhas semeados (inteiro, curto, três linhas, escalonado, partido; no Geométrico também corrente sem linha e ziguezague); molduras numa caixa (página, recuada, retrato, paisagem, quadrada; no Geométrico também anel circular) e com parte semeada (completa, só os cantos, só as barras); ornamento com escala e proporção (igual, alta, larga); estrela em 5 arranjos (única, constelação, trio, rosa-dos-ventos, emoldurada); tesselação num campo (página, círculo, losango, faixa, moldura, arco) com escala da célula.
+- Placar `npm run seeds`: silhueta>=25% 35/53 → 43/53. Linha de base do `npm run regress` regravada para as 46 chaves dos 8 tipos; Barroco, Vitoriano, `artdeco/pattern` e o Islâmico não mudam. Ver DEC-027.
 - **Método de trabalho (só tooling/docs, sem mudança no produto):** Kit de Contexto v1.135.0 → v1.162.1 — CEREBRO e Instruções fundidos sobre o pacote; `meta/GUIA-DO-KIT.md` novo (referência do kit lida sob demanda: template-update, canal de reserva, sonda, correspondência); skills `apply-wo`/`wrap`/`sondar`, modelo de WO e LOG-TEMPLATE do pacote; `.claude/settings.json` com comandos só de leitura; `.gitignore` com `.claude/settings.local.json`; CONTEXT com «Build e validação». Ver DEC-025.
 - **Método de trabalho (só tooling/docs):** Kit v1.162.1 → v1.170.0, fundido pelo `_DELTA.md`, e adoção do método C — o chat grava tudo por troca exata; WO só quando se paga, na forma «conferência»; bloco de git com `git -C`. `meta/GUIA-DO-KIT.md` ganha «Análise antes do compromisso — como escrever», «Refino das Instruções — como refinar» e «Método C — a WO de conferência e o bloco». Ver DEC-026.
 

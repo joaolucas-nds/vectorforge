@@ -10,15 +10,38 @@ import { state, PALETTES } from '../core/state.js';
 
 export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
   const parts = [];
-  parts.push(`<line x1="${x + 16}" y1="${f(cy)}" x2="${w - 16}" y2="${f(cy)}" ${SO}/>`);
+  // F5 lote B1 (DEC-027): no Art Deco e no Geométrico a linha-base deixou de ser comum — o seed escolhe
+  // o ESQUELETO do divisor (comprimento, quantas linhas, escalonado, partido, corrente). Nos outros
+  // estilos ela continua a mesma, desenhada primeiro, como sempre (o regress confere).
+  const skel = style === 'artdeco' || style === 'geo' || style === 'geometric';
+  if (!skel) parts.push(`<line x1="${x + 16}" y1="${f(cy)}" x2="${w - 16}" y2="${f(cy)}" ${SO}/>`);
   const cx = w / 2;
+  /** Esqueleto do divisor: devolve a meia-largura útil (onde cabem as peças laterais) e o fator de escala do miolo. */
+  const skeleton = (layouts) => {
+    const layout = pickOne(layouts, rnd);
+    const k = pickOne([0.8, 1, 1.5], rnd);
+    const full = (w - 32 - x) / 2;
+    const ln = (x1, x2, yy) => parts.push(`<line x1="${f(x1)}" y1="${f(yy)}" x2="${f(x2)}" y2="${f(yy)}" ${SO}/>`);
+    let half = full;
+    if (layout === 'full') ln(cx - full, cx + full, cy);
+    else if (layout === 'short') { half = full * 0.5; ln(cx - half, cx + half, cy); }
+    else if (layout === 'stack') { for (const dy of [-34, 0, 34]) ln(cx - full * (dy ? 0.8 : 1), cx + full * (dy ? 0.8 : 1), cy + dy); }
+    else if (layout === 'tiered') { half = full * 0.9; ln(cx - half, cx + half, cy); for (const s of [-1, 1]) { ln(cx - full * 0.6, cx + full * 0.6, cy + s * 26); ln(cx - full * 0.3, cx + full * 0.3, cy + s * 52); } }
+    else if (layout === 'split') { half = full * 0.8; for (const s of [-1, 1]) ln(cx + s * full * 0.32, cx + s * half, cy); }
+    else if (layout === 'chain') half = full * 0.92; // sem linha: as peças laterais seguem até a ponta
+    else if (layout === 'zigzag') { const n = 24, a = 7; parts.push(`<polyline points="${Array.from({ length: n + 1 }, (_, i) => `${f(cx - full + i * 2 * full / n)},${f(cy + (i % 2 ? a : -a))}`).join(' ')}" ${SO}/>`); }
+    return { layout, half, k };
+  };
 
   if (style === 'artdeco') {
     // F5 lote 2 (DEC-018): o seed escolhe o miolo (losango · leque · zigurate), as peças
-    // laterais (retângulos · chevrons · barras que afinam) e se há filetes extras
+    // laterais (retângulos · chevrons · barras que afinam) e se há filetes extras.
+    // Lote B1 (DEC-027): por baixo, o esqueleto (comprimento · três linhas · escalonado · partido) e a escala do miolo.
+    const { half, k } = skeleton(['full', 'short', 'stack', 'tiered', 'split']);
     const centerKind = pickOne(['diamond', 'fan', 'ziggurat'], rnd);
     const sideKind = pickOne(['rects', 'chevrons', 'bars'], rnd);
-    if (rnd() < 0.5) for (const dy of [-4, 4]) parts.push(`<line x1="${x + 40}" y1="${f(cy + dy)}" x2="${w - 40}" y2="${f(cy + dy)}" ${SO}/>`);
+    if (rnd() < 0.5) for (const dy of [-4, 4]) parts.push(`<line x1="${f(cx - half + 24)}" y1="${f(cy + dy)}" x2="${f(cx + half - 24)}" y2="${f(cy + dy)}" ${SO}/>`);
+    comp = comp * k; // o miolo e as peças crescem com a escala sorteada
     if (centerKind === 'fan') {
       // leque espelhado: meia-lua para cima e para baixo, com raios
       const R = 14 + comp * 12, k = 5 + Math.round(comp * 6);
@@ -35,7 +58,7 @@ export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
     } else {
       parts.push(`<path d="M ${cx} ${f(cy - 12 - comp * 10)} L ${f(cx + 8 + comp * 6)} ${f(cy)} L ${cx} ${f(cy + 12 + comp * 10)} L ${f(cx - 8 - comp * 6)} ${f(cy)} Z" ${FG}/>`);
     }
-    const ns = 2 + Math.round(comp * 3);
+    const ns = Math.max(1, Math.min(2 + Math.round(comp * 3), Math.floor((half - 30) / 18)));
     for (let i = 1; i <= ns; i++) {
       const off = 20 + i * 18;
       for (const dir of [-1, 1]) {
@@ -72,10 +95,13 @@ export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
   } else if (style === 'geo' || style === 'geometric') {
     // F5 lote 2 (DEC-018): o seed escolhe o miolo (estrela · polígonos encaixados · anéis ·
     // losango) e as peças laterais (círculos · polígonos · losangos · traços que encurtam)
+    // Lote B1 (DEC-027): por baixo, o esqueleto (comprimento · três linhas · escalonado · partido ·
+    // corrente sem linha · ziguezague) e a escala do miolo; na corrente, as peças vão até a ponta.
+    const { layout, half, k } = skeleton(['full', 'short', 'stack', 'tiered', 'split', 'chain', 'zigzag']);
     const centerKind = pickOne(['star', 'nested', 'rings', 'rhombus'], rnd);
     const sideKind = pickOne(['circles', 'polys', 'diamonds', 'ticks'], rnd);
     const n2 = Math.round(4 + sym * 6);
-    const R = 16 + comp * 12;
+    const R = (16 + comp * 12) * k;
     if (centerKind === 'nested') {
       parts.push(`<path d="${polyPath(cx, cy, R, n2)}" ${SO}/>`);
       parts.push(`<path d="${polyPath(cx, cy, R * 0.6, n2, -Math.PI / 2 + Math.PI / n2)}" ${SO}/>`);
@@ -88,7 +114,7 @@ export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
       parts.push(`<path d="${starPath(cx, cy, R, 7 + comp * 5, n2)}" ${SO}/>`);
     }
     parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(4 + comp * 3)}" ${FG}/>`);
-    const ns = 2 + Math.round(comp * 3);
+    const ns = layout === 'chain' ? Math.floor((half - 28) / 14) : Math.max(1, Math.min(2 + Math.round(comp * 3), Math.floor((half - 28) / 14)));
     for (let i = 1; i <= ns; i++) {
       const off = 28 + i * 14;
       for (const dir of [-1, 1]) {
@@ -153,9 +179,11 @@ export function genPattern(x, y, w, h, comp, sym, rnd, SO, FG, sw, style) {
   const n = style === 'girih' || style === 'islamic' ? 6 : Math.round(3 + sym * 4);
   // Esqueleto semeado (DEC-020; girih e islamic desde o lote 4, DEC-021): o seed escolhe também a
   // ESCALA da célula e o CAMPO que o padrão ocupa — página inteira · medalhão · losango · faixa ·
-  // moldura · arco; fora da página inteira, o campo ganha um contorno. O Geométrico não consome o seed aqui.
-  const skeleton = style === 'artdeco' || style === 'girih' || style === 'islamic';
-  const field = !skeleton ? 'full' : pickOne(style === 'girih' ? ['circle', 'full', 'band', 'arch', 'diamond', 'frame'] : ['full', 'circle', 'diamond', 'band', 'frame', 'arch'], rnd);
+  // moldura · arco; fora da página inteira, o campo ganha um contorno. O Geométrico entrou no lote B1
+  // (DEC-027), com a lista em outra ordem para o mesmo seed não repetir o campo do Art Deco.
+  const skeleton = style === 'artdeco' || style === 'girih' || style === 'islamic' || style === 'geo';
+  const field = !skeleton ? 'full' : pickOne(style === 'girih' ? ['circle', 'full', 'band', 'arch', 'diamond', 'frame']
+    : style === 'geo' ? ['diamond', 'circle', 'full', 'frame', 'arch', 'band'] : ['full', 'circle', 'diamond', 'band', 'frame', 'arch'], rnd);
   if (skeleton) cell = Math.round(cell * pickOne([0.8, 1, 1.35], rnd));
   const mx = w / 2, my = h / 2, Rf = Math.min(w, h) * 0.42, pad = cell * 0.55;
   const archFn = contourRadius('arch', Rf, { base: 0.85 });

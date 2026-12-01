@@ -664,4 +664,26 @@ Duas cartas do KCM (2026-11-27 e 2026-11-28) trouxeram os pacotes v1.169.0 e v1.
 - Carimbos do kit (CEREBRO, GUIA, 3 skills, modelo de WO) em v1.170.0. Instruções: 5.667 → 5.663 caracteres.
 - O merge fecha quando o dono colar as Instruções no painel do Projeto.
 
+---
+
+## DEC-027 — Lote B1 da F5: Art Deco e Geométrico com esqueleto semeado
+**Data:** 2026-12-01 · **Status:** aceita
+
+### Contexto
+Frente B [relatado pelo dono, 2026-11-23]: os 18 tipos dos lotes 2 e 3 seguiam abaixo de 25% de silhueta. O lote B1 cobre os 8 do Art Deco e do Geométrico (medido em `1be0b14`: artdeco corner 20,6 · divider 10,3 · frame 4,3 · ornament 22,6; geometric divider 0,0 · frame 10,1 · star 19,1 · tessellation 11,2). As molduras ocupam a borda do canvas — trocar detalhe ali não mexe na miniatura —, e os divisores compartilhavam uma linha-base fixa.
+
+### Decisão
+1. **Esqueleto por tipo** (spec `specs/261201-esqueleto-b1.md`): canto — arranjo × escala; divisores — comprimento e número de linhas × escala do miolo (no Geométrico, também corrente e ziguezague); molduras — caixa × parte desenhada (no Geométrico, também anel circular, `geoRingFrame`); ornamento — escala × proporção; estrela — arranjo × escala; tesselação — campo × escala da célula.
+2. **Compartilhados (DEC-018/019):** a linha-base do `genDivider` deixa de ser comum e vai para cada ramo — barroco, vitoriano e o ramo genérico continuam desenhando a mesma linha primeiro; o `genPattern` ganha o esqueleto no ramo `'geo'`, com a lista de campos em outra ordem; o `genADFrame` só varia com `vary = true`.
+3. **Molduras numa caixa menor** vão dentro de `<g transform="translate(…)">`, forma que a régua de silhueta já lê (o Botânico usa).
+
+### Alternativas consideradas
+- **Moldura só com o detalhe mais pesado** (cantos maiores, mais filetes) — descartada: qualquer moldura de página ocupa a mesma borda, e a silhueta não muda.
+- **Proporção do ornamento achatando um eixo** — medida e descartada na folha de contato: as células encostavam numa listra de «código de barras»; ficou só esticar um eixo (silhueta 47,1% → 38,3%, ainda acima da meta).
+
+### Consequências
+- Placar: silhueta>=25% 35/53 → 43/53; formas>1 52/53 (igual). Regress: 46 chaves mudaram, todas dos 8 tipos.
+- Pior caso (Complexity 1 · Symmetry 1, canvas 400): tessellation 61,4 KB; o resto ≤ 35,5 KB.
+- Restam abaixo de 25% os 10 tipos do lote B2 (Barroco + Vitoriano).
+
 

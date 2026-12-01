@@ -87,6 +87,8 @@ export function genMandala(cx, cy, sz, n, layers, comp, rnd, SO, FG, FG2, sw, va
  * Moldura geométrica. O seed escolhe o canto (roseta · quadrados girados · anéis · polígono
  * estrelado), o motivo das bordas (polígonos · estrelas · círculos · ziguezague) e o filete
  * (simples · duplo). Symmetry = lados/pontas dos motivos.
+ * Esqueleto (lote B1, DEC-027): a caixa (página inteira · recuada · retrato · paisagem · quadrada ·
+ * anel circular, em `geoRingFrame`) e a parte desenhada (completa · só os cantos · só as barras).
  * @returns {string} elementos SVG
  */
 export function genGeoFrame(x, y, w, h, comp, sym, rnd, SO, FG, sw) {
@@ -94,10 +96,29 @@ export function genGeoFrame(x, y, w, h, comp, sym, rnd, SO, FG, sw) {
   const cornerKind = pickOne(['rosette', 'squares', 'rings', 'polygram'], rnd);
   const edgeKind = pickOne(['polys', 'stars', 'circles', 'zigzag'], rnd);
   const lineKind = pickOne(['single', 'double'], rnd);
-  const m = 14;
-  parts.push(`<rect x="${m}" y="${m}" width="${w - 2 * m}" height="${h - 2 * m}" ${SO}/>`);
-  if (lineKind === 'double') parts.push(`<rect x="${m + 6}" y="${m + 6}" width="${w - 2 * (m + 6)}" height="${h - 2 * (m + 6)}" ${SO}/>`);
+  // Lote B1 (DEC-027): o ESQUELETO — a caixa (página inteira · recuada · retrato · paisagem · quadrada ·
+  // anel circular) e a parte desenhada (completa · só os cantos · só as barras de cima e de baixo)
+  const box = pickOne(['full', 'inset', 'portrait', 'landscape', 'square', 'ring'], rnd);
+  const part = pickOne(['all', 'corners', 'bars'], rnd);
   const n = Math.round(4 + sym * 4);
+  if (box === 'ring') return geoRingFrame(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, n, cornerKind, edgeKind, lineKind, SO, FG);
+  const W0 = w, H0 = h;
+  if (box === 'inset') { w = W0 * 0.76; h = H0 * 0.76; }
+  else if (box === 'portrait') w = W0 * 0.62;
+  else if (box === 'landscape') h = H0 * 0.6;
+  else if (box === 'square') w = h = Math.min(W0, H0) * 0.7;
+  const tx = x + (W0 - w) / 2, ty = y + (H0 - h) / 2;
+  const m = 14;
+  /** Um filete: retângulo inteiro, ou só as linhas de cima e de baixo (parte «barras»). */
+  const fillet = (k) => part === 'bars'
+    ? `<line x1="${k}" y1="${k}" x2="${f(w - k)}" y2="${k}" ${SO}/>\n<line x1="${k}" y1="${f(h - k)}" x2="${f(w - k)}" y2="${f(h - k)}" ${SO}/>`
+    : `<rect x="${k}" y="${k}" width="${f(w - 2 * k)}" height="${f(h - 2 * k)}" ${SO}/>`;
+  if (part !== 'corners') {
+    parts.push(fillet(m));
+    if (lineKind === 'double') parts.push(fillet(m + 6));
+  }
+  /** Fecha: o desenho vai num <g translate> quando a caixa não é a página inteira. */
+  const done = () => tx || ty ? `<g transform="translate(${f(tx)} ${f(ty)})">\n${parts.join('\n')}\n</g>` : parts.join('\n');
   const cR = Math.min(w, h) * 0.09;
   for (const [bx, by] of [[m, m], [w - m, m], [w - m, h - m], [m, h - m]]) {
     if (cornerKind === 'squares') {
@@ -129,6 +150,7 @@ export function genGeoFrame(x, y, w, h, comp, sym, rnd, SO, FG, sw) {
   const useH = h - 2 * m - 2 * cR * 1.2;
   const nPH = Math.max(2, Math.floor(useH / unit));
   const pSy = (h - nPH * unit) / 2;
+  if (part === 'corners') return done();
   if (edgeKind === 'zigzag') {
     // um ziguezague contínuo por lado, um dente por unidade
     const amp = unit * 0.22;
@@ -136,19 +158,49 @@ export function genGeoFrame(x, y, w, h, comp, sym, rnd, SO, FG, sw) {
       const pts = Array.from({ length: nP * 2 + 1 }, (_, i) => `${f(pSx + i * unit / 2)},${f(py + (i % 2 ? amp : -amp))}`);
       parts.push(`<polyline points="${pts.join(' ')}" ${SO}/>`);
     }
-    for (const px of [m, w - m]) {
+    if (part === 'all') for (const px of [m, w - m]) {
       const pts = Array.from({ length: nPH * 2 + 1 }, (_, i) => `${f(px + (i % 2 ? amp : -amp))},${f(pSy + i * unit / 2)}`);
       parts.push(`<polyline points="${pts.join(' ')}" ${SO}/>`);
     }
-    return parts.join('\n');
+    return done();
   }
   for (let i = 0; i < nP; i++) {
     const px = pSx + (i + 0.5) * unit;
     for (const py of [m, h - m]) parts.push(motif(px, py));
   }
-  for (let i = 0; i < nPH; i++) {
+  if (part === 'all') for (let i = 0; i < nPH; i++) {
     const py2 = pSy + (i + 0.5) * unit;
     for (const px2 of [m, w - m]) parts.push(motif(px2, py2));
+  }
+  return done();
+}
+
+/**
+ * Moldura geométrica em ANEL (lote B1, DEC-027): círculo simples ou duplo de raio R, com o motivo da
+ * borda repetido ao redor e o motivo de canto nos quatro pontos cardeais. Mesmas escolhas da moldura
+ * retangular (canto, borda, filete), passadas por quem chama.
+ * @returns {string} elementos SVG
+ */
+function geoRingFrame(cx, cy, R, n, cornerKind, edgeKind, lineKind, SO, FG) {
+  const parts = [`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R)}" ${SO}/>`];
+  if (lineKind === 'double') parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R - 6)}" ${SO}/>`);
+  const cR = R * 0.18, unit = cR * 1.7;
+  const k = Math.max(8, Math.floor(TAU * R / unit));
+  for (let i = 0; i < k; i++) {
+    const a = -Math.PI / 2 + (i + 0.5) * TAU / k;
+    if (Math.abs(Math.sin(2 * a)) < 0.22) continue; // deixa livre o lugar dos medalhões cardeais
+    const [px, py] = pt(cx, cy, R, a);
+    if (edgeKind === 'stars') parts.push(`<path d="${starPath(px, py, unit * 0.3, unit * 0.13, n)}" ${SO}/>`);
+    else if (edgeKind === 'circles') parts.push(`<circle cx="${f(px)}" cy="${f(py)}" r="${f(unit * 0.22)}" ${SO}/>`);
+    else if (edgeKind === 'zigzag') { const [qx, qy] = pt(cx, cy, R + unit * 0.22 * (i % 2 ? 1 : -1), a); parts.push(`<circle cx="${f(qx)}" cy="${f(qy)}" r="${f(unit * 0.08)}" ${FG}/>`); }
+    else parts.push(`<path d="${polyPath(px, py, unit * 0.28, n)}" ${SO}/>`);
+  }
+  for (let i = 0; i < 4; i++) {
+    const [bx, by] = pt(cx, cy, R, -Math.PI / 2 + i * Math.PI / 2);
+    if (cornerKind === 'squares') { parts.push(`<path d="${polyPath(bx, by, cR, 4, 0)}" ${SO}/>`, `<path d="${polyPath(bx, by, cR * 0.4, 4, Math.PI / 4)}" ${FG}/>`); }
+    else if (cornerKind === 'rings') { for (const s of [1, 0.6]) parts.push(`<circle cx="${f(bx)}" cy="${f(by)}" r="${f(cR * s)}" ${SO}/>`); parts.push(`<circle cx="${f(bx)}" cy="${f(by)}" r="${f(cR * 0.2)}" ${FG}/>`); }
+    else if (cornerKind === 'polygram') parts.push(`<path d="${polygramPath(bx, by, cR, Math.max(5, n), 2)}" ${SO}/>`);
+    else { parts.push(`<circle cx="${f(bx)}" cy="${f(by)}" r="${f(cR)}" ${SO}/>`, `<path d="${starPath(bx, by, cR * 0.72, cR * 0.3, n)}" ${SO}/>`); }
   }
   return parts.join('\n');
 }
@@ -169,20 +221,47 @@ export function genGeoStar(cx, cy, sz, n, layers, comp, rnd, SO, FG, FG2, sw) {
   const coreKind = pickOne(['disc', 'poly', 'ring'], rnd);
   // salto do {n/k}: entre 2 e o maior que ainda forma estrela
   const k = 2 + Math.floor(rnd() * Math.max(1, Math.floor((n - 1) / 2) - 1));
-  for (let l = layers; l >= 0; l--) {
-    const r1 = sz * 0.48 * (l + 1) / (layers + 1);
-    const r2 = r1 * (0.35 + comp * 0.2);
-    const rot = rotKind === 'progressive' ? l * Math.PI / (n * 2) : rotKind === 'half' ? (l % 2) * Math.PI / n : 0;
-    const d = l % 2 === 0 ? SO : FG;
-    if (kind === 'polygram') parts.push(`<path d="${polygramPath(cx, cy, r1, n, k, -Math.PI / 2 + rot)}" ${SO}/>`);
-    else if (kind === 'alternate' && l % 2 === 1) parts.push(`<path d="${polyPath(cx, cy, r2 * 1.6, n, -Math.PI / 2 + rot)}" ${d}/>`);
-    else parts.push(`<path d="${starPath(cx, cy, r1, r2, n, -Math.PI / 2 + rot)}" ${d}/>`);
-  }
-  if (coreKind === 'poly') parts.push(`<path d="${polyPath(cx, cy, sz * 0.06, n)}" ${FG}/>`);
-  else if (coreKind === 'ring') {
-    parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.07)}" ${SO}/>`);
-    parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.035)}" ${FG}/>`);
-  } else parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.05)}" ${FG}/>`);
+  // Lote B1 (DEC-027): o ESQUELETO — arranjo (única · constelação · trio em fila · rosa-dos-ventos ·
+  // emoldurada) e escala; cada estrela do arranjo repete as escolhas de motivo acima.
+  const arrange = pickOne(['single', 'constellation', 'row', 'compass', 'framed'], rnd);
+  const scale = pickOne([0.65, 0.85, 1], rnd);
+  /** Uma estrela completa (camadas + miolo) centrada em (sx, sy), com «tamanho» s. */
+  const star = (sx, sy, s, lay) => {
+    for (let l = lay; l >= 0; l--) {
+      const r1 = s * 0.48 * (l + 1) / (lay + 1);
+      const r2 = r1 * (0.35 + comp * 0.2);
+      const rot = rotKind === 'progressive' ? l * Math.PI / (n * 2) : rotKind === 'half' ? (l % 2) * Math.PI / n : 0;
+      const d = l % 2 === 0 ? SO : FG;
+      if (kind === 'polygram') parts.push(`<path d="${polygramPath(sx, sy, r1, n, k, -Math.PI / 2 + rot)}" ${SO}/>`);
+      else if (kind === 'alternate' && l % 2 === 1) parts.push(`<path d="${polyPath(sx, sy, r2 * 1.6, n, -Math.PI / 2 + rot)}" ${d}/>`);
+      else parts.push(`<path d="${starPath(sx, sy, r1, r2, n, -Math.PI / 2 + rot)}" ${d}/>`);
+    }
+    if (coreKind === 'poly') parts.push(`<path d="${polyPath(sx, sy, s * 0.06, n)}" ${FG}/>`);
+    else if (coreKind === 'ring') {
+      parts.push(`<circle cx="${f(sx)}" cy="${f(sy)}" r="${f(s * 0.07)}" ${SO}/>`);
+      parts.push(`<circle cx="${f(sx)}" cy="${f(sy)}" r="${f(s * 0.035)}" ${FG}/>`);
+    } else parts.push(`<circle cx="${f(sx)}" cy="${f(sy)}" r="${f(s * 0.05)}" ${FG}/>`);
+  };
+  const S = sz * scale;
+  if (arrange === 'constellation') {
+    // estrela central e satélites num anel: 4 ou 6, conforme a simetria da estrela
+    const m = n % 2 === 0 && n >= 6 ? 6 : 4;
+    star(cx, cy, S * 0.55, layers);
+    for (let i = 0; i < m; i++) { const [px, py] = pt(cx, cy, S * 0.4, -Math.PI / 2 + i * TAU / m); star(px, py, S * 0.2, Math.min(1, layers)); }
+  } else if (arrange === 'row') {
+    star(cx, cy, S * 0.5, layers);
+    for (const s of [-1, 1]) star(cx + s * S * 0.42, cy, S * 0.3, Math.min(2, layers));
+  } else if (arrange === 'compass') {
+    // rosa-dos-ventos: quatro pontas longas e finas por trás da estrela, mais quatro curtas nas diagonais
+    parts.push(`<path d="${starPath(cx, cy, S * 0.5, S * 0.06, 4)}" ${SO}/>`);
+    parts.push(`<path d="${starPath(cx, cy, S * 0.32, S * 0.05, 4, -Math.PI / 4)}" ${SO}/>`);
+    star(cx, cy, S * 0.5, Math.max(0, layers - 1));
+  } else if (arrange === 'framed') {
+    // emoldurada: o polígono de n lados por fora, com um ponto em cada vértice
+    parts.push(`<path d="${polyPath(cx, cy, S * 0.5, n)}" ${SO}/>`);
+    for (let i = 0; i < n; i++) { const [px, py] = pt(cx, cy, S * 0.5, -Math.PI / 2 + i * TAU / n); parts.push(`<circle cx="${f(px)}" cy="${f(py)}" r="${f(S * 0.025)}" ${FG}/>`); }
+    star(cx, cy, S * 0.8, layers);
+  } else star(cx, cy, S, layers);
   return parts.join('\n');
 }
 
