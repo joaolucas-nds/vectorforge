@@ -13,7 +13,7 @@ Oito tipos do Art Deco e do Geométrico variavam o detalhe dentro do mesmo conto
 - [x] Pior caso (Complexity 1 · Symmetry 1, canvas 400) ≤ 120 KB: tessellation 61,4 KB; o resto ≤ 35,5 KB.
 - [x] `dist`: `//__SCRIPT__` = 0; sonda de UI 18/18; sonda do lote (8 tipos × 4 seeds) sem vazio e sem erro de JS.
 - [x] Folhas de contato olhadas: `../261201-lote-b1-artdeco-12-seeds.png`, `../261201-lote-b1-geometrico-12-seeds.png` e `../261201-lote-b1-ornamento-24-seeds.png` (esta depois da correção da proporção do ornamento).
-- [ ] Roteiro visual do dono.
+- [x] Roteiro visual do dono — 1–10 ok [relatado pelo dono, 2026-12-01].
 
 ## Decisões
 - **Esqueleto por tipo:** canto — arranjo (único · par em cima · par oposto · quatro cantos · dois de costas no centro) × escala; divisor Art Deco — comprimento e linhas (inteiro · curto · três linhas · escalonado · partido) × escala do miolo; divisor Geométrico — os mesmos, mais corrente sem linha e ziguezague; molduras — caixa (página · recuada · retrato · paisagem · quadrada; no Geométrico também anel circular) × parte (completa · só cantos · só barras); ornamento — escala da treliça × proporção (igual · alta · larga, esticando um eixo); estrela — arranjo (única · constelação · trio · rosa-dos-ventos · emoldurada) × escala; tesselação — campo (como o `artdeco/pattern` do piloto) × escala da célula.

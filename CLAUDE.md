@@ -5,7 +5,7 @@
 > O comportamento detalhado do assistente está em `meta/CEREBRO.md`.
 
 ## Ritual de início
-Leia `meta/CEREBRO.md` → o doc de contexto do projeto (ex.: `meta/CONTEXT.md`) → `meta/STATUS.md` antes de agir. Confirme em uma frase o que entendeu.
+Leia `meta/CEREBRO.md` → `meta/CONTEXT.md` → `meta/STATUS.md` antes de agir. Confirme em uma frase o que entendeu.
 
 ## Build / validação
 - Build: `npm run build` — gera `dist/vectorforge.html` a partir de `src/` (esbuild + inlining, ver DEC-010). Rode SEMPRE depois de editar `src/`, e inclua `dist/vectorforge.html` no mesmo commit (ele é versionado de propósito — é o que o GitHub Pages serve). Nunca edite `dist/` à mão.
@@ -18,7 +18,7 @@ Leia `meta/CEREBRO.md` → o doc de contexto do projeto (ex.: `meta/CONTEXT.md`)
 - Mensagens de commit **sem acento**.
 - Nos meta/, na WO de **edições**, o Code atualiza o STATUS (rolante: só o agora) e **acrescenta** em DECISIONS (só cresce); curadoria que reescreve vem do chat (arquivo inteiro OU WO).
 - Ao aplicar uma WO de `meta/workorders/`: ache cada âncora exatamente; se não achar, PARE e reporte. Não mexa fora das edições nomeadas. `git diff` antes do commit.
-- WO de **conferência** (método C, «**Forma:** conferencia»): o chat já gravou tudo, STATUS e DECISIONS inclusive — você confere, gera o build, commita, empurra e relata, sem escrever em doc. A primeira linha dela diz por que ela se paga.
+- WO de **conferência** (método C, «**Forma:** conferencia»): o chat já gravou tudo, STATUS e DECISIONS inclusive — você confere, gera o build (se houver), commita, empurra e relata, sem escrever em doc. A primeira linha dela diz por que ela se paga.
 - **Ao fechar a tarefa, RELATE o trabalho** — o que fez, achados e desvios do que a tarefa pedia, arquivos tocados, resultado do build/validação e o commit. **Não** copie o bloco de fecho do `meta/CEREBRO.md`: aquele é da raia de planejamento, e trocar relatório por formulário perde o que só você viu.
 
 ## Quando eu pedir medição

@@ -6,7 +6,8 @@
 ---
 
 ## [Não lançado]
-*(vazio)*
+### Alterado
+- **Método de trabalho (só tooling/docs):** Kit v1.170.0 → v1.172.0, fundido pelo `_DELTA.md` (fusão de três vias, 0 conflitos): o detalhe de duas regras longas de higiene sai do CEREBRO para o GUIA («Higiene — o detalhe das regras longas»); o método C completo na skill `/wrap`, no molde de WO e no `CLAUDE.md`; o ritual de turno pede a pasta-pai quando não há acesso a ela.
 
 ---
 
