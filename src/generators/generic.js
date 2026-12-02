@@ -13,7 +13,8 @@ export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
   // F5 lote B1 (DEC-027): no Art Deco e no Geométrico a linha-base deixou de ser comum — o seed escolhe
   // o ESQUELETO do divisor (comprimento, quantas linhas, escalonado, partido, corrente). Nos outros
   // estilos ela continua a mesma, desenhada primeiro, como sempre (o regress confere).
-  const skel = style === 'artdeco' || style === 'geo' || style === 'geometric';
+  // Lote B2 (DEC-028): o Barroco e o Vitoriano entram no esqueleto; só o ramo genérico mantém a linha fixa.
+  const skel = style === 'artdeco' || style === 'geo' || style === 'geometric' || style === 'baroque' || style === 'victorian';
   if (!skel) parts.push(`<line x1="${x + 16}" y1="${f(cy)}" x2="${w - 16}" y2="${f(cy)}" ${SO}/>`);
   const cx = w / 2;
   /** Esqueleto do divisor: devolve a meia-largura útil (onde cabem as peças laterais) e o fator de escala do miolo. */
@@ -29,6 +30,7 @@ export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
     else if (layout === 'tiered') { half = full * 0.9; ln(cx - half, cx + half, cy); for (const s of [-1, 1]) { ln(cx - full * 0.6, cx + full * 0.6, cy + s * 26); ln(cx - full * 0.3, cx + full * 0.3, cy + s * 52); } }
     else if (layout === 'split') { half = full * 0.8; for (const s of [-1, 1]) ln(cx + s * full * 0.32, cx + s * half, cy); }
     else if (layout === 'chain') half = full * 0.92; // sem linha: as peças laterais seguem até a ponta
+    else if (layout === 'bowed') { half = full * 0.85; parts.push(`<path d="M ${f(cx - half)} ${f(cy - 18)} Q ${f(cx)} ${f(cy + 46)} ${f(cx + half)} ${f(cy - 18)}" ${SO}/>`); } // curva que desce no meio (festão)
     else if (layout === 'zigzag') { const n = 24, a = 7; parts.push(`<polyline points="${Array.from({ length: n + 1 }, (_, i) => `${f(cx - full + i * 2 * full / n)},${f(cy + (i % 2 ? a : -a))}`).join(' ')}" ${SO}/>`); }
     return { layout, half, k };
   };
@@ -71,9 +73,12 @@ export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
   } else if (style === 'baroque') {
     // F5 lote 3 (DEC-019): o seed escolhe o miolo (oval dupla · concha · roseta), o remate das
     // pontas (voluta em C · espiral · folha) e se há contas ao longo da linha
+    // Lote B2 (DEC-028): por baixo, o esqueleto (inteiro · curto · três linhas · partido · em curva) e a escala do miolo.
+    const { half, k } = skeleton(['full', 'short', 'stack', 'split', 'bowed']);
     const centerKind = pickOne(['oval', 'shell', 'rosette'], rnd);
     const endKind = pickOne(['scroll', 'volute', 'leaf'], rnd);
     const beads = rnd() < 0.5;
+    comp = comp * k;
     const ow = 40 + comp * 25, oh = 16 + comp * 8;
     if (centerKind === 'shell') {
       for (const a of [-Math.PI / 2, Math.PI / 2]) { const [o, r] = shellFanPaths(cx, cy, oh * 1.3, a, 7); parts.push(`<path d="${o}" ${SO}/>`, `<path d="${r}" ${SO}/>`); }
@@ -90,7 +95,7 @@ export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
       if (endKind === 'volute') parts.push(`<path d="${spiralPath(bx + dir * (10 + comp * 4), cy, 10 + comp * 4, 1.5, dir, dir > 0 ? Math.PI : 0)}" ${SO}/>`);
       else if (endKind === 'leaf') parts.push(`<path d="M ${f(bx)} ${f(cy)} Q ${f(bx + dir * 14)} ${f(cy - 10)} ${f(bx + dir * 30)} ${f(cy)} Q ${f(bx + dir * 14)} ${f(cy + 10)} ${f(bx)} ${f(cy)} Z" ${FG}/>`);
       else parts.push(`<path d="M ${f(bx)} ${f(cy)} C ${f(bx + dir * 16)} ${f(cy - oh * 1.1)} ${f(bx + dir * 28)} ${f(cy - oh * 0.3)} ${f(bx + dir * 28)} ${f(cy + oh * 0.3)} C ${f(bx + dir * 28)} ${f(cy + oh * 1.1)} ${f(bx + dir * 16)} ${f(cy + oh * 0.8)} ${f(bx + dir * 6)} ${f(cy + oh * 0.3)}" ${SO}/>`);
-      if (beads) for (let px = bx + dir * 42; dir > 0 ? px < w - 20 : px > x + 20; px += dir * 12) parts.push(`<circle cx="${f(px)}" cy="${f(cy)}" r="1.8" ${FG}/>`);
+      if (beads) for (let px = bx + dir * 42; dir > 0 ? px < cx + half - 4 : px > cx - half + 4; px += dir * 12) parts.push(`<circle cx="${f(px)}" cy="${f(cy)}" r="1.8" ${FG}/>`);
     }
   } else if (style === 'geo' || style === 'geometric') {
     // F5 lote 2 (DEC-018): o seed escolhe o miolo (estrela · polígonos encaixados · anéis ·
@@ -128,8 +133,11 @@ export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
   } else if (style === 'victorian') {
     // F5 lote 3 (DEC-019): o seed escolhe o miolo (estrela · flor de três pétalas espelhada ·
     // quadrifólio) e as peças laterais (losangos · contas que diminuem · espirais)
+    // Lote B2 (DEC-028): por baixo, o esqueleto (inteiro · curto · três linhas · escalonado · partido · em curva) e a escala do miolo.
+    const { half, k } = skeleton(['short', 'full', 'tiered', 'stack', 'bowed', 'split']);
     const centerKind = pickOne(['star', 'fleur', 'quatrefoil'], rnd);
     const sideKind = pickOne(['diamonds', 'dots', 'curls'], rnd);
+    comp = comp * k;
     const R = 14 + comp * 10;
     if (centerKind === 'fleur') {
       for (const s of [-1, 1]) {
@@ -142,7 +150,7 @@ export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
     } else {
       parts.push(`<path d="${starPath(cx, cy, 14 + comp * 10, 6 + comp * 4, 8)}" ${SO}/>`);
     }
-    const ns2 = 2 + Math.round(comp * 3);
+    const ns2 = Math.max(1, Math.min(2 + Math.round(comp * 3), Math.floor((half - 22) / 14)));
     for (let i = 1; i <= ns2; i++) {
       const off2 = 22 + i * 14;
       for (const dir of [-1, 1]) {

@@ -686,4 +686,26 @@ Frente B [relatado pelo dono, 2026-11-23]: os 18 tipos dos lotes 2 e 3 seguiam a
 - Pior caso (Complexity 1 · Symmetry 1, canvas 400): tessellation 61,4 KB; o resto ≤ 35,5 KB.
 - Restam abaixo de 25% os 10 tipos do lote B2 (Barroco + Vitoriano).
 
+---
+
+## DEC-028 — Lote B2 da F5: Barroco e Vitoriano com esqueleto semeado
+**Data:** 2026-12-01 · **Status:** aceita
+
+### Contexto
+Último lote da frente B [relatado pelo dono, 2026-11-23]: os 10 tipos do Barroco e do Vitoriano abaixo de 25% de silhueta (medido em `8ab1264`: baroque cartouche 18,8 · divider 21,8 · frame 10,5 · medallion 7,6; victorian cartouche 21,7 · divider 0,0 · flourish 21,6 · frame 9,6 · medallion 8,9 · wreath 5,4). Três geradores são compartilhados: `genDivider` (todos os estilos), `genBQCartouche` (os dois estilos do lote) e `genBQAcanthus` (o `victorian/flourish`, no lote, e o `baroque/acanthus`, fora dele, já em 31,1%).
+
+### Decisão
+1. **Esqueleto por tipo** (spec `specs/261201-esqueleto-b2.md`): divisores como no B1, mais a linha em curva; cartelas — proporção × escala, nos dois estilos, com listas em outra ordem; molduras — caixa × parte, como no B1; medalhão barroco — proporção da oval × escala; medalhão vitoriano — escala × montagem; flourish — haste alta · curta · par · trio; coroa — forma × escala × miolo (antes ela não tinha escolha semeada nenhuma).
+2. **Compartilhados (DEC-018/019):** no `genDivider`, a linha fixa fica só no ramo genérico; no `genBQAcanthus`, a haste vira uma função interna que o Barroco chama uma vez, sem sortear o arranjo — o regress confere `baroque/acanthus` igual.
+3. **Medalhão vitoriano com folga:** a escala começou em 0,65 · 0,85 · 1 e deu 28,3% (6 caras); abriu para 0,5 · 0,75 · 1 (36,9%, 8 caras), para não ficar no fio da meta.
+
+### Alternativas consideradas
+- **Moldura especial por estilo** (oval barroca, arco vitoriano) — deixada de fora: caixa × parte já deu ~80% nas duas, e a moldura especial custava um desenho novo de cantos e bordas.
+- **Flourish deitado ou na diagonal** — descartado: a régua de silhueta não lê `rotate` em `<g>`, e girar à mão cada ponto da haste era refazer o gerador.
+
+### Consequências
+- Placar: silhueta>=25% 43/53 → 53/53 — **os 53 tipos variam a miniatura com o seed**; formas>1 52/53 (igual). Regress: 56 chaves mudaram, todas dos 10 tipos.
+- Pior caso (Complexity 1 · Symmetry 1, canvas 400): flourish 24,3 KB; o resto ≤ 19,6 KB.
+- A frente B da F5 fecha com o roteiro do dono do B2.
+
 

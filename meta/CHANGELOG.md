@@ -6,7 +6,14 @@
 ---
 
 ## [Não lançado]
+*(vazio)*
+
+---
+
+## [0.15.0] — 2026-12-01
 ### Alterado
+- **Barroco e Vitoriano com variedade de forma** (F5, lote B2, esqueleto semeado nos 10 tipos que estavam abaixo de 25%): divisores com comprimento e linhas semeados (inteiro, curto, três linhas, escalonado, partido, em curva); cartelas em quatro proporções (larga, alta, redonda, faixa) e três escalas; molduras numa caixa (página, recuada, retrato, paisagem, quadrada) e com parte semeada (completa, só os cantos, só as barras); medalhão barroco com a oval em quatro proporções; medalhão vitoriano com escala e montagem (fita com laço, camafeu oval, quadro quadrado); flourish vitoriano em haste alta, curta, par ou trio; coroa vitoriana fechada, aberta no alto com laço, meia coroa ou oval, com miolo de estrela, laço ou nenhum.
+- Placar `npm run seeds`: silhueta>=25% 43/53 → **53/53**. Linha de base do `npm run regress` regravada para as 56 chaves dos 10 tipos; `baroque/acanthus` e `baroque/swag` não mudam. Ver DEC-028.
 - **Método de trabalho (só tooling/docs):** Kit v1.170.0 → v1.172.0, fundido pelo `_DELTA.md` (fusão de três vias, 0 conflitos): o detalhe de duas regras longas de higiene sai do CEREBRO para o GUIA («Higiene — o detalhe das regras longas»); o método C completo na skill `/wrap`, no molde de WO e no `CLAUDE.md`; o ritual de turno pede a pasta-pai quando não há acesso a ela.
 
 ---
