@@ -13,7 +13,7 @@ Dez tipos do Barroco e do Vitoriano variavam o detalhe dentro do mesmo contorno 
 - [x] Pior caso (Complexity 1 · Symmetry 1, canvas 400) ≤ 120 KB: flourish 24,3 KB; o resto ≤ 19,6 KB.
 - [x] `dist`: `//__SCRIPT__` = 0; sonda de UI 18/18; sonda do lote (10 tipos × 4 seeds) sem vazio e sem erro de JS.
 - [x] Folhas de contato olhadas: `../261201-lote-b2-barroco-12-seeds.png` e `../261201-lote-b2-vitoriano-12-seeds.png`.
-- [ ] Roteiro visual do dono.
+- [x] Roteiro visual do dono — 1–11 ok [relatado pelo dono, 2026-12-02].
 
 ## Decisões
 - **Esqueleto por tipo:** divisores — o mesmo do B1 (comprimento, linhas, partido) mais a linha em curva (festão); cartelas — proporção (larga · alta · redonda · faixa) × escala, listas em ordem diferente em cada estilo; molduras — caixa × parte, como no B1; medalhão barroco — proporção da oval × escala, com as volutas, a coroa e a base acompanhando a oval; medalhão vitoriano — escala × montagem (nenhuma · pendurado por fita com laço · camafeu oval · quadro quadrado); flourish — haste alta · curta · par · trio; coroa — forma (fechada · aberta no alto com laço · meia coroa · oval) × escala × miolo (estrela · laço · nenhum).

@@ -52,7 +52,7 @@
 
 ---
 
-## 🟡 F5 — Variedade procedural *(próxima, em paralelo à F4/B)*
+## 🟡 F5 — Variedade procedural *(critério de conclusão atingido em v0.15.0 — silhueta 53/53; aberto: «Modificadores universais»; fechar a fase é decisão do dono)*
 **Objetivo:** O seed passar a decidir a forma em TODOS os tipos, e cada tipo ter mais de uma «cara». Medido em 2026-11-15: o seed não muda nada em 46 dos 53 tipos (DEC-016).
 **Critério de conclusão:** `npm run seeds` com **53/53** tipos com `silhueta%` ≥ 25 (o seed muda o que se lê na miniatura; DEC-020 — antes a meta era `formas`, que contava detalhe), linha de base do regress regravada de propósito, e roteiro visual do dono por lote. Placar atual: rode `npm run seeds`.
 - [x] Instrumento de sensibilidade ao seed — `npm run seeds` (catraca), v0.6.0, DEC-017. Placar: formas>1 3/53 → 6/53.
@@ -63,7 +63,7 @@
 - [x] Piloto do esqueleto semeado — medalhão e padrão Art Deco, mandala e símbolo geométricos: silhueta 2–9% → 26–42%. v0.9.0, DEC-020, `specs/261117-esqueleto-semeado-piloto.md`.
 - [x] Lote 4 — Celta + Islâmico com esqueleto e geradores próprios do estilo. v0.10.0, DEC-021, `specs/261118-esqueleto-celta-islamico.md`. Placar: silhueta>=25% 10/53 → 22/53.
 - [x] Anti-repetição no sorteio — R e Surprise escolhem, entre até 12 candidatos, o que menos repete as últimas 10 imagens (silhueta + escolhas do `pickOne`); colunas informativas `caras` e `escolhas` no `npm run seeds`. v0.11.0, DEC-022, análise `261119-ANALISE-anti-repeticao.md`. O sorteio chega a 0,2 do piso teórico; o resto é falta de caras.
-- [ ] Esqueleto nos 18 tipos dos lotes 2 e 3 que seguem abaixo de 25% (o piloto convenceu: roteiro 1–6 ok em 2026-11-17; frente B escolhida pelo dono em 2026-11-23) — lote B1 Art Deco + Geométrico (corner, divider, frame, ornament; divider, frame, star, tessellation) entregue em v0.14.0 (DEC-027), lote B2 Barroco + Vitoriano (cartouche, divider, frame, medallion; cartouche, divider, flourish, frame, medallion, wreath) entregue em v0.15.0 (DEC-028) — placar 53/53; falta o roteiro do dono do B2 para marcar.
+- [x] Esqueleto nos 18 tipos dos lotes 2 e 3 que seguiam abaixo de 25% (o piloto convenceu: roteiro 1–6 ok em 2026-11-17; frente B escolhida pelo dono em 2026-11-23) — lote B1 Art Deco + Geométrico (corner, divider, frame, ornament; divider, frame, star, tessellation) entregue em v0.14.0 (DEC-027), lote B2 Barroco + Vitoriano (cartouche, divider, frame, medallion; cartouche, divider, flourish, frame, medallion, wreath) entregue em v0.15.0 (DEC-028) — placar 53/53; roteiros B1 1–10 ok e B2 1–11 ok [relatado pelo dono, 2026-12-01 e 2026-12-02].
 - [x] Lote 5a — Minimal com esqueleto semeado nos 6 tipos (`symbol`/`mark` com repertórios próprios, `line` com gerador próprio, `glyph` assêmico sem texto). v0.12.0, DEC-023, `specs/261120-esqueleto-minimal.md`. Placar: silhueta>=25% 22/53 → 28/53.
 - [x] Lote 5b — Orgânico com esqueleto semeado nos 8 tipos (`mandala` com gerador próprio). v0.13.0, DEC-024, `specs/261121-esqueleto-organico.md`. Placar: silhueta>=25% 28/53 → 35/53.
 - [ ] Modificadores universais: traço tracejado/duplo/pontilhado, camadas, espelho, deformação leve por ruído.
