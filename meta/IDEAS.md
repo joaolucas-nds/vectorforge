@@ -158,6 +158,9 @@ Três observações do merge: (1) o manifesto listava 4 linhas revogadas, mas a 
 ### 2026-12-02 — Três merges seguidos pelo `_DELTA.md` e o primeiro ciclo do método C
 (1) A fusão de três vias (`git merge-file vivo base novo`, com o pacote ANTERIOR arquivado como base) aplicou os deltas v1.162.1→v1.170.0 (115 linhas, 6 conflitos, todos de coisa deste projeto) e v1.170.0→v1.172.0 (21 linhas, 0 conflitos) sem trecho à mão — motivo a mais para arquivar o pacote em vez de apagar. (2) O delta compara pacote com pacote: a seção «Ambiente», que o pacote novo trouxe e o vivo já tinha por transplante, entrou duplicada — no corpo e na linha do índice de seções; a conferência dos títulos `##` pega o corpo, não o índice. (3) No método C, número de WO escrito de memória errou (a WO 0022 dizia 31 linhas para uma spec de 23; corrigido antes de aplicar) — o gerador da WO passou a derivar a contagem. (4) Na forma «conferência», o Code relata como desvio não ter feito o ritual de leitura do `CLAUDE.md`; parece o certo para quem só confere. (1), (2) e (4) foram ao KCM na carta 03; o (3) é deste projeto e não foi enviado.
 
+### 2026-12-22 — Pacote mais velho com data mais nova
+Chegou à pasta-pai um pacote v1.173.0 com data de 2026-12-22, perfil em branco e sem `_DELTA.md`, quando a v1.173.1 já estava na pasta-pai desde 2026-12-17 com a carta 06. O nome da pasta ordena pela data de geração, então o pacote substituído parecia o mais novo; só a regra «se a carta anunciou outra versão, PARE» pegou. Sugestão para o kit: o gerador avisar quando a versão dele não é a última publicada, e o prompt mandar comparar a versão com a dos outros pacotes da pasta-pai, não só com a carta.
+
 ---
 
 ## 📮 Feedback para o ASU *(encerrado em 2026-11-11 — ASU descontinuado, DEC-012; mantido como histórico)*

@@ -6,7 +6,8 @@
 ---
 
 ## [Não lançado]
-*(vazio)*
+### Alterado
+- **Método de trabalho (só tooling/docs):** Kit v1.172.0 → v1.173.1, fundido pelo `_DELTA.md` (fusão de três vias, 0 conflitos): a regra de `.claude/` no CEREBRO passa a mandar o chat gravar no lugar e reler, com a pasta-pai e o `copy /Y` do dono só se a ponte recusar (o Code nunca grava ali); `meta/GUIA-DO-KIT.md` trocado inteiro.
 
 ---
 
