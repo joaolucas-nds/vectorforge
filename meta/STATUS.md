@@ -40,7 +40,7 @@
 
 ## 🔧 Em Progresso
 
-- **F4/B — mockup da nova interface APROVADO como está** [relatado pelo dono, 2026-11-15]: https://claude.ai/artifact/RVCGHQTZPrHk39ntQ7627f (DEC-016: PT com seletor EN). Próximo passo da F4/B: spec + WO de implementação, em lotes (layout e seções; rótulos PT/EN; estados e mensagens; celular).
+- **F4/B — mockup da nova interface APROVADO como está** [relatado pelo dono, 2026-11-15]: https://claude.ai/artifact/RVCGHQTZPrHk39ntQ7627f (DEC-016: PT com seletor EN). Spec escrita em 2026-12-22, `specs/261222-interface-nova.md`, em 4 lotes (v0.16.0 fundação e consertos · v0.17.0 layout de desktop · v0.18.0 estados, link, favoritos e paleta · v0.19.0 celular). **Espera o dono:** três respostas (nomes dos tipos em PT; fundo da paleta passa a valer; sonda de interface vira `npm run ui`). Depois: DEC-029 e o lote 1.
 - **F5 — Variedade procedural:** lotes 1–3 (v0.6.0–v0.8.0), piloto do esqueleto (v0.9.0, roteiro 1–6 ok [relatado pelo dono, 2026-11-17]) e lote 4 Celta + Islâmico (v0.10.0) entregues — placar `formas>1: 52/53`, **`silhueta>=25%: 53/53`** (v0.15.0, com o lote B2). Roteiro do lote 4 1–7 ok [relatado pelo dono, 2026-11-18]. **O dono ainda vê repetição:** «em 10 cliques eu vi a mesma coisa umas 2-3 vezes» [relatado pelo dono, 2026-11-18] — medido: a maioria dos tipos tem 1–17 «caras» de silhueta em 200 seeds, e rever uma cara em 10 cliques acontece em ~100% das sessões (só `botanical/tree` escapa: 200 caras, 20%). Desde v0.11.0, R e Surprise evitam repetir as últimas 10 imagens (DEC-022); o que sobra de repetição é falta de caras — 19 tipos têm uma só (análise 261119). Roteiro da anti-repetição 1–9 ok [relatado pelo dono, 2026-11-19]. Frente A concluída: Minimal (v0.12.0, roteiro 1–9 ok) e Orgânico (v0.13.0) com esqueleto (DEC-023, DEC-024). Roteiro do Orgânico 1–9 ok [relatado pelo dono, 2026-11-23]. Frente B, escolhida pelo dono [relatado pelo dono, 2026-11-23] — o esqueleto nos 18 tipos dos lotes 2 e 3 abaixo de 25%: lote B1 Art Deco + Geométrico entregue em v0.14.0 (DEC-027), roteiro 1–10 ok [relatado pelo dono, 2026-12-01]. Lote B2 Barroco + Vitoriano entregue em v0.15.0 (DEC-028), roteiro 1–11 ok [relatado pelo dono, 2026-12-02]. A frente B fechou: os 53 tipos variam a silhueta e o critério de conclusão da F5 no ROADMAP (53/53) foi atingido; resta na F5 o item «Modificadores universais» — fechar a F5 sem ele ou fazê-lo é decisão do dono, ainda não tomada.
 - **Ordem das frentes:** depois do piloto, o dono escolheu «parados primeiro» — Celta + Islâmico [relatado pelo dono, 2026-11-18]; a F4/B (implementação da nova interface) é a frente escolhida, junto com um roteiro curto para o dono conferir se a repetição passou (R ×10 em 4–5 tipos) [relatado pelo dono, 2026-12-22]; as duas começam depois do merge do kit. **Kit:** v1.173.1 — merges v1.162.1 (DEC-025, WO 0020), v1.170.0 (DEC-026, WO 0021), v1.172.0 (`8ab1264`) e v1.173.1 (2026-12-22, pelo bloco de git, sem WO; as Instruções não mudaram, nada a colar no painel); o v1.151.0, o v1.169.0 e o v1.173.0 foram substituídos sem ser fundidos. **Método C desde 2026-11-30 (DEC-026) — alarme:** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. A anti-repetição no sorteio entrou em v0.11.0: opção A da análise `meta/analises/261119-ANALISE-anti-repeticao.md`, aprovada pelo dono com as marcações da §5 [relatado pelo dono, 2026-11-19].
 
@@ -48,7 +48,12 @@
 
 ## ❌ Quebrado / Com Problema
 
-- Nada conhecido. (O placar de silhueta chegou a 53/53 em v0.15.0; a repetição que o dono via — DEC-022 — tinha como resto a falta de caras, que os lotes A, B1 e B2 trataram.)
+- **Texto → Forma cobre a palavra com um disco preto** e aceita `<` e `&` sem escape, o que desmonta o desenho [medido por instrumento, 2026-12-22, v0.15.0]. Causa: `doGen` passa `SO` vazio a `genTextShape`. Conserto no lote 1 da F4/B.
+- **Miniaturas erradas em 18 tipos** que desenham na página inteira (molduras, divisores, padrões…): mostram só um recorte de 60×60, às vezes em branco. Lote 1 da F4/B.
+- **Paleta Midnight quase invisível** no fundo branco: o fundo da paleta nunca é usado. Ponto de decisão 2 da spec.
+- **Celular:** os painéis cobrem a tela e o canvas some. Lote 4 da F4/B.
+- **Simetria não age em 32 dos 53 tipos** (Complexidade em 4, Preenchimento em 6), sem aviso. Aviso no lote 3; fazer agir está no IDEAS.
+- Repetição: em conferência pelo olho do dono (roteiro de 2026-12-22). (O placar de silhueta chegou a 53/53 em v0.15.0; a repetição que o dono via — DEC-022 — tinha como resto a falta de caras, que os lotes A, B1 e B2 trataram.)
 
 ---
 
@@ -86,3 +91,5 @@
 **2026-12-02** - WO 0023 conferida (`edcc832`, empurrado; os 3 gerados no Windows com o mesmo sha1 da simulacao do chat); roteiro do B2 1-11 ok [relatado pelo dono, 2026-12-02]. Frente B fechada; F5 com o criterio de conclusao atingido (53/53). A conversa iniciada em 2026-11-25 fecha aqui (brief `../261202-HANDOFF-BRIEF.md`). Proximo: o dono escolhe a frente (F4/B, fechar a F5 ou os Modificadores universais).
 
 **2026-12-22** - Fecho anterior conferido (`f1d4768`, 5 arquivos, empurrado). Merge do kit v1.172.0 -> v1.173.1 pelo `_DELTA.md` (carta 06 do KCM; 0 conflitos; inventario aprovado pelo dono); o pacote v1.173.0, mais velho apesar da data mais nova, foi descartado. A ponte gravou em `.claude/`. Dono escolheu a F4/B com o roteiro da repeticao junto [relatado pelo dono, 2026-12-22]. Proximo: roteiro da repeticao e spec da F4/B.
+
+**2026-12-22 (spec da F4/B)** - Bloco do merge conferido (`057098f`, 10 arquivos, empurrado). Roteiro da repeticao entregue ao dono. Spec da interface nova na pasta, com 5 defeitos medidos na v0.15.0. Proximo: as tres respostas do dono e o resultado do roteiro; depois, lote 1 (v0.16.0).

@@ -48,7 +48,7 @@
 **Critério de conclusão:** ciclo de exploração no ar (A) e interface nova aprovada pelo dono no roteiro visual (B), em português com seletor EN.
 - [x] **A — Ciclo de exploração**: prévia ao vivo, Surprise, cadeados, New seed, desfazer/refazer, variações «Like this», FIX-003. v0.5.0, DEC-015.
 - [x] **B — mockup** aprovado pelo dono como está em 2026-11-15 [relatado pelo dono]: https://claude.ai/artifact/RVCGHQTZPrHk39ntQ7627f
-- [ ] **B — implementação**: PT com seletor EN; seções recolhíveis com resumo; rótulos completos com dica e atalho; seed digitável; controle sem efeito no tipo atual desabilitado com o motivo; Text→Form avisa quando o tipo ignora o texto; estado na URL (link reproduz o desenho); favoritos (`localStorage`, absorve a «Preset gallery» da F6); paleta harmônica aleatória; contraste AA nos rótulos; responsivo.
+- [ ] **B — implementação** (spec `specs/261222-interface-nova.md`, 4 lotes): PT com seletor EN; seções recolhíveis com resumo; rótulos completos com dica e atalho; seed digitável; controle sem efeito no tipo atual desabilitado com o motivo; Text→Form avisa quando o tipo ignora o texto; estado na URL (link reproduz o desenho); favoritos (`localStorage`, absorve a «Preset gallery» da F6); paleta harmônica aleatória; contraste AA nos rótulos; responsivo.
 
 ---
 

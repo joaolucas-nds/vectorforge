@@ -49,6 +49,9 @@ Definir um ponto de "peso" no canvas onde a complexidade se concentra (clique pa
 ### 2026-06-30 — Verificar seed de noise em genPixelArt (débito técnico F3)
 `genPixelArt()` é pipeline paralelo que não passa por `generateContent()`. Se futuramente um gerador de pixel art baseado em `snoise` for adicionado, precisa chamar `snoiseSetSeed()` explicitamente; do contrário, usará tabela residual da última geração SVG. Baixo risco agora (pixel art atual não usa noise), alto risco se expandido.
 
+### 2026-12-22 — Fazer a Simetria agir nos 32 tipos em que ela não muda nada
+Medido em v0.15.0 (200 seeds por tipo, 7 valores): em 32 dos 53 tipos o slider Simetria devolve o mesmo SVG byte a byte; Complexidade não age em 4 e Preenchimento em 6 (lista em `specs/261222-interface-nova.md`). A F4/B só avisa e desabilita. Dar função ao controle — cópias giradas, espelho, número de eixos — é trabalho de gerador, por lote de estilo, e conversa com os «Modificadores universais» da F5: um modificador de simetria aplicado por fora resolveria muitos de uma vez.
+
 ### 2026-11-15 — Unificar o loader de `regress.mjs` e `seeds.mjs`
 Os dois instrumentos têm o mesmo bundle temporário com esbuild + stub de `document` (≈20 linhas duplicadas, decisão consciente do lote 1 da F5 para não mexer no regress junto). Extrair para `scripts/load-generators.mjs` quando um terceiro instrumento aparecer ou quando o stub precisar mudar.
 
