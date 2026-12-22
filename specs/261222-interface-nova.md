@@ -1,6 +1,6 @@
 # SPEC — Interface nova (F4/B): português com seletor EN, layout em seções, link, favoritos e celular
 
-> **Status:** proposta — espera as três respostas do dono (seção «Pontos de decisão»).
+> **Status:** aprovada — as três recomendações aceitas pelo dono em 2026-12-22 (DEC-029). Lote 1 entregue em v0.16.0; roteiro do dono pendente.
 > Fase B da análise `meta/analises/261112-ANALISE-exploracao-e-ux.md`. Decisões de origem: DEC-015 (ciclo de exploração), DEC-016 (PT com seletor EN; mockup antes de código).
 > **Desenho de referência:** o mockup aprovado como está [relatado pelo dono, 2026-11-15] — https://claude.ai/artifact/RVCGHQTZPrHk39ntQ7627f (quadros «Editor — desktop», «Estados e mensagens» e «Celular»). Onde a spec se afasta dele, diz por quê.
 > Medições: v0.15.0 (`057098f`), Chrome real no ambiente do chat, 2026-12-22 [medido por instrumento].
@@ -23,13 +23,15 @@ A interface não explica o que está acontecendo e, no celular, não funciona. O
 ## Critérios de aceite (verificáveis)
 
 ### Lote 1 — Fundação e consertos (v0.16.0), no layout atual
-- [ ] Textos da interface num módulo só (`src/core/i18n.js`), com PT e EN; nenhum rótulo escrito direto no HTML ou no JS. Toda chave existe nos dois idiomas (teste).
-- [ ] Seletor **PT | EN** no topo: troca na hora, sem redesenhar a arte, e é lembrado. Primeira visita: português.
-- [ ] Texto → Forma mostra a palavra legível dentro do anel, com o traço da paleta. `<`, `&` e aspas aparecem como caracteres.
-- [ ] A miniatura mostra o desenho inteiro nos 53 tipos, na proporção do canvas.
-- [ ] Desfazer e refazer cobrem largura e altura.
-- [ ] A rede de interface roda sobre o `dist/` e cobre tudo acima (ponto de decisão 3).
-- [ ] `npm run regress` com 0 mudanças.
+- [x] Textos da interface num módulo só (`src/core/i18n.js`), com PT e EN; nenhum rótulo escrito direto no HTML ou no JS. Toda chave existe nos dois idiomas (teste).
+- [x] Seletor **PT | EN** no topo: troca na hora, sem redesenhar a arte, e é lembrado. Primeira visita: português.
+- [x] Texto → Forma mostra a palavra legível dentro do anel, com o traço da paleta. `<`, `&` e aspas aparecem como caracteres.
+- [x] A miniatura mostra o desenho inteiro nos 53 tipos, na proporção do canvas.
+- [x] Desfazer e refazer cobrem largura e altura.
+- [x] A rede de interface roda sobre o `dist/` e cobre tudo acima (ponto de decisão 3).
+- [x] `npm run regress` com 0 mudanças.
+
+> Entrou no lote além do previsto: o PNG saía cortado e o SVG mudava de tamanho com o zoom (FIX-006, achado ao ler o `export.js`); e o fundo da paleta (ponto 2), por ser conserto de Midnight.
 
 ### Lote 2 — Layout de desktop (v0.17.0)
 - [ ] Os três painéis do mockup: controles à esquerda, canvas no centro com a faixa «Parecidos com este» e «Histórico», exportar e favoritos à direita. O painel de favoritos nasce no lote 3.
@@ -61,6 +63,8 @@ A interface não explica o que está acontecendo e, no celular, não funciona. O
 **Todos os lotes:** `npm run regress` com 0 mudanças (salvo o ponto de decisão 2, que não passa por gerador), `npm run seeds` sem perda, zero erro de JS, um roteiro visual do dono.
 
 ## Pontos de decisão
+> Respondidos: sim aos três [relatado pelo dono, 2026-12-22]. Registro em DEC-029.
+
 1. **Nomes dos tipos em português?** O mockup aprovado traduz os estilos, mas deixa os tipos em inglês (medallion, frame…). **[proposto pelo assistente]** Traduzir no PT (medalhão, moldura, divisor…) e deixar o inglês no EN. *Contra:* afasta-se do mockup aprovado, e termos como `girih` e `koch` ficam iguais nos dois.
 2. **O fundo da paleta passa a valer?** O mockup diz «traço, acento e fundo». **[proposto pelo assistente]** Sim: o fundo do desenho vem da paleta, e o botão de fundo alterna entre paleta, branco e preto. *Contra:* muda a cor de fundo do SVG e do PNG em 7 das 8 paletas; quem quer fundo branco passa a escolher.
 3. **A sonda de interface entra no repositório como `npm run ui`?** Hoje ela mora na pasta-pai e procura textos em inglês e classes que esta frente vai trocar. **[proposto pelo assistente]** Sim, no lote 1, com `jsdom` como dependência de desenvolvimento: são quatro lotes só de interface, e o regress e o seeds não a enxergam. *Contra:* cerca de 60 pacotes a mais no `npm ci`; nada muda no arquivo que o usuário abre.

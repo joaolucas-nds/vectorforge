@@ -13,7 +13,7 @@ export let state = {
   h: 400,
   font: 'serif',
   mode: 'vector',
-  darkBg: false,
+  bg: 'palette', // fundo do desenho: 'palette' | 'white' | 'dark' (DEC-029)
   grid: false,
   draw: false,
   zoom: 1,
@@ -21,16 +21,17 @@ export let state = {
   activeVar: 0,
 };
 
+// Os nomes que o usuário lê (estilo, tipo, paleta) ficam em core/i18n.js, pela chave do id.
 export const STYLES = [
-  { id: 'artdeco',  name: 'Art Deco',    icon: 'ad'  },
-  { id: 'baroque',  name: 'Baroque',     icon: 'bq'  },
-  { id: 'geometric',name: 'Geometric',   icon: 'geo' },
-  { id: 'victorian',name: 'Victorian',   icon: 'vic' },
-  { id: 'celtic',   name: 'Celtic',      icon: 'cel' },
-  { id: 'islamic',  name: 'Islamic',     icon: 'isl' },
-  { id: 'minimal',  name: 'Minimal',     icon: 'min' },
-  { id: 'organic',  name: 'Organic',     icon: 'org' },
-  { id: 'botanical',name: 'Botanical',   icon: 'bot' },
+  { id: 'artdeco',   icon: 'ad'  },
+  { id: 'baroque',   icon: 'bq'  },
+  { id: 'geometric', icon: 'geo' },
+  { id: 'victorian', icon: 'vic' },
+  { id: 'celtic',    icon: 'cel' },
+  { id: 'islamic',   icon: 'isl' },
+  { id: 'minimal',   icon: 'min' },
+  { id: 'organic',   icon: 'org' },
+  { id: 'botanical', icon: 'bot' },
 ];
 
 export const TYPES_BY_STYLE = {
@@ -46,14 +47,22 @@ export const TYPES_BY_STYLE = {
 };
 
 export const PALETTES = [
-  { name: 'Noir & Gold',   stroke: '#1a1a1a', fill: '#c8a96e', bg: '#ffffff', fill2: '#f0e8d8' },
-  { name: 'Midnight',      stroke: '#e8e8e8', fill: '#c8a96e', bg: '#0f0f0f', fill2: '#1e1e1e' },
-  { name: 'Sepia',         stroke: '#4a2e0a', fill: '#8b6f3e', bg: '#f5ede0', fill2: '#e8d5ba' },
-  { name: 'Cobalt',        stroke: '#1a2a5e', fill: '#4a7ab5', bg: '#f0f4ff', fill2: '#d8e4f0' },
-  { name: 'Forest',        stroke: '#1a3a1a', fill: '#4a8a4a', bg: '#f0f5f0', fill2: '#d0e8d0' },
-  { name: 'Crimson',       stroke: '#3a0a0a', fill: '#8a1a1a', bg: '#fff0f0', fill2: '#f0d0d0' },
-  { name: 'Lilac',         stroke: '#2a1a4a', fill: '#7a4a9a', bg: '#f5f0ff', fill2: '#e8d8f8' },
-  { name: 'Copper',        stroke: '#2a1a0a', fill: '#9a5a2a', bg: '#fff8f0', fill2: '#f0e0c8' },
+  { id: 'noir',   stroke: '#1a1a1a', fill: '#c8a96e', bg: '#ffffff', fill2: '#f0e8d8' },
+  { id: 'midnight',      stroke: '#e8e8e8', fill: '#c8a96e', bg: '#0f0f0f', fill2: '#1e1e1e' },
+  { id: 'sepia',         stroke: '#4a2e0a', fill: '#8b6f3e', bg: '#f5ede0', fill2: '#e8d5ba' },
+  { id: 'cobalt',        stroke: '#1a2a5e', fill: '#4a7ab5', bg: '#f0f4ff', fill2: '#d8e4f0' },
+  { id: 'forest',        stroke: '#1a3a1a', fill: '#4a8a4a', bg: '#f0f5f0', fill2: '#d0e8d0' },
+  { id: 'crimson',       stroke: '#3a0a0a', fill: '#8a1a1a', bg: '#fff0f0', fill2: '#f0d0d0' },
+  { id: 'lilac',         stroke: '#2a1a4a', fill: '#7a4a9a', bg: '#f5f0ff', fill2: '#e8d8f8' },
+  { id: 'copper',        stroke: '#2a1a0a', fill: '#9a5a2a', bg: '#fff8f0', fill2: '#f0e0c8' },
 ];
 
 export const FONTS = ['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy'];
+
+/**
+ * Cor de fundo do desenho, pela escolha do usuário (`state.bg`): a da paleta, branco ou preto.
+ * @param {number} [pal] - índice da paleta (a atual, por padrão)
+ */
+export function canvasBg(pal = state.pal) {
+  return state.bg === 'white' ? '#ffffff' : state.bg === 'dark' ? '#111111' : PALETTES[pal].bg;
+}

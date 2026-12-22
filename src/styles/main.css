@@ -57,8 +57,8 @@
 
   /* ── Sliders ── */
   .slider-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .slider-row label { font-size: 9px; color: var(--txt3); width: 72px; flex-shrink: 0; letter-spacing: 0.04em; }
-  .slider-row input[type=range] { flex: 1; -webkit-appearance: none; appearance: none; height: 2px; background: var(--border2); border-radius: 2px; outline: none; }
+  .slider-row label { font-size: 9px; color: var(--txt3); width: 80px; flex-shrink: 0; letter-spacing: 0.04em; }
+  .slider-row input[type=range] { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; height: 2px; background: var(--border2); border-radius: 2px; outline: none; }
   .slider-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; cursor: pointer; }
   .slider-row input[type=range]::-webkit-slider-thumb:hover { background: var(--gold); }
   .sv { font-size: 9px; color: var(--txt2); min-width: 26px; text-align: right; }
@@ -144,3 +144,7 @@
   .tb-btn:disabled { opacity: .35; cursor: default; border-color: var(--border); color: var(--txt3); }
   .tb-btn-p { border-color: var(--accent2); color: var(--accent); }
   .kbd-hint { margin-top: 8px; font-size: 8px; color: var(--txt3); text-align: center; letter-spacing: 0.06em; }
+
+  /* Idioma e dica de seção (DEC-029) */
+  .lang-bar { display: flex; gap: 2px; margin-left: 4px; }
+  .sec-hint { color: var(--txt3); font-weight: 400; text-transform: none; letter-spacing: 0; }

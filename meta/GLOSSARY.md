@@ -40,6 +40,8 @@
 - **`mkRand(seed)`** — factory de PRNG seeded; retorna closure `() => float [0,1)`.
 - **`doGen()`** — orquestra leitura de controles, chamada a `generateContent()`, montagem do SVG e atualização do DOM.
 - **`doGenRandom()`** — handler do antigo botão "↻ Regenerate" (v0.2.0, FIX-001): sorteia `state.seed` e chama `doGen()`. Desde v0.5.0 o botão do topo chama `newSeed()` (`src/core/explore.js`), que garante seed diferente e registra no histórico; `doGenRandom` segue exportado só por compatibilidade.
+- **`t(chave)` / `DICT`** — `src/core/i18n.js`: todos os textos da interface, em PT e EN. Os ids internos (`artdeco`, `medallion`) seguem em inglês no estado, no código e no nome do arquivo exportado (DEC-029).
+- **`canvasBg()` / `state.bg`** — fundo do desenho: `'palette'` (o da paleta, padrão), `'white'` ou `'dark'` (DEC-029).
 - **`state`** — objeto global único com todo o estado da aplicação (estilo, tipo, parâmetros, modo, zoom, vars, etc.).
 
 ## Comandos / artefatos
@@ -49,6 +51,7 @@
 - **`dist/vectorforge.html`** — o arquivo único que o usuário final abre. Gerado, mas versionado no Git (ver DEC-010).
 - **`scripts/build.js`** — script Node que roda esbuild (bundle IIFE de `main.js`) e injeta o resultado + o CSS num template HTML, produzindo `dist/vectorforge.html`.
 - **`npm run regress` / linha de base** — instrumento `scripts/regress.mjs`: renderiza as 318 chaves (estilo/tipo/tamanho/seed) e compara o hash de cada uma com `scripts/regress-baseline.json`. Reprova (sai 1) se uma chave antiga muda, some ou oscila; chave nova não reprova. `--update` regrava a linha de base (DEC-014).
+- **`npm run ui`** — instrumento `scripts/ui.mjs`: abre o `dist/` em jsdom e confere o comportamento da interface; reprova (sai 1) se algo falhar (DEC-029).
 - **`npm run seeds` / sensibilidade ao seed** — instrumento `scripts/seeds.mjs`: por tipo, em 40 seeds com os mesmos sliders, conta **distintos** (SVGs diferentes) e **formas** (estruturas diferentes). Catraca: reprova se um tipo perde variedade; meta da F5 = formas>1 em 53/53 (DEC-017).
 - **L-System estocástico** — L-System em que uma regra tem várias alternativas e o PRNG sorteia uma a cada ocorrência (`lsystemExpandStochastic`); é o que faz o seed mudar a estrutura da árvore.
 - **Escolha semeada** — decisão de estrutura tomada pelo PRNG do seed (`pickOne` em `core/utils.js`): qual variante de motivo, arranjo ou acabamento entra no desenho. É o que a F5 dá a cada tipo para a métrica «formas» subir (DEC-018).

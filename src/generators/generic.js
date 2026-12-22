@@ -4,8 +4,8 @@
 import { genMandala } from './geometric.js'; // fallback de genTextShape quando a textarea está vazia
 
 
-import { TAU, f, pt, polyPath, starPath, mkRand, pickOne, steppedDiamondPath, spiralPath, shellFanPaths, contourRadius, contourPath, polygramPath } from '../core/utils.js';
-import { state, PALETTES } from '../core/state.js';
+import { TAU, f, pt, escapeXml, polyPath, starPath, mkRand, pickOne, steppedDiamondPath, spiralPath, shellFanPaths, contourRadius, contourPath, polygramPath } from '../core/utils.js';
+import { state, PALETTES, canvasBg } from '../core/state.js';
 
 
 export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
@@ -283,7 +283,7 @@ export function genPixelArt() {
   const rnd = mkRand(state.seed);
   const pal = PALETTES[state.pal];
 
-  ctx.fillStyle = state.darkBg ? '#111' : '#fff';
+  ctx.fillStyle = canvasBg();
   ctx.fillRect(0, 0, size, size);
 
   const cx = size / 2, cy = size / 2;
@@ -306,22 +306,36 @@ export function genPixelArt() {
   }
 }
 
+/**
+ * Largura estimada de um texto, em «em», folgada (medir de verdade exigiria o DOM). Largas: W, M, @ e
+ * o que não é latino; depois maiúsculas e algarismos; minúsculas; e as finas (i, l, pontuação, espaço).
+ */
+function textWidthEm(chars) {
+  return chars.reduce((sum, c) => sum
+    + (/[WMwm@%]|[^\u0000-\u024f]/.test(c) ? 1.02 : /[A-ZÀ-Þ0-9&]/.test(c) ? 0.78 : /[iljtf.,;:!'| ]/.test(c) ? 0.42 : 0.62), 0);
+}
+
+/**
+ * Texto → Forma: a palavra dentro de um anel duplo, com um raio por caractere. A letra encolhe até a
+ * linha caber no anel de dentro. O texto entra escapado (FIX-005).
+ */
 export function genTextShape(cx, cy, sz, comp, sym, rnd, SO, FG, sw) {
   const text = document.getElementById('tv-ta').value.trim();
   if (!text) return genMandala(cx, cy, sz, 8, 3, comp, rnd, SO, FG, FG, sw);
   const font = state.font;
-  const fsize = Math.min(sz * 0.85, sz * 1.8 / text.length);
+  const chars = [...text], n = chars.length; // caracteres, não unidades UTF-16 (emoji vale 1)
+  const rOut = sz * 0.98, rIn = sz * 0.84;
+  const fsize = Math.min(sz * 0.95, 2 * rIn * 0.94 / Math.hypot(font === 'monospace' ? 0.62 * n : textWidthEm(chars), 0.75));
   const parts = [];
-  parts.push(`<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="middle" font-family="${font}" font-size="${f(fsize)}" fill="none" stroke="${PALETTES[state.pal].stroke}" stroke-width="${sw * 0.5}">${text}</text>`);
+  parts.push(`<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="middle" font-family="${font}" font-size="${f(fsize)}" fill="none" stroke="${PALETTES[state.pal].stroke}" stroke-width="${sw}">${escapeXml(text)}</text>`);
   // Decorative ring around text
-  parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.47)}" ${SO}/>`);
-  parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.38)}" ${SO}/>`);
+  parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(rOut)}" ${SO}/>`);
+  parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(rIn)}" ${SO}/>`);
   // Radial lines at characters
-  const n = text.length;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU;
-    const [x1, y1] = pt(cx, cy, sz * 0.38, a);
-    const [x2, y2] = pt(cx, cy, sz * 0.47, a);
+    const [x1, y1] = pt(cx, cy, rIn, a);
+    const [x2, y2] = pt(cx, cy, rOut, a);
     parts.push(`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" ${SO}/>`);
   }
   return parts.join('\n');

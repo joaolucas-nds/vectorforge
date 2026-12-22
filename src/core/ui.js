@@ -1,6 +1,7 @@
 // Gerado a partir de vectorforge.html v0.2.0 (F3 esbuild) — corpo das funções preservado 1:1.
 
 import { state, STYLES, TYPES_BY_STYLE, PALETTES, FONTS } from './state.js';
+import { t } from './i18n.js';
 
 export function buildStyleGrid() {
   const grid = document.getElementById('style-grid');
@@ -16,9 +17,9 @@ export function buildStyleGrid() {
     bot: '<path d="M20 34 L20 20" stroke="currentColor" stroke-width="1.4"/><path d="M20 24 L13 17 M20 24 L27 17 M20 17 L15 11 M20 17 L25 11" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="13" cy="17" r="1.3" fill="currentColor"/><circle cx="27" cy="17" r="1.3" fill="currentColor"/><circle cx="15" cy="11" r="1.1" fill="currentColor"/><circle cx="25" cy="11" r="1.1" fill="currentColor"/>',
   };
   grid.innerHTML = STYLES.map(s => `
-    <div class="stile ${s.id === state.style ? 'active' : ''}" onclick="selectStyle('${s.id}')">
+    <div class="stile ${s.id === state.style ? 'active' : ''}" data-style="${s.id}" onclick="selectStyle('${s.id}')">
       <svg class="stile-ico" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">${icons[s.icon]}</svg>
-      <div class="stile-name">${s.name}</div>
+      <div class="stile-name">${t('style.' + s.id)}</div>
     </div>`).join('');
 }
 
@@ -26,22 +27,21 @@ export function buildTypeChips() {
   const wrap = document.getElementById('type-wrap');
   const types = TYPES_BY_STYLE[state.style] || [];
   if (!types.includes(state.type)) state.type = types[0];
-  wrap.innerHTML = types.map(t => `
-    <button class="tchip ${t === state.type ? 'active' : ''}" onclick="selectType('${t}')">${t}</button>`).join('');
+  wrap.innerHTML = types.map(ty => `
+    <button class="tchip ${ty === state.type ? 'active' : ''}" data-type="${ty}" onclick="selectType('${ty}')">${t('type.' + ty)}</button>`).join('');
 }
 
 export function buildPalettes() {
   const row = document.getElementById('pal-row');
   const cols = ['#1a1a1a','#0f0f0f','#4a2e0a','#1a2a5e','#1a3a1a','#3a0a0a','#2a1a4a','#2a1a0a'];
   row.innerHTML = PALETTES.map((p, i) => `
-    <div class="pal-swatch ${i === state.pal ? 'active' : ''}" style="background:${cols[i]}" title="${p.name}" onclick="selectPal(${i})"></div>`).join('');
+    <div class="pal-swatch ${i === state.pal ? 'active' : ''}" style="background:${cols[i]}" title="${t('pal.' + p.id).replace('&', '&amp;')}" onclick="selectPal(${i})"></div>`).join('');
 }
 
 export function buildFontChips() {
   const wrap = document.getElementById('font-chips');
-  const labels = ['Serif','Sans','Mono','Cursive','Fantasy'];
-  wrap.innerHTML = FONTS.map((f2, i) => `
-    <button class="font-chip ${f2 === state.font ? 'active' : ''}" onclick="selectFont('${f2}')" style="font-family:${f2}">${labels[i]}</button>`).join('');
+  wrap.innerHTML = FONTS.map(f2 => `
+    <button class="font-chip ${f2 === state.font ? 'active' : ''}" onclick="selectFont('${f2}')" style="font-family:${f2}">${t('font.' + f2)}</button>`).join('');
 }
 
 export function buildVariations() {
@@ -102,5 +102,15 @@ export function setMode(m) {
   });
 });
 
-document.getElementById('cw').addEventListener('change', e => { state.w = +e.target.value; updateDimTag(); });
-document.getElementById('ch').addEventListener('change', e => { state.h = +e.target.value; updateDimTag(); });
+/**
+ * Lê um campo de tamanho e o prende na faixa que o campo anuncia (50–3000); vazio ou inválido
+ * volta ao valor atual. Importa porque o tamanho agora entra no histórico.
+ */
+function readDim(input, current) {
+  const v = Math.round(+input.value);
+  const ok = input.value.trim() !== '' && Number.isFinite(v) ? Math.max(50, Math.min(3000, v)) : current;
+  input.value = ok;
+  return ok;
+}
+document.getElementById('cw').addEventListener('change', e => { state.w = readDim(e.target, state.w); updateDimTag(); });
+document.getElementById('ch').addEventListener('change', e => { state.h = readDim(e.target, state.h); updateDimTag(); });

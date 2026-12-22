@@ -37,11 +37,11 @@ VectorForge é um gerador procedural de arte vetorial que roda inteiramente no b
 
 > Lida pela seção «A rede deste projeto» do CEREBRO. Os comandos e as regras de uso estão no `CLAUDE.md` («Build / validação») e em «Técnicas específicas» do CEREBRO; aqui fica só o mapa.
 
-- **Rede automática:** `npm run regress` — compara todas as combinações estilo×tipo com a linha de base e sai 1 se uma saída antiga mudou (DEC-014). `npm run seeds` — catraca de variedade por tipo; sai 1 se algum tipo PERDER variedade (DEC-017, meta de silhueta em DEC-020).
+- **Rede automática:** `npm run regress` — compara todas as combinações estilo×tipo com a linha de base e sai 1 se uma saída antiga mudou (DEC-014). `npm run seeds` — catraca de variedade por tipo; sai 1 se algum tipo PERDER variedade (DEC-017, meta de silhueta em DEC-020). `npm run ui` — abre o `dist/` em jsdom e confere o comportamento da interface, depois do build (DEC-029).
 - **Linha de base:** `scripts/regress-baseline.json` e `scripts/seeds-baseline.json`, regravadas com `-- --update` no MESMO commit da mudança intencional.
-- **Build:** `npm run build` gera `dist/vectorforge.html` (versionado, DEC-010). Conferência do artefato: `grep -c "//__SCRIPT__" dist/vectorforge.html` = 0 (Armadilha 9) — o regress e o seeds testam `src/`, não o `dist/`.
+- **Build:** `npm run build` gera `dist/vectorforge.html` (versionado, DEC-010). Conferência do artefato: `grep -c "//__SCRIPT__" dist/vectorforge.html` = 0 (Armadilha 9) — o regress e o seeds testam `src/`; quem abre o `dist/` é o `npm run ui`.
 - **Na tela, pelo dono:** todo gerador novo ou ajustado pede roteiro visual do dono; nenhum instrumento vê aparência.
-- **O que o ambiente do chat não roda:** o navegador de verdade. O chat roda as sondas jsdom da pasta-pai (`../261112-sonda-ui/`) sobre o `dist`; o resto é roteiro do dono.
+- **O que o ambiente do chat não roda:** o Windows do dono, Firefox e Safari. Um Chrome real roda no ambiente do chat e serve para captura e medição (desde 2026-12-22); se «presta», quem diz é o roteiro do dono.
 
 ---
 
@@ -57,6 +57,7 @@ vectorforge/
 │   │   ├── utils.js            # TAU, f, mkRand, snoise/snoiseSetSeed, pt/polyPath/starPath/curvePath,
 │   │   │                        #   pickOne + recordChoices (registrador das escolhas, DEC-022)
 │   │   ├── state.js            # state (mutável), STYLES, TYPES_BY_STYLE, PALETTES, FONTS
+│   │   ├── i18n.js              # todos os textos da interface, PT e EN; t(), setLang (DEC-029)
 │   │   ├── ui.js                # buildStyleGrid/buildTypeChips/buildPalettes/buildFontChips/buildVariations
 │   │   │                        #   + selectStyle/selectType/selectPal/selectFont/setRatio/setMode + sliders
 │   │   ├── view.js              # zoom/fitToView/applyZoom/toggleBg/toggleGrid/updateGrid + modo Draw
@@ -78,8 +79,9 @@ vectorforge/
 │   ├── regress-baseline.json    # linha de base versionada: 1 chave estilo/tipo/tamanho/seed por linha
 │   ├── seeds.mjs                # instrumento de sensibilidade ao seed (`npm run seeds`, catraca, DEC-017);
 │   │                            #   colunas informativas caras/escolhas em 200 seeds (DEC-022); silhueta vem de src/core/
+│   ├── ui.mjs                   # instrumento da interface (`npm run ui`, jsdom sobre o dist/, DEC-029)
 │   └── seeds-baseline.json      # linha de base: distintos/formas/silhueta por tipo em 40 seeds
-├── package.json                 # devDependency: esbuild. Scripts: build, watch, regress
+├── package.json                 # devDependencies: esbuild, jsdom. Scripts: build, watch, regress, seeds, ui
 ├── .gitignore                   # node_modules/ ignorado; dist/vectorforge.html NÃO (ver DEC-010)
 ├── dist/
 │   └── vectorforge.html         # O ARQUIVO QUE O USUÁRIO ABRE. Gerado por `npm run build`, mas versionado.
@@ -184,7 +186,7 @@ Todo gerador segue a assinatura `gen*(cx, cy, sz, comp, sym, rnd, SO, FG, [FG2],
 
 7. **Usar `snoise()` em `genPixelArt()` sem chamar `snoiseSetSeed()` antes** — o pipeline de pixel art não passa por `generateContent()` (onde a chamada é automática), então herdaria a tabela de permutação da última geração SVG, não do seed atual do pixel art. → Se `genPixelArt()` vier a usar noise, chamar `snoiseSetSeed(state.seed)` explicitamente no início da função (em `src/generators/generic.js`).
 
-8. **Adicionar um novo handler `onclick=""` no HTML sem expor a função em `window`** *(nova — desde a modularização de 2026-07-07)* — `src/main.js` bundla tudo num IIFE; diferente do `<script>` clássico original, declarações de função dentro do bundle **não** vazam para o escopo global automaticamente. Qualquer função nova referenciada via `onclick="minhaFuncao()"` no `src/index.html` (estático) ou dentro de um template string em `buildStyleGrid`/`buildTypeChips`/`buildPalettes`/`buildFontChips`/`buildVariations` precisa ser adicionada ao `Object.assign(window, {...})` em `src/main.js` — senão o clique não faz nada, **sem erro no console**, o que torna esse bug fácil de não notar. Lista atual exposta: `setMode, doGenRandom, selectStyle, selectType, selectPal, selectFont, setRatio, doGen, zoom, toggleBg, toggleGrid, toggleDraw, xSVG, xPNG, copySVG, applyVar, surprise, newSeed, undo, redo, toggleLock` — as escolhas discretas (`setMode`, `select*`, `setRatio`) entram embrulhadas por `live()` (DEC-015). Ver DEC-010.
+8. **Adicionar um novo handler `onclick=""` no HTML sem expor a função em `window`** *(nova — desde a modularização de 2026-07-07)* — `src/main.js` bundla tudo num IIFE; diferente do `<script>` clássico original, declarações de função dentro do bundle **não** vazam para o escopo global automaticamente. Qualquer função nova referenciada via `onclick="minhaFuncao()"` no `src/index.html` (estático) ou dentro de um template string em `buildStyleGrid`/`buildTypeChips`/`buildPalettes`/`buildFontChips`/`buildVariations` precisa ser adicionada ao `Object.assign(window, {...})` em `src/main.js` — senão o clique não faz nada, **sem erro no console**, o que torna esse bug fácil de não notar. Lista atual exposta: `setMode, doGenRandom, selectStyle, selectType, selectPal, selectFont, setRatio, doGen, zoom, toggleBg, toggleGrid, toggleDraw, xSVG, xPNG, copySVG, applyVar, surprise, newSeed, undo, redo, toggleLock, setLang` — as escolhas discretas (`setMode`, `select*`, `setRatio`) entram embrulhadas por `live()` (DEC-015). Desde v0.16.0 o `npm run ui` acusa a função que faltar. Ver DEC-010.
 
 9. **Injetar código num template com `String.replace(marcador, texto)`** *(FIX-004, 2026-11-15)* — com STRING no segundo argumento, o `replace` interpreta `$&`, `$'`, `` $` `` e `$$` dentro do texto inserido; o minificador pode gerar `$&&` (uma variável chamada `$`), e o JS sai quebrado sem erro no build. → Sempre substituir por FUNÇÃO (`html.replace(m, () => js)`) e conferir que o resultado contém o texto inteiro (`scripts/build.js` já faz as duas coisas). O `npm run regress` e o `npm run seeds` NÃO pegam isso: testam o `src/`, não o `dist/` — quem pega é a sonda de interface ou `grep -c "//__SCRIPT__" dist/vectorforge.html` = 0.
 
@@ -193,7 +195,7 @@ Todo gerador segue a assinatura `gen*(cx, cy, sz, comp, sym, rnd, SO, FG, [FG2],
 ## 📁 Arquivos Críticos (não mexer sem contexto)
 > Conhecimento **estável** — movido do STATUS em 2026-11-11 (formato do kit v1.135.0).
 
-- **`src/` (19 módulos ES)** — o código-fonte real. Antes de editar: ler CONTEXT.md (seção "Como o pipeline funciona" + "Inventário de Geradores" + Armadilha 8) + DEC-001 a DEC-011 no DECISIONS.md. Depois de editar, **sempre rodar `npm run build`** antes de testar.
+- **`src/` (20 módulos ES)** — o código-fonte real. Antes de editar: ler CONTEXT.md (seção "Como o pipeline funciona" + "Inventário de Geradores" + Armadilha 8) + DEC-001 a DEC-011 no DECISIONS.md. Depois de editar, **sempre rodar `npm run build`** antes de testar.
 - **`dist/vectorforge.html`** — o arquivo que o usuário efetivamente abre (e que o GitHub Pages serve). Versionado no Git — ver DEC-010. Nunca editar à mão.
 - **`index.html`** (raiz) — redirect para `dist/vectorforge.html`, existe só por causa do GitHub Pages. Não confundir com `src/index.html` (o template do build).
 - **`scripts/build.js`** — lógica de bundling + inlining. Mudar com cuidado.

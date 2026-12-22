@@ -5,7 +5,7 @@
 // vazio, geometria exata, no máximo um ponto cheio de acento. Até v0.11.0, os 6 tipos saíam
 // iguais para qualquer seed.
 
-import { TAU, f, pt, polyPath, pickOne } from '../core/utils.js';
+import { TAU, f, pt, escapeXml, polyPath, pickOne } from '../core/utils.js';
 import { state, PALETTES } from '../core/state.js';
 
 /** Contorno fechado de um símbolo: círculo, quadrado, triângulo ou hexágono de raio r. */
@@ -260,7 +260,7 @@ export function genGlyph(cx, cy, sz, comp, sym, rnd, SO, FG, sw) {
   if (text) {
     const font = state.font;
     const fsize = sz * 0.9;
-    return `<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="middle" font-family="${font}" font-size="${f(fsize)}" fill="none" stroke="${PALETTES[state.pal].stroke}" stroke-width="${sw * 0.5}">${text}</text>`;
+    return `<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="middle" font-family="${font}" font-size="${f(fsize)}" fill="none" stroke="${PALETTES[state.pal].stroke}" stroke-width="${sw * 0.5}">${escapeXml(text)}</text>`;
   }
   const parts = [];
   const count = pickOne([1, 1, 2, 3], rnd);

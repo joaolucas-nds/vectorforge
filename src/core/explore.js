@@ -8,7 +8,8 @@
 
 import { state, STYLES, TYPES_BY_STYLE, PALETTES } from './state.js';
 import { mkRand, recordChoices } from './utils.js';
-import { buildStyleGrid, buildTypeChips, buildPalettes } from './ui.js';
+import { buildStyleGrid, buildTypeChips, buildPalettes, updateDimTag } from './ui.js';
+import { t } from './i18n.js';
 import { doGen, setStatus, generateContent } from './generate.js';
 import { fitToView } from './view.js';
 import { occupancy, silhouetteIoU } from './silhouette.js';
@@ -22,10 +23,11 @@ const history = [];
 let cursor = -1;
 let restoring = false;
 
-/** Fotografia dos parâmetros que definem a arte (o que vai para o histórico e para as variações). */
+/** Fotografia dos parâmetros que definem a arte, canvas incluído (o que vai para o histórico e para as variações). */
 export function snapshot() {
   return { style: state.style, type: state.type, comp: state.comp, sym: state.sym,
-           sw: state.sw, fill: state.fill, pal: state.pal, seed: state.seed };
+           sw: state.sw, fill: state.fill, pal: state.pal, seed: state.seed,
+           w: state.w, h: state.h };
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -45,6 +47,9 @@ export function applySnapshot(s) {
   setSlider('s-sw', Math.round(s.sw * 10), (Math.round(s.sw * 10) / 10).toFixed(1));
   setSlider('s-fill', Math.round(s.fill * 100), Math.round(s.fill * 100) + '%');
   setSlider('s-seed', s.seed, s.seed);
+  document.getElementById('cw').value = s.w;
+  document.getElementById('ch').value = s.h;
+  updateDimTag();
   buildStyleGrid(); buildTypeChips(); buildPalettes();
 }
 
@@ -180,7 +185,7 @@ export function surprise(rand = Math.random) {
   };
   const s = pickNovel(draw);
   if (s) { commit(s); return true; }
-  setStatus('Everything is locked — unlock something to surprise');
+  setStatus('st.allLocked');
   return false;
 }
 
@@ -242,12 +247,14 @@ export function toggleLock(key) {
   locks[key] = !locks[key];
   paintLocks();
 }
-function paintLocks() {
+/** Refaz o estado e a dica dos cadeados. */
+export function paintLocks() {
   document.querySelectorAll('[data-lock]').forEach(b => {
     const on = !!locks[b.dataset.lock];
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.title = (on ? 'Locked — Surprise keeps ' : 'Unlocked — Surprise may change ') + b.dataset.label;
+    b.title = t(on ? 'lock.on' : 'lock.off', { name: t('par.' + b.dataset.lock) });
+    b.setAttribute('aria-label', b.title);
   });
 }
 

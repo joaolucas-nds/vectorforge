@@ -3,11 +3,18 @@
 import { state } from './state.js';
 import { setStatus } from './generate.js';
 
+/**
+ * SVG do desenho, pronto para exportar. O elemento na tela tem largura e altura multiplicadas pelo
+ * zoom; o arquivo sai sempre no tamanho do canvas (FIX-006 — antes o SVG mudava com o zoom e o PNG
+ * saía cortado).
+ */
 export function getSVGString() {
   const svg = document.getElementById('main-svg');
   if (!svg) return '';
   const clone = svg.cloneNode(true);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', state.w);
+  clone.setAttribute('height', state.h);
   return '<?xml version="1.0" encoding="UTF-8"?>\n' + clone.outerHTML;
 }
 
@@ -19,7 +26,7 @@ export function xSVG() {
   a.href = URL.createObjectURL(blob);
   a.download = `vectorforge-${state.style}-${state.type}-${state.seed}.svg`;
   a.click();
-  setStatus('SVG exported ✓');
+  setStatus('st.svg');
 }
 
 export function xPNG() {
@@ -37,7 +44,7 @@ export function xPNG() {
       a.href = URL.createObjectURL(b);
       a.download = `vectorforge-pixel-${state.seed}.png`;
       a.click();
-      setStatus('Pixel Art PNG exported ✓');
+      setStatus('st.pngPixel');
     });
     return;
   }
@@ -52,18 +59,18 @@ export function xPNG() {
     canvas.width = state.w * 2; canvas.height = state.h * 2;
     const ctx = canvas.getContext('2d');
     ctx.scale(2, 2);
-    ctx.drawImage(img, 0, 0);
+    ctx.drawImage(img, 0, 0, state.w, state.h);
     canvas.toBlob(b => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(b);
       a.download = `vectorforge-${state.style}-${state.type}-${state.seed}.png`;
       a.click();
-      setStatus('PNG exported @2x ✓');
+      setStatus('st.png');
     });
   };
   img.src = url;
 }
 export function copySVG() {
   const str = getSVGString();
-  navigator.clipboard.writeText(str).then(() => setStatus('SVG code copied ✓'));
+  navigator.clipboard.writeText(str).then(() => setStatus('st.copied'), () => setStatus('st.copyFail'));
 }

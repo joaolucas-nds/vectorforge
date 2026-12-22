@@ -1,8 +1,9 @@
 // Gerado a partir de vectorforge.html v0.2.0 (F3 esbuild) — corpo das funções preservado 1:1.
 
-import { state, PALETTES } from './state.js';
+import { state, PALETTES, canvasBg } from './state.js';
+import { t } from './i18n.js';
 import { curvePath } from './utils.js';
-import { generateContent, setStatus } from './generate.js';
+import { doGen, generateContent, setStatus } from './generate.js';
 
 export function zoom(delta) {
   if (delta === 0) { fitToView(); return; }
@@ -35,13 +36,22 @@ export function applyZoom() {
   px.style.height = h + 'px';
   updateGrid();
 }
+/**
+ * Alterna o fundo do desenho: cor da paleta → branco → preto (DEC-029). Troca só a cor do retângulo
+ * de fundo, sem redesenhar, para não apagar os ornamentos do modo Desenhar.
+ */
 export function toggleBg() {
-  state.darkBg = !state.darkBg;
-  const holder = document.getElementById('svg-holder');
-  holder.style.background = state.darkBg ? '#111' : '#fff';
-  document.getElementById('main-svg').querySelector('rect.bg-rect') &&
-    (document.getElementById('main-svg').querySelector('rect.bg-rect').setAttribute('fill', state.darkBg ? '#111' : '#fff'));
-  document.getElementById('btn-bg').style.color = state.darkBg ? 'var(--accent)' : '';
+  state.bg = { palette: 'white', white: 'dark', dark: 'palette' }[state.bg];
+  paintBgButton();
+  if (state.mode === 'pixel') { doGen(); return; } // no pixel art o fundo faz parte dos pixels
+  document.querySelectorAll('#main-svg rect.bg-rect, #var-grid rect.bg-rect').forEach(r => r.setAttribute('fill', canvasBg()));
+}
+/** Dica e destaque do botão de fundo: aceso quando o fundo não é o da paleta. */
+export function paintBgButton() {
+  const b = document.getElementById('btn-bg');
+  b.title = t('bg.' + state.bg);
+  b.setAttribute('aria-label', b.title);
+  b.style.color = state.bg === 'palette' ? '' : 'var(--accent)';
 }
 export function toggleGrid() {
   state.grid = !state.grid;
@@ -130,5 +140,5 @@ export function convertDrawToOrnament() {
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.innerHTML = content;
   svgEl.appendChild(g);
-  setStatus(`Ornament placed from sketch`);
+  setStatus('st.sketch');
 }

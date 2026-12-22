@@ -6,15 +6,16 @@ Gerador procedural de arte vetorial no navegador: ornamentos, molduras, divisore
 
 ## O que ele faz
 
-- **9 estilos, 53 tipos de saída** (tabela abaixo), cada um gerado por algoritmo — nada de imagem pronta.
-- **Sliders de parâmetro:** Complexity (densidade), Symmetry (eixos/cópias), espessura do traço, opacidade do preenchimento e Seed (1–999).
+- **Interface em português e inglês**, com seletor no topo.
+- **9 estilos, 53 tipos de saída** (tabela abaixo, com os nomes internos), cada um gerado por algoritmo — nada de imagem pronta.
+- **Sliders de parâmetro:** Complexidade (densidade), Simetria (eixos/cópias), espessura do traço, opacidade do preenchimento e Seed (1–999).
 - **Reprodutível:** mesmo seed + mesmos parâmetros = o mesmo SVG, byte a byte.
-- **8 paletas** coordenadas (traço, acento, fundo) e canvas de 50 a 3000 px com proporções prontas (1:1, 4:3, 16:9, 3:4, A4).
-- **🎲 Surprise** (tecla Espaço): sorteia estilo, tipo, paleta e parâmetros — nunca repete o anterior. **Cadeados** seguram o que você gostou.
-- **4 variações «Like this»** em volta do resultado atual — clique numa para adotá-la.
-- **Desfazer/refazer** (Ctrl+Z / Ctrl+Shift+Z) e **New seed** (R). Tudo redesenha na hora, sem botão de gerar.
-- **Text → Form:** transforma um texto curto num glifo decorado, com 5 famílias tipográficas.
-- **Modo Draw:** esboce com o mouse e o app gera um ornamento na área desenhada.
+- **8 paletas** coordenadas (traço, acento, fundo), com fundo da paleta, branco ou preto, e canvas de 50 a 3000 px com proporções prontas (1:1, 4:3, 16:9, 3:4, A4).
+- **🎲 Surpreender** (tecla Espaço): sorteia estilo, tipo, paleta e parâmetros — nunca repete o anterior. **Cadeados** seguram o que você gostou.
+- **4 miniaturas «Parecidos com este»** em volta do resultado atual — clique numa para adotá-la.
+- **Desfazer/refazer** (Ctrl+Z / Ctrl+Shift+Z) e **Novo seed** (R). Tudo redesenha na hora, sem botão de gerar.
+- **Texto → Forma:** põe um texto curto dentro de um anel decorado, com 5 famílias tipográficas.
+- **Desenhar à mão:** esboce com o mouse e o app gera um ornamento na área desenhada.
 - **Modo Pixel Art:** a mesma lógica de simetria, em pixels.
 - **Export:** SVG, PNG @2x e cópia do código SVG.
 
@@ -39,11 +40,12 @@ O código-fonte fica em `src/` (módulos ES); o arquivo distribuído, `dist/vect
 Requer Node.js (18 ou mais recente).
 
 ```
-npm ci              # instala o esbuild (única dependência, só de desenvolvimento)
+npm ci              # instala esbuild e jsdom (só de desenvolvimento)
 npm run build       # gera dist/vectorforge.html a partir de src/
 npm run watch       # rebuild automático a cada mudança em src/
 npm run regress     # confere que nenhum gerador mudou de saída sem querer
 npm run seeds       # mede quanto o seed muda cada tipo (variedade)
+npm run ui          # confere o comportamento da interface sobre o dist/ gerado
 ```
 
 `npm run regress` renderiza todas as combinações estilo × tipo pelo código atual e compara com a linha de base em `scripts/regress-baseline.json`: sai com erro se alguma saída antiga mudou. Quando a mudança é **intencional** (um gerador foi ajustado ou um tipo novo entrou), regrave a linha de base com `npm run regress -- --update` e versione o arquivo junto. O instrumento não olha a aparência — depois de mexer num gerador, abra o app e confira com os próprios olhos.
@@ -61,6 +63,7 @@ src/
 scripts/
   build.js       esbuild + inlining de CSS/JS no template -> dist/
   regress.mjs    instrumento de regressão dos geradores
+  ui.mjs         instrumento da interface (jsdom sobre o dist/)
 dist/
   vectorforge.html   o app (gerado)
 meta/            documentação de contexto do projeto (decisões, estado, roadmap)

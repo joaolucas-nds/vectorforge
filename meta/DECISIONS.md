@@ -708,4 +708,56 @@ Frente B [relatado pelo dono, 2026-11-23]: os 18 tipos dos lotes 2 e 3 seguiam a
 - Pior caso (Complexity 1 · Symmetry 1, canvas 400): flourish 24,3 KB; o resto ≤ 19,6 KB.
 - A frente B da F5 fecha com o roteiro do dono do B2.
 
+---
 
+## DEC-029 — F4/B: interface em quatro lotes, com dicionário PT/EN, fundo da paleta e `npm run ui`
+**Data:** 2026-12-22 · **Status:** aceita
+
+### Contexto
+A spec `specs/261222-interface-nova.md` deixou três pontos ao dono, e ele aceitou as três recomendações («Sim às três recomendações») [relatado pelo dono, 2026-12-22].
+
+### Decisão
+1. **Nomes dos tipos traduzidos no PT** (medalhão, moldura, divisor…), afastando-se do mockup, que os deixava em inglês. Os ids internos e o nome do arquivo exportado seguem em inglês, para não quebrar histórico, link nem script de ninguém.
+2. **O fundo da paleta passa a valer.** `PALETTES[].bg` existia e ninguém lia. O botão de fundo alterna paleta → branco → preto.
+3. **A sonda de interface vira instrumento versionado:** `scripts/ui.mjs`, `npm run ui`, com `jsdom` como dependência de desenvolvimento. Roda sobre o `dist/`, depois do build.
+4. **Quatro lotes, com a fundação antes do layout:** v0.16.0 fundação e consertos · v0.17.0 layout de desktop · v0.18.0 estados, link, favoritos e paleta · v0.19.0 celular.
+5. **Um dicionário só** (`src/core/i18n.js`): o HTML aponta a chave por atributo, o JS chama `t()`. Trocar o idioma não redesenha a arte.
+
+### Alternativas consideradas
+- **Layout primeiro, textos depois** (a ordem que estava no STATUS) — rejeitada: cada rótulo novo nasceria duas vezes, e a troca grande sairia sem rede.
+- **Traduzir com biblioteca** — rejeitada: DEC-001 (zero dependência de runtime), e são 131 textos.
+
+### Consequências
+- O fundo do SVG e do PNG muda em 7 das 8 paletas; quem quer branco escolhe no botão. Nenhum gerador mudou: `npm run regress` com 0 mudanças.
+- `npm ci` instala cerca de 40 pacotes a mais (medido; a spec estimava 60).
+- A sonda antiga `../261112-sonda-ui/behave.cjs` procura textos em inglês e deixa de servir ao `dist` atual.
+
+---
+
+## FIX-005 — Texto → Forma cobria a palavra com um disco preto e aceitava HTML
+**Data:** 2026-12-22 · **Status:** resolvida
+
+- **Sintoma:** o texto aparecia atrás de um círculo preto; digitar `<b>&` desmontava o desenho.
+- **Causa raiz:** `doGen` chamava `genTextShape` com o atributo de traço vazio, e um `<circle>` sem `fill` nasce preto. O texto entrava cru na string do SVG.
+- **Solução:** o desenho principal e as miniaturas passam pela mesma função (`renderSnapshot`), que monta o traço da paleta; o texto é escapado (`escapeXml`). O anel cresceu e a letra encolhe até caber nele — antes a palavra era mais larga que o anel.
+- **Lição:** o caminho com texto não passa pelo `generateContent`, então o regress nunca o viu, e o próprio instrumento dizia isso («não olhado: Text→Form com texto»). O que o instrumento declara que não olha precisa de outra rede.
+
+---
+
+## FIX-006 — O PNG exportado saía cortado, e o tamanho do SVG dependia do zoom
+**Data:** 2026-12-22 · **Status:** resolvida
+
+- **Sintoma:** num canvas de 400×400 em tela de 1440×900, o PNG trazia só o canto superior esquerdo do desenho, ampliado; com zoom menor, sobrava uma faixa transparente. O SVG saía com `width="776"`.
+- **Causa raiz:** `getSVGString` copiava o elemento da tela, cuja largura e altura são multiplicadas pelo zoom, e o `xPNG` desenhava essa imagem no tamanho dela, não no do canvas.
+- **Solução:** a cópia exportada recebe a largura e a altura do canvas, e o `drawImage` também.
+- **Lição:** o elemento que está na tela carrega estado de visualização. Exportar é montar de novo a partir do estado, não fotografar a tela.
+
+---
+
+## FIX-007 — Miniaturas de 18 tipos mostravam só um recorte do desenho
+**Data:** 2026-12-22 · **Status:** resolvida
+
+- **Sintoma:** em molduras, divisores, padrões, bordas, `swag`, `line`, `grid` e `wave`, as miniaturas saíam em branco ou com um pedaço do desenho.
+- **Causa raiz:** `generateVariations` pedia o desenho numa caixa de 60×60, mas esses geradores ocupam `state.w`×`state.h` por conta própria.
+- **Solução:** a miniatura desenha no canvas de verdade e reduz pelo `viewBox`, com traço mínimo para não sumir. O `npm run ui` compara a silhueta dela com a do desenho nos 53 tipos, em dois formatos de canvas.
+- **Lição:** gerador que lê tamanho do estado global ignora a caixa que recebe por parâmetro. Quem o chama em outra escala muda a escala por fora.

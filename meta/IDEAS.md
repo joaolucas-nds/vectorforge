@@ -55,9 +55,6 @@ Medido em v0.15.0 (200 seeds por tipo, 7 valores): em 32 dos 53 tipos o slider S
 ### 2026-11-15 — Unificar o loader de `regress.mjs` e `seeds.mjs`
 Os dois instrumentos têm o mesmo bundle temporário com esbuild + stub de `document` (≈20 linhas duplicadas, decisão consciente do lote 1 da F5 para não mexer no regress junto). Extrair para `scripts/load-generators.mjs` quando um terceiro instrumento aparecer ou quando o stub precisar mudar.
 
-### 2026-11-15 — Promover a sonda de interface (jsdom) a instrumento versionado
-A sonda `../261112-sonda-ui/behave.cjs` (pasta-pai, fora do repo, 18 checagens do ciclo de exploração sobre o `dist/` real em jsdom) já rodou em três WOs e foi a ÚNICA rede que pegou o FIX-004 — regress e seeds testam o `src/`, não o arquivo distribuído. Pela regra do kit (sonda rodada de novo para comparar = instrumento sem teste), candidata a `scripts/ui.mjs` + `npm run ui`, com o `jsdom` como devDependency. Custo: dependência nova de desenvolvimento (~60 pacotes). Decisão do dono.
-
 ### 2026-11-15 — `.gitattributes` fixando LF
 Ver o item do backlog do STATUS: `* text=auto eol=lf` acaba com o aviso de CRLF em toda WO e com a dúvida «o arquivo está em LF ou CRLF?» nos relatórios.
 
@@ -74,6 +71,7 @@ As 3 variações «Like this» trocam o seed e mexem ±20 em Complexity/Symmetry
 Pergunta do dono depois do lote 4 [relatado pelo dono, 2026-11-18]: «não é possível aumentar as possibilidades de geração? em 10 cliques eu vi a mesma coisa umas 2-3 vezes». Medido pela sonda `../261117-sonda-silhueta/looks.mjs` (relatório `261118-1510-CARAS-v0.10.0.txt`): 200 seeds por tipo agrupadas por silhueta (IoU ≥ 0,8 na malha 16×16) — a maioria dos tipos tem 1–17 caras e a mais comum cobre 20–65% das seeds; a chance de rever uma cara em 10 cliques é ~100% em 51 dos 53 tipos (`botanical/tree`: 200 caras, 20%; `botanical/dragon` 75%). Não é o PRNG: é o espaço de saída — escolhas discretas de 3–7 opções, com a silhueta decidida por um ou dois eixos. Pelo «problema do aniversário», ficar abaixo de 50% de repetição em 10 cliques pede ~65 caras igualmente prováveis por tipo. Caminhos: (a) **anti-repetição no sorteio** — R/Surprise geram alguns candidatos e mostram o de silhueta mais distante das últimas exibidas (amostragem do «melhor candidato», de Mitchell; mesma família da busca por novidade); vale para os 53 tipos de uma vez; (b) **valores contínuos** no esqueleto (escala, proporção, giro) em vez de 3 valores fixos; (c) **composição recursiva** (cada anel/camada sorteia o próprio motivo e contorno, como as regras do L-System na árvore); (d) **equilibrar as probabilidades** para nenhuma cara dominar; (e) nova coluna `caras` no `npm run seeds` para medir. Decisão do dono.
 **Andamento (2026-11-19):** (a) e (e) entregues em v0.11.0 (DEC-022, análise 261119) — com a tupla de escolhas do `pickOne` somada à silhueta, porque a silhueta sozinha não vê o motivo. Medido: o sorteio chega a 0,2 do piso teórico de repetição; o que sobra é falta de caras, então (b), (c) e (d) seguem valendo para os lotes.
 **Andamento (2026-12-02):** (b) entregue — esqueleto semeado em todos os tipos que estavam abaixo de 25% (lotes A, B1 e B2: DEC-023, DEC-024, DEC-027, DEC-028). Medido em `edcc832` [medido por instrumento, `npm run seeds`]: `silhueta>=25%` 53/53; caras em 200 seeds — nenhum tipo com 1 cara (eram 19 em v0.11.0, análise 261119), 17 tipos com 2–9 e 36 com 10 ou mais. Os de menos caras: celtic/border, islamic/border e islamic/medallion (4), islamic/star (5), artdeco/divider, celtic/knotwork e victorian/divider (6). **Não medido:** se o dono ainda vê repetição em 10 cliques — a próxima pergunta, se a queixa voltar.
+**Desfecho (2026-12-22):** roteiro de 5 rodadas de 10 sorteios ok [relatado pelo dono, 2026-12-22]; queixa encerrada. Os caminhos (c) e (d) ficam como ideia, sem urgência.
 
 ### 2026-11-17 — Padrão Art Deco pesado em canvas grande
 Com a escala da célula semeada (0,8×), o pior caso do `artdeco/pattern` em canvas 1200 vai de 362 a 561 KB (75 KB em 400, dentro do teto). Se export grande virar queixa: limitar a escala mínima pela área do canvas, ou desenhar o motivo uma vez num `<pattern>` SVG (ver «Tile seamless» na F7). Desde v0.10.0, `islamic/pattern` e `islamic/girih` também (~600 KB em 1200, antes 316; 82 e 74 KB em 400).
@@ -100,6 +98,7 @@ As funções `genADMedallion`, `genBQFrame`, etc. ainda sem docstrings completas
 
 ## ✅ Concluídas
 
+- **Sonda de interface (jsdom) promovida a instrumento** (ideia de 2026-11-15) — `scripts/ui.mjs` + `npm run ui`, v0.16.0, DEC-029. A sonda foi a única rede que pegou o FIX-004; custo real: cerca de 40 pacotes de desenvolvimento.
 - **Gerador procedural completo com 8 estilos** — implementado em v0.1.0.
 - **Text → Form (glyph com tipografia)** — implementado em v0.1.0 com 5 famílias de fonte.
 - **Modo Pixel Art** — implementado em v0.1.0 com simetria radial e paleta.

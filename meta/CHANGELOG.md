@@ -6,6 +6,21 @@
 ---
 
 ## [Não lançado]
+*(vazio)*
+
+---
+
+## [0.16.0] — 2026-12-22
+### Adicionado
+- **Interface em português, com seletor PT | EN** no topo (F4/B, lote 1): todos os textos, dicas e nomes de estilo, tipo e paleta. Troca na hora, sem redesenhar, e fica lembrada no navegador. Ver DEC-029.
+- **Fundo da paleta:** o desenho usa a cor de fundo da paleta escolhida; o botão de fundo alterna paleta, branco e preto.
+- **Desfazer e refazer cobrem o tamanho do canvas.**
+- **`npm run ui`** — instrumento da interface: 45 conferências sobre o `dist/`.
+### Corrigido
+- **PNG saía cortado** e o tamanho do SVG mudava com o zoom (FIX-006).
+- **Texto → Forma** cobria a palavra com um disco preto e quebrava com `<` e `&` (FIX-005).
+- **Miniaturas** de 18 tipos mostravam só um recorte, às vezes em branco (FIX-007).
+- Cadeados cortados na borda do painel; tamanho do canvas digitado fora de 50–3000 ou vazio.
 ### Alterado
 - **Método de trabalho (só tooling/docs):** Kit v1.172.0 → v1.173.1, fundido pelo `_DELTA.md` (fusão de três vias, 0 conflitos): a regra de `.claude/` no CEREBRO passa a mandar o chat gravar no lugar e reler, com a pasta-pai e o `copy /Y` do dono só se a ponte recusar (o Code nunca grava ali); `meta/GUIA-DO-KIT.md` trocado inteiro.
 

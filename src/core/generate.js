@@ -1,6 +1,7 @@
 // Gerado a partir de vectorforge.html v0.2.0 (F3 esbuild) — corpo das funções preservado 1:1.
 
-import { state, PALETTES } from './state.js';
+import { state, PALETTES, canvasBg } from './state.js';
+import { t } from './i18n.js';
 import { mkRand, snoiseSetSeed } from './utils.js';
 import { fitToView, updateGrid } from './view.js';
 import { genADMedallion, genADFrame, genADCorner, genADOrn } from '../generators/artdeco.js';
@@ -107,10 +108,30 @@ export function generateContent(style, type, cx, cy, sz, comp, sym, seed, pal, s
   return genMandala(cx, cy, sz, n, layers, comp, rnd, SO, FG, FG2, sw);
 }
 
+/** Tipos em que o texto do Texto → Forma vira o desenho. */
+const TEXT_TYPES = ['glyph', 'symbol', 'mark'];
+
+/**
+ * Desenho completo de um snapshot no canvas atual — o mesmo caminho para o desenho principal e para
+ * as miniaturas, texto incluído. As miniaturas passam `sw` maior, para o traço não sumir reduzido.
+ * @param {object} s - snapshot (ver explore.js)
+ * @param {number} [sw] - espessura do traço (a do snapshot, por padrão)
+ */
+function renderSnapshot(s, sw = s.sw) {
+  const cx = state.w / 2, cy = state.h / 2, sz = Math.min(state.w, state.h) * 0.46;
+  const pal = PALETTES[s.pal];
+  if (TEXT_TYPES.includes(s.type) && document.getElementById('tv-ta').value.trim()) {
+    // FIX-005: o traço vinha vazio, e os anéis sem `fill="none"` nasciam como um disco preto sobre a palavra.
+    const SO = `fill="none" stroke="${pal.stroke}" stroke-width="${sw}"`;
+    return genTextShape(cx, cy, sz, s.comp, s.sym, mkRand(s.seed), SO, '', sw);
+  }
+  return generateContent(s.style, s.type, cx, cy, sz, s.comp, s.sym, s.seed, pal, sw, s.fill);
+}
+
 export function doGen() {
   const btn = document.getElementById('gen-btn');
   btn.disabled = true;
-  setStatus('Generating…');
+  setStatus('st.working');
 
   const cw = +(document.getElementById('cw').value);
   const ch = +(document.getElementById('ch').value);
@@ -122,31 +143,20 @@ export function doGen() {
   state.fill  = +document.getElementById('s-fill').value / 100;
   state.seed  = +document.getElementById('s-seed').value;
 
-  const pal = PALETTES[state.pal];
-  const bgColor = state.darkBg ? '#111' : '#fff';
-
   if (state.mode === 'pixel') {
     genPixelArt();
     document.getElementById('main-svg').style.display = 'none';
     document.getElementById('px-canvas').style.display = 'block';
-    setStatus(`Pixel Art · ${state.w}×${state.h}`);
+    setStatus('st.pixel', { w: state.w, h: state.h });
     btn.disabled = false;
     fitToView();
     return;
   }
 
-  const text = document.getElementById('tv-ta').value.trim();
-  const cx = state.w / 2, cy = state.h / 2, sz = Math.min(state.w, state.h) * 0.46;
-
-  let content;
-  if (text && (state.type === 'glyph' || state.type === 'symbol' || state.type === 'mark')) {
-    content = genTextShape(cx, cy, sz, state.comp, state.sym, mkRand(state.seed), '', '', state.sw);
-  } else {
-    content = generateContent(state.style, state.type, cx, cy, sz, state.comp, state.sym, state.seed, pal, state.sw, state.fill);
-  }
+  const content = renderSnapshot(state);
 
   const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="${state.w}" height="${state.h}" viewBox="0 0 ${state.w} ${state.h}">
-  <rect class="bg-rect" width="${state.w}" height="${state.h}" fill="${bgColor}"/>
+  <rect class="bg-rect" width="${state.w}" height="${state.h}" fill="${canvasBg()}"/>
   ${content}
 </svg>`;
 
@@ -158,7 +168,7 @@ export function doGen() {
     fitToView();
     generateVariations();
     updateInfo();
-    setStatus(`Done · ${state.style} / ${state.type}`);
+    setStatus('st.done', { what: () => `${t('style.' + state.style)} / ${t('type.' + state.type)}` });
     btn.disabled = false;
   }, 20);
 }
@@ -174,19 +184,30 @@ export function generateVariations() {
   // Variações «Like this» (DEC-015): a 0 é o estado atual; as outras 3 mexem Complexity/Symmetry
   // ±20 pontos e trocam o seed (respeitando os cadeados). Antes eram só seed +111/+222/+333.
   const snaps = variationSnapshots();
-  const tw = 60, th = 60;
-  const cx = tw / 2, cy = th / 2, sz = Math.min(tw, th) * 0.44;
+  // FIX-007: a miniatura desenha no canvas de verdade e reduz pelo viewBox. Antes desenhava em 60×60,
+  // e os 18 tipos que ocupam a página (molduras, divisores, padrões…) mostravam só um recorte, às vezes vazio.
+  const minSw = Math.min(state.w, state.h) / 130;
 
   for (let i = 0; i < 4; i++) {
     const v = snaps[i];
-    const c = generateContent(v.style, v.type, cx, cy, sz, v.comp, v.sym, v.seed, PALETTES[v.pal], 0.8, 0);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tw} ${th}"><rect width="${tw}" height="${th}" fill="#fff"/>${c}</svg>`;
+    const c = renderSnapshot(v, Math.max(v.sw, minSw));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${state.w} ${state.h}"><rect class="bg-rect" width="${state.w}" height="${state.h}" fill="${canvasBg(v.pal)}"/>${c}</svg>`;
     state.vars[i] = svg;
     state.vars[i + '_snap'] = v;
     const el = document.getElementById('vt' + i);
     el.innerHTML = svg;
     el.className = 'vthumb' + (i === state.activeVar ? ' active' : '');
-    el.title = i === 0 ? 'Current' : `Like this — complexity ${Math.round(v.comp * 100)} · symmetry ${Math.round(v.sym * 100)} · seed ${v.seed}`;
+  }
+  titleVariations();
+}
+
+/** Dica de cada miniatura, no idioma atual. */
+export function titleVariations() {
+  for (let i = 0; i < 4; i++) {
+    const v = state.vars[i + '_snap'];
+    if (!v) continue;
+    document.getElementById('vt' + i).title = i === 0 ? t('var.current')
+      : t('var.like', { comp: Math.round(v.comp * 100), sym: Math.round(v.sym * 100), seed: v.seed });
   }
 }
 
@@ -203,9 +224,20 @@ export function applyVar(i) {
 export function updateInfo() {
   const el = document.getElementById('info-box');
   const approxPaths = document.querySelectorAll('#main-svg path, #main-svg circle, #main-svg line, #main-svg rect, #main-svg ellipse, #main-svg polygon').length;
-  el.innerHTML = `<b>Style</b> ${state.style}<br><b>Type</b> ${state.type}<br><b>Canvas</b> ${state.w}×${state.h}<br><b>Palette</b> ${PALETTES[state.pal].name}<br><b>Elements</b> ~${approxPaths}<br><b>Seed</b> ${state.seed}`;
+  el.innerHTML = `<b>${t('info.style')}</b> ${t('style.' + state.style)}<br><b>${t('info.type')}</b> ${t('type.' + state.type)}<br><b>${t('info.canvas')}</b> ${state.w}×${state.h}<br><b>${t('info.pal')}</b> ${t('pal.' + PALETTES[state.pal].id).replace('&', '&amp;')}<br><b>${t('info.els')}</b> ~${approxPaths}<br><b>${t('info.seed')}</b> ${state.seed}`;
 }
 
-export function setStatus(msg) {
-  document.getElementById('tb-status').innerHTML = `<span>${msg}</span>`;
+let lastStatus = null;
+/**
+ * Mensagem da barra de status, por chave do dicionário. Guarda a última para refazê-la quando o
+ * idioma muda; por isso uma variável que também se traduz (o nome do tipo) vem como função.
+ * @param {string} key
+ * @param {Object<string, string|number|(() => string)>} [vars]
+ */
+export function setStatus(key, vars = {}) {
+  lastStatus = [key, vars];
+  const now = Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, typeof v === 'function' ? v() : v]));
+  document.querySelector('#tb-status span').textContent = t(key, now);
 }
+/** Reescreve a última mensagem no idioma atual. */
+export function refreshStatus() { if (lastStatus) setStatus(...lastStatus); }

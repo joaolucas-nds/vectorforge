@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VectorForge — Procedural Art Generator</title>
+<title>VectorForge</title>
 <style>
 /*__STYLES__*/
 </style>
@@ -20,50 +20,54 @@
         <circle cx="11" cy="11" r="2" fill="#c8a96e"/>
       </svg>
       <span class="logo-title">VectorForge</span>
-      <span class="logo-sub">Procedural</span>
+      <span class="logo-sub" data-i18n="app.sub"></span>
     </div>
     <div class="tb-sep"></div>
     <div class="mode-bar">
-      <button class="mode-btn active" id="mb-vec" onclick="setMode('vector')">Vector SVG</button>
-      <button class="mode-btn" id="mb-px" onclick="setMode('pixel')">Pixel Art</button>
+      <button class="mode-btn active" id="mb-vec" onclick="setMode('vector')" data-i18n="mode.vector"></button>
+      <button class="mode-btn" id="mb-px" onclick="setMode('pixel')" data-i18n="mode.pixel"></button>
     </div>
     <div class="tb-sep"></div>
     <span class="tag" id="dim-tag">400 × 400</span>
-    <div class="tb-status" id="tb-status"><span>Ready</span></div>
-    <button class="tb-btn" id="btn-undo" onclick="undo()" title="Undo (Ctrl+Z)" disabled>↶</button>
-    <button class="tb-btn" id="btn-redo" onclick="redo()" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>
-    <button class="tb-btn" onclick="newSeed()" title="Same settings, new seed (R)">↻ New seed</button>
-    <button class="tb-btn tb-btn-p" onclick="surprise()" title="Randomize everything that is not locked (Space)">🎲 Surprise</button>
+    <div class="tb-status" id="tb-status" role="status"><span></span></div>
+    <button class="tb-btn" id="btn-undo" onclick="undo()" data-i18n-title="act.undo" disabled>↶</button>
+    <button class="tb-btn" id="btn-redo" onclick="redo()" data-i18n-title="act.redo" disabled>↷</button>
+    <button class="tb-btn" onclick="newSeed()" data-i18n="act.newSeed" data-i18n-title="act.newSeed.tip"></button>
+    <button class="tb-btn tb-btn-p" onclick="surprise()" data-i18n="act.surprise" data-i18n-title="act.surprise.tip"></button>
+    <div class="lang-bar" role="group" data-i18n-title="lang.group">
+      <button class="mode-btn" data-lang="pt" onclick="setLang('pt')" data-i18n-title="lang.pt">PT</button>
+      <button class="mode-btn" data-lang="en" onclick="setLang('en')" data-i18n-title="lang.en">EN</button>
+    </div>
   </header>
 
   <!-- ── Left Panel ── -->
   <aside class="left-panel">
 
     <div class="section">
-      <div class="sec-label">Art Style <button class="lock" data-lock="style" data-label="the style" onclick="toggleLock('style')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button></div>
+      <div class="sec-label"><span data-i18n="sec.style"></span> <button class="lock" data-lock="style" onclick="toggleLock('style')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button></div>
       <div class="style-grid" id="style-grid"></div>
     </div>
 
     <div class="section">
-      <div class="sec-label">Output Type <button class="lock" data-lock="type" data-label="the type" onclick="toggleLock('type')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button></div>
+      <div class="sec-label"><span data-i18n="sec.type"></span> <button class="lock" data-lock="type" onclick="toggleLock('type')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button></div>
       <div class="type-wrap" id="type-wrap"></div>
     </div>
 
     <div class="section">
-      <div class="sec-label">Parameters</div>
-      <div class="slider-row"><label>Complexity</label><input type="range" id="s-comp" min="0" max="100" value="55" step="1"><button class="lock" data-lock="comp" data-label="Complexity" onclick="toggleLock('comp')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-comp">55</span></div>
-      <div class="slider-row"><label>Symmetry</label><input type="range" id="s-sym" min="0" max="100" value="50" step="1"><button class="lock" data-lock="sym" data-label="Symmetry" onclick="toggleLock('sym')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-sym">50</span></div>
-      <div class="slider-row"><label>Stroke w.</label><input type="range" id="s-sw" min="2" max="36" value="12" step="1"><button class="lock" data-lock="sw" data-label="Stroke width" onclick="toggleLock('sw')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-sw">1.2</span></div>
-      <div class="slider-row"><label>Fill opac.</label><input type="range" id="s-fill" min="0" max="100" value="0" step="1"><button class="lock" data-lock="fill" data-label="Fill opacity" onclick="toggleLock('fill')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-fill">0%</span></div>
-      <div class="slider-row"><label>Seed</label><input type="range" id="s-seed" min="1" max="999" value="42" step="1"><button class="lock" data-lock="seed" data-label="Seed" onclick="toggleLock('seed')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-seed">42</span></div>
+      <div class="sec-label" data-i18n="sec.params"></div>
+      <div class="slider-row"><label for="s-comp" data-i18n="par.comp" data-i18n-title="par.comp.tip"></label><input type="range" id="s-comp" min="0" max="100" value="55" step="1"><button class="lock" data-lock="comp" onclick="toggleLock('comp')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-comp">55</span></div>
+      <div class="slider-row"><label for="s-sym" data-i18n="par.sym" data-i18n-title="par.sym.tip"></label><input type="range" id="s-sym" min="0" max="100" value="50" step="1"><button class="lock" data-lock="sym" onclick="toggleLock('sym')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-sym">50</span></div>
+      <div class="slider-row"><label for="s-sw" data-i18n="par.sw" data-i18n-title="par.sw.tip"></label><input type="range" id="s-sw" min="2" max="36" value="12" step="1"><button class="lock" data-lock="sw" onclick="toggleLock('sw')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-sw">1.2</span></div>
+      <div class="slider-row"><label for="s-fill" data-i18n="par.fill" data-i18n-title="par.fill.tip"></label><input type="range" id="s-fill" min="0" max="100" value="0" step="1"><button class="lock" data-lock="fill" onclick="toggleLock('fill')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-fill">0%</span></div>
+      <div class="slider-row"><label for="s-seed" data-i18n="par.seed" data-i18n-title="par.seed.tip"></label><input type="range" id="s-seed" min="1" max="999" value="42" step="1"><button class="lock" data-lock="seed" onclick="toggleLock('seed')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-seed">42</span></div>
     </div>
 
     <div class="section">
-      <div class="sec-label">Canvas Size</div>
+      <div class="sec-label" data-i18n="sec.canvas"></div>
       <div class="size-row">
-        <input type="number" id="cw" class="sz-inp" value="400" min="50" max="3000">
+        <input type="number" id="cw" class="sz-inp" data-i18n-title="canvas.w" value="400" min="50" max="3000">
         <span style="color:var(--txt3);font-size:10px">×</span>
-        <input type="number" id="ch" class="sz-inp" value="400" min="50" max="3000">
+        <input type="number" id="ch" class="sz-inp" data-i18n-title="canvas.h" value="400" min="50" max="3000">
       </div>
       <div class="size-row" style="margin-top:5px">
         <button class="sz-pre" onclick="setRatio(1,1)">1:1</button>
@@ -75,19 +79,19 @@
     </div>
 
     <div class="section">
-      <div class="sec-label">Color Theme <button class="lock" data-lock="pal" data-label="the palette" onclick="toggleLock('pal')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button></div>
+      <div class="sec-label"><span data-i18n="sec.color"></span> <button class="lock" data-lock="pal" onclick="toggleLock('pal')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button></div>
       <div class="pal-row" id="pal-row"></div>
     </div>
 
     <div class="section" id="text-section">
-      <div class="sec-label">Text → Form <span style="color:var(--txt3);font-weight:400;text-transform:none;letter-spacing:0">(type to shape)</span></div>
-      <textarea class="tv-ta" id="tv-ta" maxlength="64" placeholder="ex: AURA, ☽, OM..."></textarea>
+      <div class="sec-label"><span data-i18n="sec.text"></span> <span class="sec-hint" data-i18n="sec.text.hint"></span></div>
+      <textarea class="tv-ta" id="tv-ta" maxlength="64" data-i18n-ph="text.ph"></textarea>
       <div class="font-chips" id="font-chips"></div>
     </div>
 
     <div class="section" style="border-bottom:none; flex:1; display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:14px;">
-      <button class="gen-btn" id="gen-btn" onclick="surprise()" title="Randomize everything that is not locked">🎲 Surprise me</button>
-      <div class="kbd-hint">Space surprise · R new seed · Ctrl+Z undo · 🔒 keeps a setting</div>
+      <button class="gen-btn" id="gen-btn" onclick="surprise()" data-i18n="act.surprise" data-i18n-title="act.surprise.tip"></button>
+      <div class="kbd-hint" data-i18n="kbd.hint"></div>
     </div>
   </aside>
 
@@ -97,35 +101,33 @@
       <div class="cv-shadow" id="svg-holder">
         <svg id="main-svg" xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 400 400">
           <rect width="400" height="400" fill="#ffffff"/>
-          <text x="200" y="200" text-anchor="middle" dominant-baseline="middle"
-            font-family="DM Mono,monospace" font-size="11" fill="#bbb">Click Generate</text>
         </svg>
         <canvas id="px-canvas" width="64" height="64"></canvas>
       </div>
       <svg class="grid-svg" id="grid-svg" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
     <div class="cv-bar">
-      <button class="cvb" onclick="zoom(-0.25)" title="Zoom out">−</button>
-      <button class="cvb cvb-txt" onclick="zoom(0)" title="Fit">Fit</button>
-      <button class="cvb" onclick="zoom(0.25)" title="Zoom in">+</button>
+      <button class="cvb" onclick="zoom(-0.25)" data-i18n-title="view.out">−</button>
+      <button class="cvb cvb-txt" onclick="zoom(0)" data-i18n="view.fit" data-i18n-title="view.fit.tip"></button>
+      <button class="cvb" onclick="zoom(0.25)" data-i18n-title="view.in">+</button>
       <span style="width:1px;height:16px;background:var(--border);margin:5px 2px"></span>
-      <button class="cvb" id="btn-bg" onclick="toggleBg()" title="Toggle background">◐</button>
-      <button class="cvb" id="btn-grid" onclick="toggleGrid()" title="Grid">⊞</button>
-      <button class="cvb" id="btn-draw" onclick="toggleDraw()" title="Draw mode">✏</button>
+      <button class="cvb" id="btn-bg" onclick="toggleBg()">◐</button>
+      <button class="cvb" id="btn-grid" onclick="toggleGrid()" data-i18n-title="view.grid">⊞</button>
+      <button class="cvb" id="btn-draw" onclick="toggleDraw()" data-i18n-title="view.draw">✏</button>
     </div>
   </main>
 
   <!-- ── Right Panel (Export) ── -->
   <aside class="right-panel">
     <div class="section">
-      <div class="sec-label">Export</div>
-      <button class="xbtn xbtn-p" onclick="xSVG()">↓ SVG</button>
-      <button class="xbtn xbtn-s" onclick="xPNG()">↓ PNG</button>
-      <button class="xbtn xbtn-s" onclick="copySVG()">⎘ Copy SVG</button>
+      <div class="sec-label" data-i18n="sec.export"></div>
+      <button class="xbtn xbtn-p" onclick="xSVG()" data-i18n="exp.svg"></button>
+      <button class="xbtn xbtn-s" onclick="xPNG()" data-i18n="exp.png"></button>
+      <button class="xbtn xbtn-s" onclick="copySVG()" data-i18n="exp.copy"></button>
     </div>
 
     <div class="section">
-      <div class="sec-label">Variations</div>
+      <div class="sec-label" data-i18n="sec.vars"></div>
       <div class="var-grid" id="var-grid">
         <div class="vthumb active" id="vt0" onclick="applyVar(0)"></div>
         <div class="vthumb" id="vt1" onclick="applyVar(1)"></div>
@@ -135,7 +137,7 @@
     </div>
 
     <div class="section" style="border-bottom:none;flex:1">
-      <div class="sec-label">Info</div>
+      <div class="sec-label" data-i18n="sec.info"></div>
       <div class="info-box" id="info-box">—</div>
     </div>
   </aside>

@@ -1,5 +1,8 @@
 // Gerado a partir de vectorforge.html v0.2.0 (F3 esbuild) — corpo das funções preservado 1:1.
 
+/** Escapa texto do usuário para entrar num SVG montado como string. */
+export const escapeXml = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
 export const TAU = Math.PI * 2;
 export const f = n => Math.round(n * 100) / 100;
 
