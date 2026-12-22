@@ -1,0 +1,87 @@
+// src/core/panels.js
+// Seções recolhíveis do painel esquerdo e preferências da tela (seção aberta, resolução do PNG),
+// lembradas neste navegador. A seção recolhida mostra o resumo e quantos cadeados tem (DEC-030).
+
+import { state, PALETTES } from './state.js';
+import { t } from './i18n.js';
+
+const STORE_KEY = 'vf-ui';
+const SECTION_LOCKS = { style: ['style', 'type'], shape: ['comp', 'sym', 'seed'], stroke: ['sw', 'fill'], color: ['pal'], canvas: [], text: [] };
+let prefs = { open: {}, png: 2 };
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(prefs)); } catch (e) { /* sem armazenamento: vale só nesta visita */ }
+}
+
+/** Proporções prontas do canvas: rótulo, largura e altura. */
+export const RATIOS = [['1:1', 1, 1], ['4:3', 4, 3], ['16:9', 16, 9], ['3:4', 3, 4], ['A4', 210, 297]];
+
+/** Nome da proporção do canvas atual: uma das prontas, a fração reduzida, ou '' se não for redonda. */
+export function ratioName(w = state.w, h = state.h) {
+  const r = RATIOS.find(([, a, b]) => Math.abs(w / h - a / b) < 0.004);
+  if (r) return r[0];
+  let a = w, b = h;
+  while (b) [a, b] = [b, a % b];
+  return w / a <= 21 && h / a <= 21 ? `${w / a}:${h / a}` : '';
+}
+
+const SUMMARY = {
+  style: () => `${t('style.' + state.style)} · ${t('type.' + state.type)}`,
+  shape: () => `${Math.round(state.comp * 100)} · ${Math.round(state.sym * 100)} · ${t('par.seed').toLowerCase()} ${state.seed}`,
+  stroke: () => `${state.sw.toFixed(1)} · ${Math.round(state.fill * 100)}%`,
+  color: () => t('pal.' + PALETTES[state.pal].id),
+  canvas: () => [`${state.w} × ${state.h}`, ratioName()].filter(Boolean).join(' · '),
+  text: () => document.getElementById('tv-ta').value.trim() || t('text.hint'),
+};
+
+/**
+ * Refaz o resumo e a contagem de cadeados de cada seção.
+ * @param {Object<string, boolean>} locks - cadeados ligados (explore.js)
+ */
+export function paintSections(locks) {
+  document.querySelectorAll('.sec').forEach(sec => {
+    const id = sec.dataset.sec, open = sec.querySelector('.sec-head').getAttribute('aria-expanded') === 'true';
+    sec.querySelector('.sec-sum').textContent = open ? '' : SUMMARY[id]();
+    const n = SECTION_LOCKS[id].filter(k => locks[k]).length, badge = sec.querySelector('.sec-locks');
+    badge.hidden = n === 0;
+    badge.lastElementChild.textContent = n;
+    badge.title = n ? t('lock.count', { n }) : '';
+  });
+}
+
+function setOpen(sec, open) {
+  sec.querySelector('.sec-head').setAttribute('aria-expanded', open ? 'true' : 'false');
+  sec.querySelector('.sec-body').hidden = !open;
+}
+
+/** Abre ou recolhe uma seção e lembra a escolha. Quem chama repinta os resumos. */
+export function flipSection(id) {
+  const sec = document.querySelector(`.sec[data-sec="${id}"]`);
+  const open = sec.querySelector('.sec-body').hidden;
+  setOpen(sec, open);
+  prefs.open[id] = open;
+  save();
+}
+
+/** Aplica o que ficou lembrado; valor estranho no armazenamento é ignorado. */
+export function initPanels() {
+  try {
+    const p = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (p && typeof p.open === 'object' && p.open) prefs.open = p.open;
+    if (p && [1, 2, 4].includes(p.png)) prefs.png = p.png;
+  } catch (e) { /* idem */ }
+  document.querySelectorAll('.sec').forEach(sec => {
+    if (typeof prefs.open[sec.dataset.sec] === 'boolean') setOpen(sec, prefs.open[sec.dataset.sec]);
+  });
+  const sel = document.getElementById('png-scale');
+  sel.value = String(prefs.png);
+  sel.addEventListener('change', () => { prefs.png = +sel.value; save(); paintPngSize(); });
+}
+
+/** Multiplicador escolhido para o PNG (1, 2 ou 4). */
+export function pngScale() { return prefs.png; }
+
+/** Mostra em pixels o tamanho do PNG que vai sair. */
+export function paintPngSize() {
+  document.getElementById('png-size').textContent = t('exp.size', { w: state.w * prefs.png, h: state.h * prefs.png });
+}

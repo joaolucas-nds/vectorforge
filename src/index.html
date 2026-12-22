@@ -9,140 +9,192 @@
 </style>
 </head>
 <body>
+<!-- Ícones da interface, usados por <use href="#i-…"> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5 7h7a4 4 0 0 1 0 8H8"/><path d="M8 4 5 7l3 3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="M11 7H4a4 4 0 0 0 0 8h4"/><path d="m8 4 3 3-3 3"/></symbol>
+  <symbol id="i-seed" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 3v3h-3"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><circle cx="5.5" cy="5.5" r=".9" fill="currentColor"/><circle cx="10.5" cy="10.5" r=".9" fill="currentColor"/><circle cx="8" cy="8" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.3"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.3"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 16 16"><path d="M4 8h8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M4 8h8M8 4v8"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></symbol>
+  <symbol id="i-bg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><path d="M6.2 2.5v11M9.8 2.5v11M2.5 6.2h11M2.5 9.8h11"/></symbol>
+  <symbol id="i-draw" viewBox="0 0 16 16"><path d="m10.5 3 2.5 2.5L6 12.5H3.5V10z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2.5v8"/><path d="m4.5 7.5 3.5 3.5 3.5-3.5"/><path d="M3 13.5h10"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></symbol>
+</svg>
+
 <div class="app">
 
-  <!-- ── Top bar ── -->
+  <!-- ── Topo ── -->
   <header class="topbar">
     <div class="logo">
-      <svg class="logo-hex" viewBox="0 0 22 22" fill="none">
-        <polygon points="11,2 20,6.5 20,15.5 11,20 2,15.5 2,6.5" fill="none" stroke="#c8a96e" stroke-width="1"/>
-        <polygon points="11,5 17,8.5 17,13.5 11,17 5,13.5 5,8.5" fill="#c8a96e20"/>
-        <circle cx="11" cy="11" r="2" fill="#c8a96e"/>
-      </svg>
-      <span class="logo-title">VectorForge</span>
-      <span class="logo-sub" data-i18n="app.sub"></span>
+      <svg viewBox="0 0 22 22" width="24" height="24" fill="none" aria-hidden="true"><polygon points="11,2 20,6.5 20,15.5 11,20 2,15.5 2,6.5" stroke="#c8a96e" stroke-width="1.2"/><circle cx="11" cy="11" r="2.2" fill="#c8a96e"/></svg>
+      <h1 class="logo-title">VectorForge</h1>
     </div>
-    <div class="tb-sep"></div>
-    <div class="mode-bar">
-      <button class="mode-btn active" id="mb-vec" onclick="setMode('vector')" data-i18n="mode.vector"></button>
-      <button class="mode-btn" id="mb-px" onclick="setMode('pixel')" data-i18n="mode.pixel"></button>
+    <div class="btn-group" role="group" data-i18n-tip="act.history">
+      <button class="btn btn-ico" id="btn-undo" onclick="undo()" data-i18n-tip="act.undo" disabled><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg></button>
+      <button class="btn btn-ico" id="btn-redo" onclick="redo()" data-i18n-tip="act.redo" disabled><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg></button>
     </div>
-    <div class="tb-sep"></div>
-    <span class="tag" id="dim-tag">400 × 400</span>
-    <div class="tb-status" id="tb-status" role="status"><span></span></div>
-    <button class="tb-btn" id="btn-undo" onclick="undo()" data-i18n-title="act.undo" disabled>↶</button>
-    <button class="tb-btn" id="btn-redo" onclick="redo()" data-i18n-title="act.redo" disabled>↷</button>
-    <button class="tb-btn" onclick="newSeed()" data-i18n="act.newSeed" data-i18n-title="act.newSeed.tip"></button>
-    <button class="tb-btn tb-btn-p" onclick="surprise()" data-i18n="act.surprise" data-i18n-title="act.surprise.tip"></button>
-    <div class="lang-bar" role="group" data-i18n-title="lang.group">
-      <button class="mode-btn" data-lang="pt" onclick="setLang('pt')" data-i18n-title="lang.pt">PT</button>
-      <button class="mode-btn" data-lang="en" onclick="setLang('en')" data-i18n-title="lang.en">EN</button>
+    <span class="grow"></span>
+    <button class="btn" onclick="newSeed()" data-i18n-tip="act.newSeed.tip"><svg class="i" aria-hidden="true"><use href="#i-seed"/></svg><span data-i18n="act.newSeed"></span> <kbd>R</kbd></button>
+    <button class="btn btn-p" onclick="surprise()" data-i18n-tip="act.surprise.tip"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg><span data-i18n="act.surprise"></span> <kbd data-i18n="key.space"></kbd></button>
+    <span class="grow"></span>
+    <div class="seg" role="group" data-i18n-tip="lang.group">
+      <button data-lang="pt" onclick="setLang('pt')" data-i18n-tip="lang.pt">PT</button>
+      <button data-lang="en" onclick="setLang('en')" data-i18n-tip="lang.en">EN</button>
     </div>
   </header>
 
-  <!-- ── Left Panel ── -->
-  <aside class="left-panel">
+  <!-- ── Controles ── -->
+  <aside class="panel panel-l" data-i18n-tip="area.controls">
 
-    <div class="section">
-      <div class="sec-label"><span data-i18n="sec.style"></span> <button class="lock" data-lock="style" onclick="toggleLock('style')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button></div>
-      <div class="style-grid" id="style-grid"></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-label"><span data-i18n="sec.type"></span> <button class="lock" data-lock="type" onclick="toggleLock('type')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button></div>
-      <div class="type-wrap" id="type-wrap"></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-label" data-i18n="sec.params"></div>
-      <div class="slider-row"><label for="s-comp" data-i18n="par.comp" data-i18n-title="par.comp.tip"></label><input type="range" id="s-comp" min="0" max="100" value="55" step="1"><button class="lock" data-lock="comp" onclick="toggleLock('comp')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-comp">55</span></div>
-      <div class="slider-row"><label for="s-sym" data-i18n="par.sym" data-i18n-title="par.sym.tip"></label><input type="range" id="s-sym" min="0" max="100" value="50" step="1"><button class="lock" data-lock="sym" onclick="toggleLock('sym')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-sym">50</span></div>
-      <div class="slider-row"><label for="s-sw" data-i18n="par.sw" data-i18n-title="par.sw.tip"></label><input type="range" id="s-sw" min="2" max="36" value="12" step="1"><button class="lock" data-lock="sw" onclick="toggleLock('sw')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-sw">1.2</span></div>
-      <div class="slider-row"><label for="s-fill" data-i18n="par.fill" data-i18n-title="par.fill.tip"></label><input type="range" id="s-fill" min="0" max="100" value="0" step="1"><button class="lock" data-lock="fill" onclick="toggleLock('fill')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-fill">0%</span></div>
-      <div class="slider-row"><label for="s-seed" data-i18n="par.seed" data-i18n-title="par.seed.tip"></label><input type="range" id="s-seed" min="1" max="999" value="42" step="1"><button class="lock" data-lock="seed" onclick="toggleLock('seed')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button><span class="sv" id="sv-seed">42</span></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-label" data-i18n="sec.canvas"></div>
-      <div class="size-row">
-        <input type="number" id="cw" class="sz-inp" data-i18n-title="canvas.w" value="400" min="50" max="3000">
-        <span style="color:var(--txt3);font-size:10px">×</span>
-        <input type="number" id="ch" class="sz-inp" data-i18n-title="canvas.h" value="400" min="50" max="3000">
+    <section class="sec" data-sec="style">
+      <h2><button class="sec-head" aria-expanded="true" aria-controls="sec-style" onclick="toggleSection('style')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.style"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
+      <div class="sec-body" id="sec-style">
+        <div class="sub"><span id="style-label"></span><button class="lock" data-lock="style" onclick="toggleLock('style')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+        <div class="style-grid" id="style-grid" role="group" aria-labelledby="style-label"></div>
+        <div class="sub"><span id="type-label"></span><button class="lock" data-lock="type" onclick="toggleLock('type')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+        <div class="type-wrap" id="type-wrap" role="group" aria-labelledby="type-label"></div>
       </div>
-      <div class="size-row" style="margin-top:5px">
-        <button class="sz-pre" onclick="setRatio(1,1)">1:1</button>
-        <button class="sz-pre" onclick="setRatio(4,3)">4:3</button>
-        <button class="sz-pre" onclick="setRatio(16,9)">16:9</button>
-        <button class="sz-pre" onclick="setRatio(3,4)">3:4</button>
-        <button class="sz-pre" onclick="setRatio(210,297)">A4</button>
+    </section>
+
+    <section class="sec" data-sec="shape">
+      <h2><button class="sec-head" aria-expanded="true" aria-controls="sec-shape" onclick="toggleSection('shape')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.shape"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
+      <div class="sec-body" id="sec-shape">
+        <div class="ctl">
+          <div class="ctl-head"><label for="s-comp" data-i18n="par.comp" data-i18n-tip="par.comp.tip"></label><output class="sv" id="sv-comp" for="s-comp">55</output><button class="lock" data-lock="comp" onclick="toggleLock('comp')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+          <input type="range" id="s-comp" min="0" max="100" value="55" step="1">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s-sym" data-i18n="par.sym" data-i18n-tip="par.sym.tip"></label><output class="sv" id="sv-sym" for="s-sym">50</output><button class="lock" data-lock="sym" onclick="toggleLock('sym')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+          <input type="range" id="s-sym" min="0" max="100" value="50" step="1">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s-seed" data-i18n="par.seed" data-i18n-tip="par.seed.tip"></label><button class="lock" data-lock="seed" onclick="toggleLock('seed')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+          <div class="seed-row"><input type="number" class="inp" id="s-seed" min="1" max="999" step="1" value="42"><button class="btn btn-ico" onclick="newSeed()" data-i18n-tip="act.newSeed.tip"><svg class="i" aria-hidden="true"><use href="#i-seed"/></svg></button></div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="section">
-      <div class="sec-label"><span data-i18n="sec.color"></span> <button class="lock" data-lock="pal" onclick="toggleLock('pal')"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg></button></div>
-      <div class="pal-row" id="pal-row"></div>
-    </div>
+    <section class="sec" data-sec="stroke">
+      <h2><button class="sec-head" aria-expanded="true" aria-controls="sec-stroke" onclick="toggleSection('stroke')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.stroke"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
+      <div class="sec-body" id="sec-stroke">
+        <div class="ctl">
+          <div class="ctl-head"><label for="s-sw" data-i18n="par.sw" data-i18n-tip="par.sw.tip"></label><output class="sv" id="sv-sw" for="s-sw">1.2</output><button class="lock" data-lock="sw" onclick="toggleLock('sw')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+          <input type="range" id="s-sw" min="2" max="36" value="12" step="1">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s-fill" data-i18n="par.fill" data-i18n-tip="par.fill.tip"></label><output class="sv" id="sv-fill" for="s-fill">0%</output><button class="lock" data-lock="fill" onclick="toggleLock('fill')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+          <input type="range" id="s-fill" min="0" max="100" value="0" step="1">
+        </div>
+      </div>
+    </section>
 
-    <div class="section" id="text-section">
-      <div class="sec-label"><span data-i18n="sec.text"></span> <span class="sec-hint" data-i18n="sec.text.hint"></span></div>
-      <textarea class="tv-ta" id="tv-ta" maxlength="64" data-i18n-ph="text.ph"></textarea>
-      <div class="font-chips" id="font-chips"></div>
-    </div>
+    <section class="sec" data-sec="color">
+      <h2><button class="sec-head" aria-expanded="true" aria-controls="sec-color" onclick="toggleSection('color')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.color"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
+      <div class="sec-body" id="sec-color">
+        <div class="pal-row" id="pal-row" role="group" data-i18n-tip="par.pal"></div>
+        <div class="sub"><span id="pal-label"></span><button class="lock" data-lock="pal" onclick="toggleLock('pal')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+      </div>
+    </section>
 
-    <div class="section" style="border-bottom:none; flex:1; display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:14px;">
-      <button class="gen-btn" id="gen-btn" onclick="surprise()" data-i18n="act.surprise" data-i18n-title="act.surprise.tip"></button>
-      <div class="kbd-hint" data-i18n="kbd.hint"></div>
-    </div>
+    <section class="sec" data-sec="canvas">
+      <h2><button class="sec-head" aria-expanded="false" aria-controls="sec-canvas" onclick="toggleSection('canvas')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.canvas"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
+      <div class="sec-body" id="sec-canvas" hidden>
+        <div class="size-row">
+          <input type="number" id="cw" class="inp" data-i18n-tip="canvas.w" value="400" min="50" max="3000">
+          <span>×</span>
+          <input type="number" id="ch" class="inp" data-i18n-tip="canvas.h" value="400" min="50" max="3000">
+        </div>
+        <div class="type-wrap" id="ratio-row"></div>
+      </div>
+    </section>
+
+    <section class="sec" data-sec="text">
+      <h2><button class="sec-head" aria-expanded="false" aria-controls="sec-text" onclick="toggleSection('text')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.text"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
+      <div class="sec-body" id="sec-text" hidden>
+        <textarea class="inp tv-ta" id="tv-ta" maxlength="64" data-i18n-ph="text.ph" data-i18n-tip="sec.text"></textarea>
+        <div class="type-wrap" id="font-chips" role="group" data-i18n-tip="text.font"></div>
+      </div>
+    </section>
+
   </aside>
 
-  <!-- ── Canvas ── -->
-  <main class="canvas-area" id="canvas-area">
-    <div class="cv-wrap" id="cv-wrap">
-      <div class="cv-shadow" id="svg-holder">
-        <svg id="main-svg" xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 400 400">
-          <rect width="400" height="400" fill="#ffffff"/>
-        </svg>
-        <canvas id="px-canvas" width="64" height="64"></canvas>
+  <!-- ── Desenho ── -->
+  <main class="work">
+    <div class="work-bar">
+      <span class="crumb" id="crumb"></span>
+      <span class="meta" id="meta"></span>
+      <span class="status" id="tb-status" role="status"><span></span></span>
+      <div class="seg seg-gold" role="group" data-i18n-tip="mode.group">
+        <button id="mb-vec" onclick="setMode('vector')" data-i18n="mode.vector" aria-pressed="true"></button>
+        <button id="mb-px" onclick="setMode('pixel')" data-i18n="mode.pixel" aria-pressed="false"></button>
       </div>
-      <svg class="grid-svg" id="grid-svg" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
-    <div class="cv-bar">
-      <button class="cvb" onclick="zoom(-0.25)" data-i18n-title="view.out">−</button>
-      <button class="cvb cvb-txt" onclick="zoom(0)" data-i18n="view.fit" data-i18n-title="view.fit.tip"></button>
-      <button class="cvb" onclick="zoom(0.25)" data-i18n-title="view.in">+</button>
-      <span style="width:1px;height:16px;background:var(--border);margin:5px 2px"></span>
-      <button class="cvb" id="btn-bg" onclick="toggleBg()">◐</button>
-      <button class="cvb" id="btn-grid" onclick="toggleGrid()" data-i18n-title="view.grid">⊞</button>
-      <button class="cvb" id="btn-draw" onclick="toggleDraw()" data-i18n-title="view.draw">✏</button>
+
+    <div class="stage">
+      <!-- Só esta área rola: com zoom alto, dá para chegar às bordas do desenho. -->
+      <div class="canvas-area" id="canvas-area">
+        <div class="cv-wrap" id="cv-wrap">
+          <div class="cv-shadow" id="svg-holder">
+            <svg id="main-svg" xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 400 400">
+              <rect width="400" height="400" fill="#ffffff"/>
+            </svg>
+            <canvas id="px-canvas" width="64" height="64"></canvas>
+          </div>
+          <svg class="grid-svg" id="grid-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+      <div class="toolbar" role="toolbar" data-i18n-tip="area.view">
+        <button class="tool" onclick="zoom(-0.25)" data-i18n-tip="view.out"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <button class="tool" onclick="zoom(0.25)" data-i18n-tip="view.in"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        <button class="tool" onclick="zoom(0)" data-i18n-tip="view.fit"><svg class="i" aria-hidden="true"><use href="#i-fit"/></svg></button>
+        <button class="tool" id="btn-bg" onclick="toggleBg()"><svg class="i" aria-hidden="true"><use href="#i-bg"/></svg></button>
+        <button class="tool" id="btn-grid" onclick="toggleGrid()" data-i18n-tip="view.grid"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></button>
+        <button class="tool" id="btn-draw" onclick="toggleDraw()" data-i18n-tip="view.draw"><svg class="i" aria-hidden="true"><use href="#i-draw"/></svg></button>
+        <span class="zoom-pct" id="zoom-pct"></span>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div class="strip-a">
+        <div class="strip-head"><h2 data-i18n="vars.title"></h2><span data-i18n="vars.hint"></span></div>
+        <div class="thumbs" id="var-grid">
+          <button class="thumb thumb-l" id="vt0" onclick="applyVar(0)" aria-current="true"></button>
+          <button class="thumb thumb-l" id="vt1" onclick="applyVar(1)"></button>
+          <button class="thumb thumb-l" id="vt2" onclick="applyVar(2)"></button>
+          <button class="thumb thumb-l" id="vt3" onclick="applyVar(3)"></button>
+        </div>
+      </div>
+      <div class="strip-b">
+        <div class="strip-head"><h2 data-i18n="hist.title"></h2><span data-i18n="hist.hint"></span></div>
+        <div class="thumbs" id="hist-row"></div>
+      </div>
     </div>
   </main>
 
-  <!-- ── Right Panel (Export) ── -->
-  <aside class="right-panel">
-    <div class="section">
-      <div class="sec-label" data-i18n="sec.export"></div>
-      <button class="xbtn xbtn-p" onclick="xSVG()" data-i18n="exp.svg"></button>
-      <button class="xbtn xbtn-s" onclick="xPNG()" data-i18n="exp.png"></button>
-      <button class="xbtn xbtn-s" onclick="copySVG()" data-i18n="exp.copy"></button>
-    </div>
-
-    <div class="section">
-      <div class="sec-label" data-i18n="sec.vars"></div>
-      <div class="var-grid" id="var-grid">
-        <div class="vthumb active" id="vt0" onclick="applyVar(0)"></div>
-        <div class="vthumb" id="vt1" onclick="applyVar(1)"></div>
-        <div class="vthumb" id="vt2" onclick="applyVar(2)"></div>
-        <div class="vthumb" id="vt3" onclick="applyVar(3)"></div>
+  <!-- ── Exportar ── -->
+  <aside class="panel panel-r" data-i18n-tip="area.export">
+    <div class="block">
+      <h2 data-i18n="exp.title"></h2>
+      <button class="btn btn-p btn-w" onclick="xSVG()"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="exp.svg"></span></button>
+      <div class="btn-group">
+        <button class="btn btn-w" onclick="xPNG()"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="exp.png"></span></button>
+        <select class="btn sel" id="png-scale" data-i18n-tip="exp.scale"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
       </div>
-    </div>
-
-    <div class="section" style="border-bottom:none;flex:1">
-      <div class="sec-label" data-i18n="sec.info"></div>
-      <div class="info-box" id="info-box">—</div>
+      <p class="note" id="png-size"></p>
+      <button class="btn btn-w" onclick="copySVG()"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="exp.copy"></span></button>
     </div>
   </aside>
 
 </div>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
 
 <script>
 //__SCRIPT__

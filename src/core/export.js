@@ -2,6 +2,7 @@
 
 import { state } from './state.js';
 import { setStatus } from './generate.js';
+import { pngScale } from './panels.js';
 
 /**
  * SVG do desenho, pronto para exportar. O elemento na tela tem largura e altura multiplicadas pelo
@@ -29,44 +30,41 @@ export function xSVG() {
   setStatus('st.svg');
 }
 
+/** Baixa um canvas como PNG; canvas grande demais para o navegador vira aviso, não silêncio. */
+function downloadPng(canvas, name, okKey, vars) {
+  canvas.toBlob(b => {
+    if (!b) { setStatus('st.pngFail'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = name;
+    a.click();
+    setStatus(okKey, vars);
+  });
+}
+
+/** Exporta PNG na resolução escolhida: 1×, 2× ou 4× o tamanho do canvas. */
 export function xPNG() {
-  // FIX-002: Pixel Art — exporta px-canvas diretamente (não o SVG)
+  const n = pngScale();
+  const canvas = document.createElement('canvas');
+  canvas.width = state.w * n; canvas.height = state.h * n;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) { setStatus('st.pngFail'); return; }
+  // FIX-002: Pixel Art exporta o px-canvas diretamente (não o SVG), sem suavizar os pixels.
   if (state.mode === 'pixel') {
-    const px = document.getElementById('px-canvas');
-    if (!px) return;
-    const out = document.createElement('canvas');
-    out.width = state.w || 400; out.height = state.h || 400;
-    const ctx = out.getContext('2d');
-    ctx.imageSmoothingEnabled = false; // preserva aspecto pixelado no upscale
-    ctx.drawImage(px, 0, 0, out.width, out.height);
-    out.toBlob(b => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(b);
-      a.download = `vectorforge-pixel-${state.seed}.png`;
-      a.click();
-      setStatus('st.pngPixel');
-    });
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(document.getElementById('px-canvas'), 0, 0, canvas.width, canvas.height);
+    downloadPng(canvas, `vectorforge-pixel-${state.seed}.png`, 'st.pngPixel');
     return;
   }
-  // Modo Vector — renderiza SVG em canvas intermediário @2x
   const str = getSVGString();
   if (!str) return;
-  const blob = new Blob([str], { type: 'image/svg+xml' });
-  const url = URL.createObjectURL(blob);
+  const name = `vectorforge-${state.style}-${state.type}-${state.seed}.png`;
+  const url = URL.createObjectURL(new Blob([str], { type: 'image/svg+xml' }));
   const img = new Image();
   img.onload = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = state.w * 2; canvas.height = state.h * 2;
-    const ctx = canvas.getContext('2d');
-    ctx.scale(2, 2);
-    ctx.drawImage(img, 0, 0, state.w, state.h);
-    canvas.toBlob(b => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(b);
-      a.download = `vectorforge-${state.style}-${state.type}-${state.seed}.png`;
-      a.click();
-      setStatus('st.png');
-    });
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+    downloadPng(canvas, name, 'st.png', { n });
   };
   img.src = url;
 }

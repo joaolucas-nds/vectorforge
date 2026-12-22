@@ -1,7 +1,9 @@
 // src/core/i18n.js
 // Textos da interface em português e inglês (DEC-029). Todo rótulo que o usuário lê mora aqui:
-// o HTML aponta a chave por atributo (data-i18n, data-i18n-title, data-i18n-ph) e o JS chama t().
+// o HTML aponta a chave por atributo (data-i18n, data-i18n-tip, data-i18n-ph) e o JS chama t().
 // Os ids internos (estilo, tipo) continuam em inglês no estado e no nome do arquivo exportado.
+
+import { setTip } from './tips.js';
 
 export const LANGS = ['pt', 'en'];
 const DEFAULT_LANG = 'pt';
@@ -11,36 +13,41 @@ const STORE_KEY = 'vf-lang';
 export const DICT = {
   pt: {
     'app.title': 'VectorForge — gerador procedural de arte vetorial',
-    'app.sub': 'Procedural',
     'lang.group': 'Idioma', 'lang.pt': 'Português', 'lang.en': 'English',
-    'mode.vector': 'Vetor SVG', 'mode.pixel': 'Pixel art',
-    'act.undo': 'Desfazer (Ctrl+Z)', 'act.redo': 'Refazer (Ctrl+Shift+Z)',
-    'act.newSeed': '↻ Novo seed', 'act.newSeed.tip': 'Mesmos ajustes, outro sorteio (R)',
-    'act.surprise': '🎲 Surpreender', 'act.surprise.tip': 'Sorteia tudo o que não estiver travado (Espaço)',
-    'kbd.hint': 'Espaço surpreende · R novo seed · Ctrl+Z desfaz · 🔒 segura o ajuste',
-    'sec.style': 'Estilo', 'sec.type': 'Tipo', 'sec.params': 'Ajustes', 'sec.canvas': 'Tamanho do canvas',
-    'sec.color': 'Cor', 'sec.text': 'Texto → Forma', 'sec.text.hint': '(glifo, símbolo, marca)',
-    'sec.export': 'Exportar', 'sec.vars': 'Parecidos com este', 'sec.info': 'Informações',
+    'mode.group': 'Modo', 'mode.vector': 'Vetor', 'mode.pixel': 'Pixel art',
+    'area.controls': 'Controles', 'area.view': 'Visualização', 'area.export': 'Exportar',
+    'act.history': 'Desfazer e refazer', 'act.undo': 'Desfazer (Ctrl+Z)', 'act.redo': 'Refazer (Ctrl+Shift+Z)',
+    'act.newSeed': 'Novo seed', 'act.newSeed.tip': 'Mesmos ajustes, outro sorteio (R)',
+    'act.surprise': 'Surpreender', 'act.surprise.tip': 'Sorteia tudo o que não estiver travado (Espaço)',
+    'key.space': 'Espaço',
+    'sec.style': 'Estilo e tipo', 'sec.shape': 'Forma', 'sec.stroke': 'Traço e preenchimento', 'sec.color': 'Cor',
+    'sec.canvas': 'Canvas', 'sec.text': 'Texto → Forma',
+    'style.count': 'Estilo · {n}', 'type.count': 'Tipo · {n} neste estilo',
     'par.comp': 'Complexidade', 'par.comp.tip': 'Densidade: mais camadas, pétalas e detalhes',
     'par.sym': 'Simetria', 'par.sym.tip': 'Número de eixos e repetições em volta do centro',
-    'par.sw': 'Traço', 'par.sw.tip': 'Espessura da linha, em px a 100% de zoom',
+    'par.sw': 'Espessura do traço', 'par.sw.tip': 'Largura da linha, em px a 100% de zoom',
     'par.fill': 'Preenchimento', 'par.fill.tip': 'Opacidade da cor de acento nas áreas fechadas',
     'par.seed': 'Seed', 'par.seed.tip': 'O sorteio por trás do desenho: mesmo seed, mesmo desenho',
     'par.style': 'Estilo', 'par.type': 'Tipo', 'par.pal': 'Paleta',
     'canvas.w': 'Largura', 'canvas.h': 'Altura',
     'lock.on': 'Travado — Surpreender não muda: {name}', 'lock.off': 'Destravado — Surpreender pode mudar: {name}',
-    'text.ph': 'ex.: AURA, ☽, OM…',
+    'lock.count': '{n} travados nesta seção',
+    'text.ph': 'ex.: AURA, ☽, OM…', 'text.hint': 'só em glifo, símbolo e marca', 'text.font': 'Fonte do texto',
     'font.serif': 'Serifa', 'font.sans-serif': 'Sem serifa', 'font.monospace': 'Mono', 'font.cursive': 'Cursiva', 'font.fantasy': 'Fantasia',
-    'view.out': 'Diminuir zoom', 'view.in': 'Aumentar zoom', 'view.fit': 'Ajustar', 'view.fit.tip': 'Ajustar à tela',
+    'view.out': 'Diminuir zoom', 'view.in': 'Aumentar zoom', 'view.fit': 'Ajustar à tela',
     'view.grid': 'Grade', 'view.draw': 'Desenhar à mão',
     'bg.palette': 'Fundo: cor da paleta — clique para branco', 'bg.white': 'Fundo: branco — clique para preto', 'bg.dark': 'Fundo: preto — clique para a cor da paleta',
-    'exp.svg': '↓ SVG', 'exp.png': '↓ PNG', 'exp.copy': '⎘ Copiar SVG',
+    'exp.title': 'Exportar', 'exp.svg': 'Baixar SVG', 'exp.png': 'PNG', 'exp.scale': 'Resolução do PNG', 'exp.size': 'PNG de {w} × {h} px',
+    'exp.copy': 'Copiar código SVG',
+    'vars.title': 'Parecidos com este', 'vars.hint': 'ajustes ±20, seed novo',
+    'hist.title': 'Histórico', 'hist.hint': 'clique para voltar · Ctrl+Z', 'hist.item': '{what} · seed {seed} · {w}×{h}',
     'var.current': 'Atual', 'var.like': 'Parecido — complexidade {comp} · simetria {sym} · seed {seed}',
-    'info.style': 'Estilo', 'info.type': 'Tipo', 'info.canvas': 'Canvas', 'info.pal': 'Paleta', 'info.els': 'Elementos', 'info.seed': 'Seed',
-    'st.ready': 'Pronto', 'st.working': 'Gerando…', 'st.done': 'Pronto · {what}', 'st.pixel': 'Pixel art · {w}×{h}',
+    'info.meta': 'seed {seed} · {w}×{h} · ~{n} elementos',
+    'st.ready': 'Pronto', 'st.working': 'Gerando…', 'st.done': 'Pronto',
+    'st.pixel': 'Pixel art · {w}×{h}',
     'st.allLocked': 'Tudo está travado — destrave algo para surpreender',
     'st.sketch': 'Ornamento criado a partir do rabisco',
-    'st.svg': 'SVG exportado ✓', 'st.png': 'PNG @2x exportado ✓', 'st.pngPixel': 'PNG do pixel art exportado ✓',
+    'st.svg': 'SVG exportado ✓', 'st.png': 'PNG {n}× exportado ✓', 'st.pngFail': 'O navegador não conseguiu gerar um PNG deste tamanho — tente uma resolução menor', 'st.pngPixel': 'PNG do pixel art exportado ✓',
     'st.copied': 'Código SVG copiado ✓', 'st.copyFail': 'O navegador não deixou copiar — use o botão SVG',
     'style.artdeco': 'Art Deco', 'style.baroque': 'Barroco', 'style.geometric': 'Geométrico', 'style.victorian': 'Vitoriano',
     'style.celtic': 'Celta', 'style.islamic': 'Islâmico', 'style.minimal': 'Minimal', 'style.organic': 'Orgânico', 'style.botanical': 'Botânico',
@@ -57,36 +64,41 @@ export const DICT = {
   },
   en: {
     'app.title': 'VectorForge — Procedural Art Generator',
-    'app.sub': 'Procedural',
     'lang.group': 'Language', 'lang.pt': 'Português', 'lang.en': 'English',
-    'mode.vector': 'Vector SVG', 'mode.pixel': 'Pixel art',
-    'act.undo': 'Undo (Ctrl+Z)', 'act.redo': 'Redo (Ctrl+Shift+Z)',
-    'act.newSeed': '↻ New seed', 'act.newSeed.tip': 'Same settings, new seed (R)',
-    'act.surprise': '🎲 Surprise', 'act.surprise.tip': 'Randomize everything that is not locked (Space)',
-    'kbd.hint': 'Space surprise · R new seed · Ctrl+Z undo · 🔒 keeps a setting',
-    'sec.style': 'Style', 'sec.type': 'Type', 'sec.params': 'Parameters', 'sec.canvas': 'Canvas size',
-    'sec.color': 'Color', 'sec.text': 'Text → Form', 'sec.text.hint': '(glyph, symbol, mark)',
-    'sec.export': 'Export', 'sec.vars': 'Like this', 'sec.info': 'Info',
+    'mode.group': 'Mode', 'mode.vector': 'Vector', 'mode.pixel': 'Pixel art',
+    'area.controls': 'Controls', 'area.view': 'View', 'area.export': 'Export',
+    'act.history': 'Undo and redo', 'act.undo': 'Undo (Ctrl+Z)', 'act.redo': 'Redo (Ctrl+Shift+Z)',
+    'act.newSeed': 'New seed', 'act.newSeed.tip': 'Same settings, new seed (R)',
+    'act.surprise': 'Surprise', 'act.surprise.tip': 'Randomize everything that is not locked (Space)',
+    'key.space': 'Space',
+    'sec.style': 'Style and type', 'sec.shape': 'Shape', 'sec.stroke': 'Stroke and fill', 'sec.color': 'Color',
+    'sec.canvas': 'Canvas', 'sec.text': 'Text → Form',
+    'style.count': 'Style · {n}', 'type.count': 'Type · {n} in this style',
     'par.comp': 'Complexity', 'par.comp.tip': 'Density: more layers, petals and details',
     'par.sym': 'Symmetry', 'par.sym.tip': 'Number of axes and repeats around the center',
-    'par.sw': 'Stroke', 'par.sw.tip': 'Line width, in px at 100% zoom',
+    'par.sw': 'Stroke width', 'par.sw.tip': 'Line width, in px at 100% zoom',
     'par.fill': 'Fill', 'par.fill.tip': 'Accent color opacity in closed areas',
     'par.seed': 'Seed', 'par.seed.tip': 'The draw behind the artwork: same seed, same artwork',
     'par.style': 'Style', 'par.type': 'Type', 'par.pal': 'Palette',
     'canvas.w': 'Width', 'canvas.h': 'Height',
     'lock.on': 'Locked — Surprise keeps: {name}', 'lock.off': 'Unlocked — Surprise may change: {name}',
-    'text.ph': 'e.g. AURA, ☽, OM…',
+    'lock.count': '{n} locked in this section',
+    'text.ph': 'e.g. AURA, ☽, OM…', 'text.hint': 'glyph, symbol and mark only', 'text.font': 'Text font',
     'font.serif': 'Serif', 'font.sans-serif': 'Sans', 'font.monospace': 'Mono', 'font.cursive': 'Cursive', 'font.fantasy': 'Fantasy',
-    'view.out': 'Zoom out', 'view.in': 'Zoom in', 'view.fit': 'Fit', 'view.fit.tip': 'Fit to screen',
+    'view.out': 'Zoom out', 'view.in': 'Zoom in', 'view.fit': 'Fit to screen',
     'view.grid': 'Grid', 'view.draw': 'Draw by hand',
     'bg.palette': 'Background: palette color — click for white', 'bg.white': 'Background: white — click for black', 'bg.dark': 'Background: black — click for the palette color',
-    'exp.svg': '↓ SVG', 'exp.png': '↓ PNG', 'exp.copy': '⎘ Copy SVG',
+    'exp.title': 'Export', 'exp.svg': 'Download SVG', 'exp.png': 'PNG', 'exp.scale': 'PNG resolution', 'exp.size': 'PNG at {w} × {h} px',
+    'exp.copy': 'Copy SVG code',
+    'vars.title': 'Like this', 'vars.hint': 'settings ±20, new seed',
+    'hist.title': 'History', 'hist.hint': 'click to go back · Ctrl+Z', 'hist.item': '{what} · seed {seed} · {w}×{h}',
     'var.current': 'Current', 'var.like': 'Like this — complexity {comp} · symmetry {sym} · seed {seed}',
-    'info.style': 'Style', 'info.type': 'Type', 'info.canvas': 'Canvas', 'info.pal': 'Palette', 'info.els': 'Elements', 'info.seed': 'Seed',
-    'st.ready': 'Ready', 'st.working': 'Generating…', 'st.done': 'Done · {what}', 'st.pixel': 'Pixel art · {w}×{h}',
+    'info.meta': 'seed {seed} · {w}×{h} · ~{n} elements',
+    'st.ready': 'Ready', 'st.working': 'Generating…', 'st.done': 'Done',
+    'st.pixel': 'Pixel art · {w}×{h}',
     'st.allLocked': 'Everything is locked — unlock something to surprise',
     'st.sketch': 'Ornament placed from sketch',
-    'st.svg': 'SVG exported ✓', 'st.png': 'PNG @2x exported ✓', 'st.pngPixel': 'Pixel art PNG exported ✓',
+    'st.svg': 'SVG exported ✓', 'st.png': 'PNG {n}× exported ✓', 'st.pngFail': 'The browser could not make a PNG this large — try a lower resolution', 'st.pngPixel': 'Pixel art PNG exported ✓',
     'st.copied': 'SVG code copied ✓', 'st.copyFail': 'The browser blocked copying — use the SVG button',
     'style.artdeco': 'Art Deco', 'style.baroque': 'Baroque', 'style.geometric': 'Geometric', 'style.victorian': 'Victorian',
     'style.celtic': 'Celtic', 'style.islamic': 'Islamic', 'style.minimal': 'Minimal', 'style.organic': 'Organic', 'style.botanical': 'Botanical',
@@ -130,16 +142,10 @@ function applyStatic() {
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
   document.title = t('app.title');
   document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-title]').forEach(e => {
-    e.title = t(e.dataset.i18nTitle);
-    // Botão só de ícone: a dica é também o nome para o leitor de tela.
-    if (!e.dataset.i18n) e.setAttribute('aria-label', e.title);
-  });
+  document.querySelectorAll('[data-i18n-tip]').forEach(e => setTip(e, t(e.dataset.i18nTip)));
   document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
   document.querySelectorAll('[data-lang]').forEach(b => {
-    const on = b.dataset.lang === lang;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false');
   });
 }
 

@@ -2,6 +2,7 @@
 
 import { state, PALETTES, canvasBg } from './state.js';
 import { t } from './i18n.js';
+import { setTip } from './tips.js';
 import { curvePath } from './utils.js';
 import { doGen, generateContent, setStatus } from './generate.js';
 
@@ -13,7 +14,7 @@ export function zoom(delta) {
 let fitRetries = 0;
 export function fitToView() {
   const area = document.getElementById('canvas-area');
-  const aw = area.clientWidth - 48, ah = area.clientHeight - 80;
+  const aw = area.clientWidth - 40, ah = area.clientHeight - 40; // o respiro (padding) do palco
   // FIX-003: sem área útil (aba em segundo plano, painel oculto) o zoom ia a 0 ou negativo e
   // nada o recalculava — o canvas ficava 0×0. Agora mantém o zoom atual e tenta de novo no
   // próximo quadro (até ~2 s); depois disso, o resize/visibilitychange de initExplore() refaz.
@@ -34,6 +35,7 @@ export function applyZoom() {
   svg.setAttribute('height', h);
   px.style.width = w + 'px';
   px.style.height = h + 'px';
+  document.getElementById('zoom-pct').textContent = Math.round(state.zoom * 100) + '%';
   updateGrid();
 }
 /**
@@ -44,19 +46,26 @@ export function toggleBg() {
   state.bg = { palette: 'white', white: 'dark', dark: 'palette' }[state.bg];
   paintBgButton();
   if (state.mode === 'pixel') { doGen(); return; } // no pixel art o fundo faz parte dos pixels
-  document.querySelectorAll('#main-svg rect.bg-rect, #var-grid rect.bg-rect').forEach(r => r.setAttribute('fill', canvasBg()));
+  document.querySelector('#main-svg rect.bg-rect')?.setAttribute('fill', canvasBg());
+  document.querySelectorAll('.thumb rect.bg-rect').forEach(r => r.setAttribute('fill', canvasBg(+r.dataset.pal)));
+  document.querySelectorAll('.thumb img').forEach(i => { i.style.background = canvasBg(+i.dataset.pal); });
 }
 /** Dica e destaque do botão de fundo: aceso quando o fundo não é o da paleta. */
 export function paintBgButton() {
   const b = document.getElementById('btn-bg');
-  b.title = t('bg.' + state.bg);
-  b.setAttribute('aria-label', b.title);
-  b.style.color = state.bg === 'palette' ? '' : 'var(--accent)';
+  setTip(b, t('bg.' + state.bg));
+  b.classList.toggle('on', state.bg !== 'palette');
+}
+/** Botão liga/desliga da barra de visualização. */
+function paintToggle(id, on) {
+  const b = document.getElementById(id);
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 export function toggleGrid() {
   state.grid = !state.grid;
-  document.getElementById('grid-svg').className = 'grid-svg' + (state.grid ? ' visible' : '');
-  document.getElementById('btn-grid').style.color = state.grid ? 'var(--accent)' : '';
+  document.getElementById('grid-svg').classList.toggle('visible', state.grid);
+  paintToggle('btn-grid', state.grid);
   updateGrid();
 }
 export function updateGrid() {
@@ -82,7 +91,7 @@ export function updateGrid() {
 let drawing = false, drawPts = [];
 export function toggleDraw() {
   state.draw = !state.draw;
-  document.getElementById('btn-draw').style.color = state.draw ? 'var(--accent)' : '';
+  paintToggle('btn-draw', state.draw);
   const holder = document.getElementById('svg-holder');
   holder.style.cursor = state.draw ? 'crosshair' : 'default';
   if (!state.draw) drawPts = [];
@@ -129,7 +138,6 @@ export function convertDrawToOrnament() {
   const sz = Math.max(maxX - minX, maxY - minY);
   state.seed = Math.floor(Math.random() * 999) + 1;
   document.getElementById('s-seed').value = state.seed;
-  document.getElementById('sv-seed').textContent = state.seed;
   // Generate ornament centered on drawn region
   const pal = PALETTES[state.pal];
   const sw = state.sw;

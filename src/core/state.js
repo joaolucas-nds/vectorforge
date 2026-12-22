@@ -17,8 +17,7 @@ export let state = {
   grid: false,
   draw: false,
   zoom: 1,
-  vars: [null, null, null, null],
-  activeVar: 0,
+  vars: [null, null, null, null], // snapshots das miniaturas «Parecidos com este»
 };
 
 // Os nomes que o usuário lê (estilo, tipo, paleta) ficam em core/i18n.js, pela chave do id.

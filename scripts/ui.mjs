@@ -51,13 +51,14 @@ async function group(name, fn) {
 }
 
 /** Abre o app numa janela nova; `lang` semeia a preferência lembrada. */
-async function open(lang) {
+async function open(lang, prefs) {
   const errors = [];
   const vc = new VirtualConsole(); // sem o ruído de «not implemented» do jsdom
   const dom = new JSDOM(html, {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://localhost/', virtualConsole: vc,
     beforeParse(w) {
       if (lang) w.localStorage.setItem('vf-lang', lang);
+      if (prefs) w.localStorage.setItem('vf-ui', prefs);
       w.addEventListener('error', e => errors.push(String(e.error || e.message)));
     },
   });
@@ -68,9 +69,9 @@ async function open(lang) {
     art: () => $('main-svg').innerHTML,
     key: (k, o = {}) => d.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : 'Key' + k.toUpperCase(), bubbles: true, ...o })),
     read: () => ({
-      style: d.querySelector('.stile.active')?.dataset.style, type: d.querySelector('.tchip.active')?.dataset.type,
+      style: d.querySelector('.stile[aria-pressed="true"]')?.dataset.style, type: d.querySelector('#type-wrap [aria-pressed="true"]')?.dataset.type,
       comp: +$('s-comp').value, sym: +$('s-sym').value, sw: +$('s-sw').value, fill: +$('s-fill').value, seed: +$('s-seed').value,
-      pal: [...d.querySelectorAll('.pal-swatch')].findIndex(e => e.classList.contains('active')),
+      pal: [...d.querySelectorAll('.pal-swatch')].findIndex(e => e.getAttribute('aria-pressed') === 'true'),
       w: +$('cw').value, h: +$('ch').value,
     }),
     async text(v) { $('tv-ta').value = v; $('tv-ta').dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(360); },
@@ -88,8 +89,12 @@ await group('Dicionario', () => {
   const need = [...STYLES.map(s => 'style.' + s.id), ...new Set(Object.values(TYPES_BY_STYLE).flat().map(x => 'type.' + x)), ...PALETTES.map(p => 'pal.' + p.id), ...FONTS.map(f => 'font.' + f)];
   ok(need.every(k => k in DICT.pt), `todo estilo, tipo, paleta e fonte tem nome (${need.filter(k => !(k in DICT.pt))})`);
   const doc = new JSDOM(template).window.document;
-  const used = [...doc.querySelectorAll('*')].flatMap(e => [e.dataset?.i18n, e.dataset?.i18nTitle, e.dataset?.i18nPh]).filter(Boolean);
+  const used = [...doc.querySelectorAll('*')].flatMap(e => [e.dataset?.i18n, e.dataset?.i18nTip, e.dataset?.i18nPh]).filter(Boolean);
   ok(used.every(k => k in DICT.pt), `todas as ${used.length} chaves do HTML existem (${used.filter(k => !(k in DICT.pt))})`);
+  // Chave que ninguém usa é texto morto: aparece escrita no src/, ou pertence a uma família montada por id.
+  const srcText = ['i18n', 'ui', 'view', 'generate', 'export', 'explore', 'panels', '../main'].map(f => readFileSync(path.join(ROOT, 'src', 'core', f + '.js'), 'utf8').replace(/export const DICT = \{[\s\S]*?\n\};/, '')).join('') + template;
+  const dead = pt.filter(k => !/^(style|type|pal|font|bg|par)\./.test(k) && !srcText.includes(k));
+  ok(dead.length === 0, `nenhuma chave sem uso (${dead})`);
   // Rótulo escrito direto no HTML: sobra só o que não se traduz (marca, siglas, proporções, símbolos).
   const loose = [...doc.body.querySelectorAll('*')].filter(e => !['SCRIPT', 'STYLE'].includes(e.tagName))
     .flatMap(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim())).filter(s => /\p{L}{2,}/u.test(s) && !['VectorForge', 'PT', 'EN'].includes(s));
@@ -120,9 +125,9 @@ await group('Ciclo de exploracao', async () => {
   for (const b of d.querySelectorAll('[data-lock].on')) b.click();
   const s1 = art(), sl = $('s-sw'); sl.value = sl.value > 18 ? 5 : 30; sl.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(220);
   ok(art() !== s1, 'arrastar um slider redesenha');
-  const s2 = art(); d.querySelector(`.stile:not(.active)`).click(); await sleep(60);
+  const s2 = art(); d.querySelector('.stile[aria-pressed="false"]').click(); await sleep(60);
   ok(art() !== s2, 'clicar num estilo redesenha na hora');
-  const v = w.document.getElementById('vt2').title.match(/(\d+)\D+(\d+)\D+(\d+)$/); $('vt2').click(); await sleep(60);
+  const v = $('vt2').dataset.tip.match(/(\d+)\D+(\d+)\D+(\d+)$/); $('vt2').click(); await sleep(60);
   const r = read(); ok(v && r.comp === +v[1] && r.sym === +v[2] && r.seed === +v[3], 'clicar numa miniatura adota os valores dela');
   const T = read(); $('tv-ta').dispatchEvent(new w.KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); await sleep(30);
   ok(eq(read(), T), 'Espaco dentro do campo de texto nao sorteia');
@@ -132,10 +137,11 @@ await group('Historico com canvas', async () => {
   await a.size(400, 400); w.setRatio(16, 9); await sleep(40);
   ok(read().w === 400 && read().h === 225, '16:9 aplica 400x225');
   w.undo(); await sleep(40);
-  ok(read().h === 400 && $('main-svg').getAttribute('viewBox') === '0 0 400 400' && /400 × 400/.test($('dim-tag').textContent), 'desfazer volta o canvas, o desenho e o rotulo do tamanho');
+  ok(read().h === 400 && $('main-svg').getAttribute('viewBox') === '0 0 400 400' && /400×400/.test($('meta').textContent), 'desfazer volta o canvas, o desenho e o tamanho escrito');
   w.redo(); await sleep(40); ok(read().h === 225, 'refazer reaplica o canvas');
   await a.size('', 99999); ok(read().w === 400 && read().h === 3000, 'tamanho vazio volta ao atual; acima do teto vira 3000');
   await a.size(400, 400);
+  ok(d.querySelector('#ratio-row [aria-pressed="true"]')?.textContent === '1:1', 'a proporcao do canvas atual fica marcada');
   for (let i = 0; i < 70; i++) w.newSeed(); let n = 0; while (w.undo()) n++;
   ok(n === 59, `historico limitado a 60 estados (desfez ${n})`);
 });
@@ -192,25 +198,98 @@ await group('Exportar', async () => {
 
 // ── Idioma (DEC-029) ────────────────────────────────────────────────────────
 await group('Idioma', async () => {
-  ok(d.documentElement.lang === 'pt-BR' && d.querySelector('[data-style="baroque"] .stile-name').textContent === 'Barroco', 'primeira visita: portugues');
+  ok(d.documentElement.lang === 'pt-BR' && d.querySelector('[data-style="baroque"]').textContent.trim() === 'Barroco', 'primeira visita: portugues');
   w.selectStyle('artdeco'); w.selectType('frame'); await sleep(40);
   const before = art(), node = $('main-svg'), st = read(), undo = $('btn-undo').disabled;
   d.querySelector('[data-lang="en"]').click();
   ok($('main-svg') === node && art() === before && eq(read(), st) && $('btn-undo').disabled === undo, 'trocar o idioma nao redesenha nem mexe nos ajustes');
-  ok(d.documentElement.lang === 'en' && d.querySelector('[data-type="frame"]').textContent === 'frame' && $('tb-status').textContent === 'Done · Art Deco / frame', 'EN na hora: tipos e a mensagem do status');
+  ok(d.documentElement.lang === 'en' && d.querySelector('[data-type="frame"]').textContent === 'frame' && $('tb-status').textContent === 'Done' && $('crumb').textContent === 'Art Deco / frame', 'EN na hora: tipos, barra do desenho e status');
   // Nenhum texto ou dica pode continuar em português (nem chave crua aparecer).
   const only = new Set(Object.keys(DICT.pt).filter(k => DICT.pt[k] !== DICT.en[k] && !k.startsWith('lang.')).map(k => DICT.pt[k]));
   const enVals = new Set(Object.values(DICT.en));
-  const shown = [...d.body.querySelectorAll('*')].filter(e => e.tagName !== 'SCRIPT').flatMap(e => [e.title, e.placeholder, e.getAttribute('aria-label'), e.children.length ? '' : e.textContent]).filter(Boolean);
+  const shown = [...d.body.querySelectorAll('*')].filter(e => e.tagName !== 'SCRIPT').flatMap(e => [e.dataset.tip, e.placeholder, e.getAttribute('aria-label'), e.getAttribute('aria-description'), e.children.length ? '' : e.textContent]).filter(Boolean);
   const left = shown.filter(s => (only.has(s) && !enVals.has(s)) || s in DICT.en);
   ok(left.length === 0, `nada sobra em portugues (${left.slice(0, 4)})`);
   ok(w.localStorage.getItem('vf-lang') === 'en', 'a escolha fica lembrada');
   const b = await open('en'); ok(b.d.documentElement.lang === 'en' && b.d.title === DICT.en['app.title'], 'a proxima visita abre no idioma lembrado');
   const c = await open('xx'); ok(c.d.documentElement.lang === 'pt-BR', 'idioma lembrado invalido: abre em portugues');
   a.errors.push(...b.errors, ...c.errors); b.w.close(); c.w.close();
+  w.setLang('pt'); // os grupos seguintes leem a tela em portugues
+});
+
+// ── Layout de desktop (DEC-030) ─────────────────────────────────────────────
+await group('Secoes', async () => {
+  const sec = id => d.querySelector(`.sec[data-sec="${id}"]`), head = id => sec(id).querySelector('.sec-head');
+  const sum = id => sec(id).querySelector('.sec-sum').textContent;
+  ok(!$('sec-style').hidden && $('sec-canvas').hidden && head('canvas').getAttribute('aria-expanded') === 'false', 'abrem abertas as principais; canvas e texto, recolhidas');
+  ok(sum('canvas') === '400 × 400 · 1:1' && sum('style') === '', 'a recolhida mostra o resumo; a aberta, nao');
+  head('shape').click(); const S = read();
+  ok($('sec-shape').hidden && sum('shape') === `${S.comp} · ${S.sym} · seed ${S.seed}`, 'recolher Forma mostra os valores');
+  key('r'); await sleep(60); ok(sum('shape').endsWith('seed ' + read().seed), 'o resumo acompanha o desenho');
+  const badge = sec('shape').querySelector('.sec-locks'); d.querySelector('[data-lock="comp"]').click(); d.querySelector('[data-lock="seed"]').click();
+  ok(!badge.hidden && badge.textContent === '2', 'o cabecalho conta os cadeados da secao');
+  d.querySelector('[data-lock="comp"]').click(); d.querySelector('[data-lock="seed"]').click(); ok(badge.hidden, 'sem cadeado, sem contagem');
+  const saved = w.localStorage.getItem('vf-ui'); head('shape').click();
+  const b = await open(null, saved); ok(b.$('sec-shape').hidden, 'a proxima visita lembra a secao recolhida');
+  const c = await open(null, '{"open":[1],"png":"x'); ok(!c.$('sec-shape').hidden && c.art().length > 300, 'preferencia corrompida nao impede de abrir');
+  a.errors.push(...b.errors, ...c.errors); b.w.close(); c.w.close();
+});
+
+await group('Seed digitavel', async () => {
+  const type = async v => { $('s-seed').value = v; $('s-seed').dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(50); };
+  await type('123'); const at = art(); ok(/seed 123 /.test($('meta').textContent), 'digitar 123 desenha o seed 123');
+  const bad = []; for (const v of ['', '0', '1000', '-5', '4.5', 'abc']) { await type(v); if (read().seed !== 123 || art() !== at) bad.push(v); }
+  ok(bad.length === 0, `valor invalido volta ao atual (falham: ${bad})`);
+  $('s-seed').value = '7'; w.selectPal(2); await sleep(50); ok(/seed 123 /.test($('meta').textContent), 'numero digitado pela metade nao entra num redesenho');
+  $('s-seed').value = '123'; w.selectPal(0); await sleep(50);
+  await type('124'); w.undo(); await sleep(50); ok(read().seed === 123, 'o seed digitado entra no desfazer');
+});
+
+await group('Historico em miniaturas', async () => {
+  const svgOf = e => decodeURIComponent(e.querySelector('img').src.replace('data:image/svg+xml,', ''));
+  const row = $('hist-row'), cur = () => [...row.children].findIndex(e => e.getAttribute('aria-current') === 'true');
+  for (let i = 0; i < 14; i++) { w.newSeed(); await sleep(5); }
+  await sleep(210);
+  ok(row.children.length === 12 && cur() === 11, `mostra as 12 ultimas, com a atual no fim (${row.children.length}, ${cur()})`);
+  ok([...row.children].every(e => svgOf(e).length > 200) && svgOf(row.children[11]).includes($('main-svg').querySelector('circle, path, line, polygon, ellipse').tagName), 'todas desenhadas');
+  const kept = row.children[8], seed = +kept.dataset.tip.match(/seed (\d+)/)[1]; kept.click(); await sleep(210);
+  ok(read().seed === seed && cur() === 8 && row.children[8] === kept, 'clicar volta aquele estado sem refazer a miniatura');
+  w.redo(); await sleep(210); ok(cur() === 9, 'refazer continua valendo depois do clique');
+  for (let i = 0; i < 15; i++) w.undo(); await sleep(210);
+  ok(row.children.length === 12 && cur() === 0, 'voltar alem das 12: a faixa acompanha');
+  w.setRatio(16, 9); await sleep(210); const el = row.children[cur()];
+  w.undo(); await sleep(210); ok(/viewBox="0 0 400 225"/.test(svgOf(el)) && read().h === 400, 'cada miniatura guarda o proprio canvas');
+});
+
+await group('Teclado', async () => {
+  const btn = $('btn-grid'), press = async (el, k) => { const e = new w.KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : k, bubbles: true, cancelable: true }); el.dispatchEvent(e); await sleep(50); return e.defaultPrevented; };
+  btn.dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true })); btn.focus(); let S = read();
+  ok(await press(btn, ' ') && !eq(read(), S), 'Espaco depois de CLICAR num botao: surpreende');
+  btn.blur(); await press(d.body, 'Tab'); btn.focus(); S = read();
+  ok(!(await press(btn, ' ')) && eq(read(), S), 'Espaco num botao alcancado por TAB: e do botao, nao sorteia');
+  ok(!$('tip').hidden && $('tip').textContent === DICT.pt['view.grid'], 'a dica aparece com o foco do teclado');
+  $('s-sym').focus(); ok($('tip').textContent === DICT.pt['par.sym.tip'], 'no slider, a dica do rotulo');
+  await press($('s-sym'), 'Escape'); ok($('tip').hidden, 'Esc fecha a dica');
+  const st = d.querySelector('[data-style="celtic"]'); st.focus(); st.click(); await sleep(50);
+  ok(d.activeElement?.dataset.style === 'celtic', 'escolher um estilo nao perde o foco');
+  btn.dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true }));
+});
+
+await group('Resolucao do PNG', async () => {
+  const sel = $('png-scale'), note = () => $('png-size').textContent;
+  await a.size(400, 400); ok(sel.value === '2' && /800 × 800/.test(note()), 'padrao 2x, com o tamanho escrito');
+  sel.value = '4'; sel.dispatchEvent(new w.Event('change')); ok(/1600 × 1600/.test(note()), '4x: 1600 x 1600');
+  w.setRatio(16, 9); await sleep(50); ok(/1600 × 900/.test(note()), 'acompanha o canvas');
+  const b = await open(null, w.localStorage.getItem('vf-ui')); ok(b.$('png-scale').value === '4', 'a escolha fica lembrada'); a.errors.push(...b.errors); b.w.close();
 });
 
 await group('Geral', () => {
+  const notBtn = [...d.querySelectorAll('[onclick]')].filter(e => !['BUTTON', 'A'].includes(e.tagName));
+  ok(notBtn.length === 0, `todo elemento clicavel e botao ou link (${notBtn.length} fora)`);
+  const unnamed = [...d.querySelectorAll('button, select, input, textarea')].filter(e => !e.getAttribute('aria-label') && !e.textContent.trim() && !d.querySelector(`label[for="${e.id}"]`));
+  ok(unnamed.length === 0, `todo controle tem nome para leitor de tela (sem nome: ${unnamed.map(e => e.id || e.className)})`);
+  const icons = [...d.querySelectorAll('use')].filter(u => !d.querySelector(u.getAttribute('href')));
+  ok(icons.length === 0, `todo icone existe (faltam: ${icons.map(u => u.getAttribute('href'))})`);
   // Handler inline que não está em window falha calado (Armadilha 8 do CONTEXT).
   const calls = new Set([...d.querySelectorAll('[onclick]')].map(e => e.getAttribute('onclick').match(/^\w+/)[0]));
   const missing = [...calls].filter(f => typeof w[f] !== 'function');

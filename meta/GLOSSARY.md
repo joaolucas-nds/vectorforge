@@ -15,7 +15,7 @@
 - **Variation («Like this»)** — uma das 4 miniaturas: a 0 é o estado atual; 1–3 mexem Complexity e Symmetry ±20 pontos e trocam o seed, respeitando os cadeados. Clicar adota os valores, e a escolhida vira a nova base. Até v0.4.0 eram só seeds +0/+111/+222/+333 (DEC-015).
 - **Surprise** — sorteio de todos os parâmetros não travados (botão 🎲 e tecla Espaço); nunca repete o estado anterior (DEC-015).
 - **Cadeado (lock)** — trava um parâmetro contra o Surprise (estilo, tipo, paleta, cada slider). Travar o tipo segura o estilo. New seed (R) ignora o cadeado do seed.
-- **Histórico** — até 60 snapshots de parâmetros para desfazer/refazer (Ctrl+Z / Ctrl+Shift+Z); entra por ação, não por quadro de arraste.
+- **Histórico** — até 60 snapshots de parâmetros para desfazer/refazer (Ctrl+Z / Ctrl+Shift+Z); entra por ação, não por quadro de arraste. Desde v0.17.0 as 12 últimas aparecem em miniaturas clicáveis (DEC-030).
 - **Palette (pal)** — índice 0–7 que seleciona um dos 8 objetos `PALETTES`, cada um com `stroke`, `fill`, `bg` e `fill2`.
 - **SO / FG / FG2** — strings de atributos SVG geradas por `generateContent()` e passadas aos geradores: `SO` = stroke only (sem fill), `FG` = fill com a cor de acento, `FG2` = fill2 com opacidade aumentada.
 - **Draw mode** — modo freehand onde o usuário esboça com o mouse; ao soltar, `convertDrawToOrnament()` calcula o bounding box do traço e gera um ornamento centrado nessa área.

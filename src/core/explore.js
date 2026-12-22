@@ -6,11 +6,13 @@
 // Anti-repetição (DEC-022): R e Surprise sorteiam vários candidatos e mostram o que menos repete
 // as últimas imagens exibidas — por silhueta e pelas escolhas discretas do gerador.
 
-import { state, STYLES, TYPES_BY_STYLE, PALETTES } from './state.js';
+import { state, STYLES, TYPES_BY_STYLE, PALETTES, canvasBg } from './state.js';
 import { mkRand, recordChoices } from './utils.js';
-import { buildStyleGrid, buildTypeChips, buildPalettes, updateDimTag } from './ui.js';
+import { buildStyleGrid, buildTypeChips, buildPalettes, paintCanvasSize, paintSlider } from './ui.js';
 import { t } from './i18n.js';
-import { doGen, setStatus, generateContent } from './generate.js';
+import { setTip } from './tips.js';
+import { paintSections } from './panels.js';
+import { doGen, setStatus, generateContent, thumbSvg, currentThumb, artName } from './generate.js';
 import { fitToView } from './view.js';
 import { occupancy, silhouetteIoU } from './silhouette.js';
 
@@ -19,6 +21,8 @@ export const LOCKABLE = ['style', 'type', 'pal', 'comp', 'sym', 'sw', 'fill', 's
 export const locks = {};
 
 const HISTORY_MAX = 60;
+const HISTORY_SHOWN = 12; // miniaturas na faixa
+/** Entradas {s: snapshot, el: miniatura (botão) ou null enquanto não desenhada}. */
 const history = [];
 let cursor = -1;
 let restoring = false;
@@ -32,7 +36,9 @@ export function snapshot() {
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function setSlider(id, value, label) {
-  document.getElementById(id).value = value;
+  const el = document.getElementById(id);
+  el.value = value;
+  paintSlider(el);
   document.getElementById(id.replace('s-', 'sv-')).textContent = label;
 }
 
@@ -46,10 +52,10 @@ export function applySnapshot(s) {
   setSlider('s-sym', Math.round(s.sym * 100), Math.round(s.sym * 100));
   setSlider('s-sw', Math.round(s.sw * 10), (Math.round(s.sw * 10) / 10).toFixed(1));
   setSlider('s-fill', Math.round(s.fill * 100), Math.round(s.fill * 100) + '%');
-  setSlider('s-seed', s.seed, s.seed);
+  document.getElementById('s-seed').value = s.seed;
   document.getElementById('cw').value = s.w;
   document.getElementById('ch').value = s.h;
-  updateDimTag();
+  paintCanvasSize();
   buildStyleGrid(); buildTypeChips(); buildPalettes();
 }
 
@@ -57,12 +63,60 @@ export function applySnapshot(s) {
 export function recordHistory() {
   if (restoring) return;
   const s = snapshot();
-  if (cursor >= 0 && same(history[cursor], s)) return;
+  if (cursor >= 0 && same(history[cursor].s, s)) return;
   history.splice(cursor + 1);
-  history.push(s);
+  history.push({ s, el: null });
   if (history.length > HISTORY_MAX) history.shift();
   cursor = history.length - 1;
   updateHistoryButtons();
+}
+
+/**
+ * Faixa do histórico: as 12 últimas entradas (ou as 12 a partir da atual, quando se voltou mais que
+ * isso). Cada miniatura é desenhada uma vez, como imagem, e o botão é reaproveitado — tipo pesado chega
+ * a 120 KB de SVG, e 12 deles vivos na página pesavam em cada clique. Botão que continua na faixa não sai do lugar, para não
+ * perder o foco do teclado.
+ */
+export function paintHistory() {
+  const row = document.getElementById('hist-row');
+  const from = Math.max(0, Math.min(history.length - HISTORY_SHOWN, cursor));
+  const shown = history.slice(from, from + HISTORY_SHOWN);
+  for (const h of shown) {
+    if (h.el) continue;
+    h.el = document.createElement('button');
+    h.el.className = 'thumb';
+    // A miniatura «Atual» acabou de ser desenhada; serve de cópia quando é o mesmo estado.
+    const svg = state.vars[0] && same(state.vars[0], h.s) ? currentThumb : thumbSvg(h.s);
+    const img = document.createElement('img');
+    img.alt = '';
+    // O fundo sai da imagem e vira cor do elemento, para o botão de fundo trocá-lo sem redesenhar.
+    img.src = 'data:image/svg+xml,' + encodeURIComponent(svg.replace(/<rect class="bg-rect"[^>]*>/, ''));
+    img.dataset.pal = h.s.pal;
+    img.style.background = canvasBg(h.s.pal);
+    img.style.aspectRatio = `${h.s.w} / ${h.s.h}`;
+    img.style[h.s.w >= h.s.h ? 'width' : 'height'] = '100%';
+    h.el.append(img);
+    h.el.addEventListener('click', () => goTo(history.indexOf(h)));
+  }
+  const keep = new Set(shown.map(h => h.el));
+  [...row.children].forEach(el => keep.has(el) || el.remove());
+  shown.forEach((h, i) => {
+    if (row.children[i] !== h.el) row.insertBefore(h.el, row.children[i] || null);
+    if (from + i === cursor) h.el.setAttribute('aria-current', 'true'); else h.el.removeAttribute('aria-current');
+    setTip(h.el, t('hist.item', { what: artName(h.s), seed: h.s.seed, w: h.s.w, h: h.s.h }));
+  });
+  const el = history[cursor]?.el;
+  if (el) row.scrollLeft = el.offsetLeft - row.offsetLeft - row.clientWidth / 2 + el.offsetWidth / 2;
+}
+let histTimer = null;
+/** Pinta a faixa quando a rajada de cliques para, para não atrasar o desenho principal. */
+function scheduleHistory() { clearTimeout(histTimer); histTimer = setTimeout(paintHistory, 160); }
+
+/** Vai direto a uma entrada do histórico (clique na miniatura). */
+function goTo(i) {
+  if (i < 0 || i === cursor) return;
+  cursor = i;
+  restore();
 }
 
 function commit(s) { applySnapshot(s); doGen(); recordHistory(); }
@@ -143,7 +197,7 @@ function pickNovel(draw) {
   const first = draw();
   if (!first || !canPreview()) return first;
   const t0 = performance.now();
-  const recent = history.slice(Math.max(0, cursor - NOVELTY.recent + 1), cursor + 1).map(fingerprint);
+  const recent = history.slice(Math.max(0, cursor - NOVELTY.recent + 1), cursor + 1).map(h => fingerprint(h.s));
   let best = first, bestScore = noveltyScore(fingerprint(first), recent);
   for (let k = 1; k < NOVELTY.max; k++) {
     if (k >= NOVELTY.min && performance.now() - t0 >= NOVELTY.budgetMs) break;
@@ -214,7 +268,7 @@ export function redo() {
 }
 function restore() {
   restoring = true;
-  applySnapshot(history[cursor]); doGen();
+  applySnapshot(history[cursor].s); doGen();
   restoring = false;
   updateHistoryButtons();
 }
@@ -222,6 +276,7 @@ function updateHistoryButtons() {
   const u = document.getElementById('btn-undo'), r = document.getElementById('btn-redo');
   if (u) u.disabled = cursor <= 0;
   if (r) r.disabled = cursor >= history.length - 1;
+  scheduleHistory();
 }
 
 /**
@@ -253,9 +308,9 @@ export function paintLocks() {
     const on = !!locks[b.dataset.lock];
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.title = t(on ? 'lock.on' : 'lock.off', { name: t('par.' + b.dataset.lock) });
-    b.setAttribute('aria-label', b.title);
+    setTip(b, t(on ? 'lock.on' : 'lock.off', { name: t('par.' + b.dataset.lock) }));
   });
+  paintSections(locks);
 }
 
 /**
@@ -274,21 +329,49 @@ function typingInField(t) {
   return !!t && (t.tagName === 'TEXTAREA' || t.isContentEditable || (t.tagName === 'INPUT' && TEXT_TARGET.test(t.type)));
 }
 
+// Como o foco chegou onde está. Clicar num botão também deixa o foco nele, e aí o Espaço tem de
+// continuar surpreendendo; só quem chegou por Tab espera que o Espaço acione o botão.
+let tabbed = false;
+/** O foco atual chegou pelo teclado? */
+export const focusByKeyboard = () => tabbed;
+
+/** Campo do seed: só entra inteiro de 1 a 999; qualquer outra coisa volta ao valor atual. */
+function commitSeed(el) {
+  const v = Number(el.value);
+  if (el.value.trim() === '' || !Number.isInteger(v) || v < 1 || v > 999) { el.value = state.seed; return; }
+  if (v === state.seed) return;
+  state.seed = v;
+  doGen();
+  recordHistory();
+}
+
 /** Liga a prévia ao vivo dos sliders/campos, os atalhos de teclado e o re-enquadramento (FIX-003). */
 export function initExplore() {
-  ['s-comp', 's-sym', 's-sw', 's-fill', 's-seed'].forEach(id => {
+  ['s-comp', 's-sym', 's-sw', 's-fill'].forEach(id => {
     const el = document.getElementById(id);
+    paintSlider(el);
     el.addEventListener('input', () => schedule(120));   // arrastando: redesenha com debounce
     el.addEventListener('change', recordHistory);        // soltou: entra no histórico
   });
   ['cw', 'ch'].forEach(id => document.getElementById(id).addEventListener('change', () => { doGen(); recordHistory(); }));
+  document.getElementById('s-seed').addEventListener('change', e => commitSeed(e.target));
   document.getElementById('tv-ta').addEventListener('input', () => schedule(300));
+
+  document.addEventListener('mousedown', () => { tabbed = false; }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Tab') tabbed = true; }, true);
+  let ateSpace = false;
+  // O Firefox aciona o botão focado ao SOLTAR o Espaço, mesmo com o keydown cancelado.
+  document.addEventListener('keyup', e => { if (e.code === 'Space' && ateSpace) { e.preventDefault(); ateSpace = false; } });
 
   document.addEventListener('keydown', e => {
     if (typingInField(e.target)) return;
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
-    if (e.code === 'Space' && !mod) { e.preventDefault(); surprise(); }
+    if (e.code === 'Space' && !mod) {
+      if (tabbed && e.target.closest?.('button, select')) return; // é do botão, não do sorteio
+      e.preventDefault(); ateSpace = true;
+      if (!e.repeat) surprise();
+    }
     else if (k === 'r' && !mod && !e.altKey) { e.preventDefault(); newSeed(); }
     else if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
     else if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }

@@ -2,6 +2,8 @@
 
 import { state, PALETTES, canvasBg } from './state.js';
 import { t } from './i18n.js';
+import { setTip } from './tips.js';
+import { paintSections } from './panels.js';
 import { mkRand, snoiseSetSeed } from './utils.js';
 import { fitToView, updateGrid } from './view.js';
 import { genADMedallion, genADFrame, genADCorner, genADOrn } from '../generators/artdeco.js';
@@ -14,7 +16,7 @@ import { genMinimalSymbol, genMinLine, genMinGrid, genMinCircles, genGlyph } fro
 import { genOrganicLeaf, genOrganicSpiral, genOrganicBranch, genOrganicFlower, genOrganicMandala, genWave, genPhyllotaxis, genFlowField } from '../generators/organic.js';
 import { genDivider, genPattern, genPixelArt, genTextShape } from '../generators/generic.js';
 import { genLSysTree, genLSysKoch, genLSysDragon } from '../generators/botanical.js';
-import { variationSnapshots, applySnapshot, recordHistory } from './explore.js';
+import { variationSnapshots, applySnapshot, recordHistory, locks } from './explore.js';
 
 export function generateContent(style, type, cx, cy, sz, comp, sym, seed, pal, sw, fillOp) {
   snoiseSetSeed(seed); // sincroniza tabela de permutação com o seed atual
@@ -113,7 +115,7 @@ const TEXT_TYPES = ['glyph', 'symbol', 'mark'];
 
 /**
  * Desenho completo de um snapshot no canvas atual — o mesmo caminho para o desenho principal e para
- * as miniaturas, texto incluído. As miniaturas passam `sw` maior, para o traço não sumir reduzido.
+ * as miniaturas, texto incluído.
  * @param {object} s - snapshot (ver explore.js)
  * @param {number} [sw] - espessura do traço (a do snapshot, por padrão)
  */
@@ -128,116 +130,115 @@ function renderSnapshot(s, sw = s.sw) {
   return generateContent(s.style, s.type, cx, cy, sz, s.comp, s.sym, s.seed, pal, sw, s.fill);
 }
 
-export function doGen() {
-  const btn = document.getElementById('gen-btn');
-  btn.disabled = true;
-  setStatus('st.working');
+/**
+ * Miniatura de um snapshot, no canvas DELE, reduzida pelo viewBox (FIX-007), com traço mínimo para não
+ * sumir. Os geradores de página inteira leem o tamanho em `state`, então ele é trocado e devolvido.
+ * `data-pal` deixa o botão de fundo repintar a miniatura sem redesenhá-la.
+ */
+export function thumbSvg(s) {
+  const { w, h } = state;
+  try {
+    state.w = s.w; state.h = s.h;
+    const body = renderSnapshot(s, Math.max(s.sw, Math.min(s.w, s.h) / 130));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.w} ${s.h}" aria-hidden="true"><rect class="bg-rect" data-pal="${s.pal}" width="${s.w}" height="${s.h}" fill="${canvasBg(s.pal)}"/>${body}</svg>`;
+  } finally {
+    state.w = w; state.h = h;
+  }
+}
 
-  const cw = +(document.getElementById('cw').value);
-  const ch = +(document.getElementById('ch').value);
-  state.w = cw || 400;
-  state.h = ch || 400;
-  state.comp  = +document.getElementById('s-comp').value / 100;
-  state.sym   = +document.getElementById('s-sym').value / 100;
-  state.sw    = +document.getElementById('s-sw').value / 10;
-  state.fill  = +document.getElementById('s-fill').value / 100;
-  state.seed  = +document.getElementById('s-seed').value;
+/**
+ * Redesenha a partir do `state`. Só os sliders são relidos da tela (o Surprise e o histórico escrevem
+ * neles em unidades inteiras); seed e canvas vêm do `state`, para um campo digitado pela metade não
+ * entrar no desenho.
+ */
+export function doGen() {
+  setStatus('st.working');
+  state.comp = +document.getElementById('s-comp').value / 100;
+  state.sym  = +document.getElementById('s-sym').value / 100;
+  state.sw   = +document.getElementById('s-sw').value / 10;
+  state.fill = +document.getElementById('s-fill').value / 100;
 
   if (state.mode === 'pixel') {
     genPixelArt();
     document.getElementById('main-svg').style.display = 'none';
     document.getElementById('px-canvas').style.display = 'block';
-    setStatus('st.pixel', { w: state.w, h: state.h });
-    btn.disabled = false;
-    fitToView();
-    return;
-  }
-
-  const content = renderSnapshot(state);
-
-  const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="${state.w}" height="${state.h}" viewBox="0 0 ${state.w} ${state.h}">
+  } else {
+    const svgMarkup = `<svg id="main-svg" xmlns="http://www.w3.org/2000/svg" width="${state.w}" height="${state.h}" viewBox="0 0 ${state.w} ${state.h}">
   <rect class="bg-rect" width="${state.w}" height="${state.h}" fill="${canvasBg()}"/>
-  ${content}
+  ${renderSnapshot(state)}
 </svg>`;
-
-  document.getElementById('main-svg').outerHTML = svgMarkup.replace('<svg ', '<svg id="main-svg" ');
-  // Re-get after replacing
+    document.getElementById('main-svg').outerHTML = svgMarkup;
+  }
+  // Depois que o navegador troca o elemento (Armadilhas 1 e 2 do CONTEXT).
   setTimeout(() => {
-    const newSvg = document.querySelector('#svg-holder svg');
-    if (newSvg) newSvg.id = 'main-svg';
     fitToView();
     generateVariations();
     updateInfo();
-    setStatus('st.done', { what: () => `${t('style.' + state.style)} / ${t('type.' + state.type)}` });
-    btn.disabled = false;
+    if (state.mode === 'pixel') setStatus('st.pixel', { w: state.w, h: state.h });
+    else setStatus('st.done');
   }, 20);
 }
 
+/** Sorteia outro seed sem passar pelo histórico. Os botões usam newSeed() (explore.js). */
 export function doGenRandom() {
-  // FIX-001: sorteia seed novo a cada click — o botão ↻ deixa de ser idempotente
   state.seed = Math.ceil(Math.random() * 999);
   document.getElementById('s-seed').value = state.seed;
-  document.getElementById('sv-seed').textContent = state.seed;
   doGen();
 }
-export function generateVariations() {
-  // Variações «Like this» (DEC-015): a 0 é o estado atual; as outras 3 mexem Complexity/Symmetry
-  // ±20 pontos e trocam o seed (respeitando os cadeados). Antes eram só seed +111/+222/+333.
-  const snaps = variationSnapshots();
-  // FIX-007: a miniatura desenha no canvas de verdade e reduz pelo viewBox. Antes desenhava em 60×60,
-  // e os 18 tipos que ocupam a página (molduras, divisores, padrões…) mostravam só um recorte, às vezes vazio.
-  const minSw = Math.min(state.w, state.h) / 130;
 
-  for (let i = 0; i < 4; i++) {
-    const v = snaps[i];
-    const c = renderSnapshot(v, Math.max(v.sw, minSw));
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${state.w} ${state.h}"><rect class="bg-rect" width="${state.w}" height="${state.h}" fill="${canvasBg(v.pal)}"/>${c}</svg>`;
-    state.vars[i] = svg;
-    state.vars[i + '_snap'] = v;
-    const el = document.getElementById('vt' + i);
-    el.innerHTML = svg;
-    el.className = 'vthumb' + (i === state.activeVar ? ' active' : '');
-  }
+/** SVG da miniatura do estado atual (`state.vars[0]`), para o histórico não desenhá-la de novo. */
+export let currentThumb = '';
+
+/** Miniaturas «Parecidos com este»: a 0 é o estado atual; as outras, ±20 e seed novo (DEC-015). */
+export function generateVariations() {
+  variationSnapshots().forEach((v, i) => {
+    const svg = thumbSvg(v);
+    state.vars[i] = v;
+    if (i === 0) currentThumb = svg;
+    document.getElementById('vt' + i).innerHTML = svg;
+  });
   titleVariations();
 }
 
 /** Dica de cada miniatura, no idioma atual. */
 export function titleVariations() {
-  for (let i = 0; i < 4; i++) {
-    const v = state.vars[i + '_snap'];
-    if (!v) continue;
-    document.getElementById('vt' + i).title = i === 0 ? t('var.current')
-      : t('var.like', { comp: Math.round(v.comp * 100), sym: Math.round(v.sym * 100), seed: v.seed });
-  }
+  state.vars.forEach((v, i) => {
+    if (!v) return;
+    setTip(document.getElementById('vt' + i), i === 0 ? t('var.current')
+      : t('var.like', { comp: Math.round(v.comp * 100), sym: Math.round(v.sym * 100), seed: v.seed }));
+  });
 }
 
 export function applyVar(i) {
-  const v = state.vars[i + '_snap'];
+  const v = state.vars[i];
   if (!v) return;
-  // A escolhida vira a nova base: as variações se recalculam em volta dela, então o destaque volta à 0.
-  state.activeVar = 0;
+  // A escolhida vira a nova base: as variações se recalculam em volta dela.
   applySnapshot(v);
   doGen();
   recordHistory();
 }
 
+/** Nome legível de um estilo/tipo, no idioma atual. */
+export const artName = s => `${t('style.' + s.style)} / ${t('type.' + s.type)}`;
+
+/** O que está à vista na barra do desenho, e os resumos das seções recolhidas. */
 export function updateInfo() {
-  const el = document.getElementById('info-box');
-  const approxPaths = document.querySelectorAll('#main-svg path, #main-svg circle, #main-svg line, #main-svg rect, #main-svg ellipse, #main-svg polygon').length;
-  el.innerHTML = `<b>${t('info.style')}</b> ${t('style.' + state.style)}<br><b>${t('info.type')}</b> ${t('type.' + state.type)}<br><b>${t('info.canvas')}</b> ${state.w}×${state.h}<br><b>${t('info.pal')}</b> ${t('pal.' + PALETTES[state.pal].id).replace('&', '&amp;')}<br><b>${t('info.els')}</b> ~${approxPaths}<br><b>${t('info.seed')}</b> ${state.seed}`;
+  const n = document.querySelectorAll('#main-svg :is(path, circle, line, rect, ellipse, polygon)').length;
+  document.getElementById('crumb').textContent = artName(state);
+  document.getElementById('meta').textContent = t('info.meta', { seed: state.seed, w: state.w, h: state.h, n });
+  paintSections(locks);
 }
 
 let lastStatus = null;
 /**
- * Mensagem da barra de status, por chave do dicionário. Guarda a última para refazê-la quando o
- * idioma muda; por isso uma variável que também se traduz (o nome do tipo) vem como função.
+ * Mensagem da barra do desenho, por chave do dicionário. Guarda a última para refazê-la quando o
+ * idioma muda.
  * @param {string} key
- * @param {Object<string, string|number|(() => string)>} [vars]
+ * @param {Object<string, string|number>} [vars]
  */
 export function setStatus(key, vars = {}) {
   lastStatus = [key, vars];
-  const now = Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, typeof v === 'function' ? v() : v]));
-  document.querySelector('#tb-status span').textContent = t(key, now);
+  document.querySelector('#tb-status span').textContent = t(key, vars);
 }
 /** Reescreve a última mensagem no idioma atual. */
 export function refreshStatus() { if (lastStatus) setStatus(...lastStatus); }

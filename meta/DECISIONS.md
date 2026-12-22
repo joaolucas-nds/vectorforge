@@ -761,3 +761,29 @@ A spec `specs/261222-interface-nova.md` deixou três pontos ao dono, e ele aceit
 - **Causa raiz:** `generateVariations` pedia o desenho numa caixa de 60×60, mas esses geradores ocupam `state.w`×`state.h` por conta própria.
 - **Solução:** a miniatura desenha no canvas de verdade e reduz pelo `viewBox`, com traço mínimo para não sumir. O `npm run ui` compara a silhueta dela com a do desenho nos 53 tipos, em dois formatos de canvas.
 - **Lição:** gerador que lê tamanho do estado global ignora a caixa que recebe por parâmetro. Quem o chama em outra escala muda a escala por fora.
+
+---
+
+## DEC-030 — Layout de desktop da F4/B: seções recolhíveis, dica própria e histórico em miniaturas
+**Data:** 2026-12-22 · **Status:** aceita
+
+### Contexto
+Lote 2 da spec `specs/261222-interface-nova.md`, sobre o mockup aprovado (DEC-016). O layout antigo tinha controles em `div` clicável, que o teclado não alcança, e textos de 8 a 9 px abaixo do contraste mínimo.
+
+### Decisão
+1. **Três colunas e uma faixa** embaixo do desenho; o painel Info sai, e o que ele dizia vai para a barra acima do desenho.
+2. **Dica própria** (`src/core/tips.js`), no lugar do `title` do navegador, que só atende o mouse: aparece também com o foco do teclado, e o mesmo texto vira o nome ou a descrição do controle para o leitor de tela.
+3. **Espaço depende de como o foco chegou.** Depois de um clique, continua surpreendendo; em botão alcançado por Tab, aciona o botão.
+4. **Só os sliders são relidos da tela.** Seed e canvas vêm do `state`: um número digitado pela metade não entra num redesenho disparado por outro controle.
+5. **Histórico como imagem, pintado quando a rajada de cliques para** (160 ms); cada miniatura é desenhada uma vez e guarda o próprio canvas.
+6. **O desenho rola quando o zoom passa da tela.** Antes as bordas ficavam inalcançáveis.
+7. **Janela estreita empilha** (até 860 px), com o desenho primeiro — provisório, até o lote 4.
+
+### Alternativas consideradas
+- **Miniaturas do histórico como SVG vivo** — medida e descartada: 218 ms por clique em tesselação de 1200 px, contra 143 ms da versão anterior.
+- **Canto arredondado no desenho**, como no mockup — descartado: o recorte custava cerca de 45 ms por clique em tipo pesado.
+- **`title` do navegador** — descartado: não aparece com o foco do teclado.
+
+### Consequências
+- Custo por clique igual ao de antes: 43 a 135 ms (v0.15.0: 56 a 129 ms), nos mesmos quatro casos.
+- O texto do Texto → Forma ainda não faz parte do histórico: voltar a um glifo com texto usa o texto atual. Entra no lote 3, com o retrato completo do desenho.

@@ -1,6 +1,6 @@
 # SPEC — Interface nova (F4/B): português com seletor EN, layout em seções, link, favoritos e celular
 
-> **Status:** aprovada — as três recomendações aceitas pelo dono em 2026-12-22 (DEC-029). Lote 1 entregue em v0.16.0; roteiro do dono pendente.
+> **Status:** aprovada — as três recomendações aceitas pelo dono em 2026-12-22 (DEC-029). Lote 1 entregue em v0.16.0, roteiro ok; lote 2 em v0.17.0, roteiro pendente.
 > Fase B da análise `meta/analises/261112-ANALISE-exploracao-e-ux.md`. Decisões de origem: DEC-015 (ciclo de exploração), DEC-016 (PT com seletor EN; mockup antes de código).
 > **Desenho de referência:** o mockup aprovado como está [relatado pelo dono, 2026-11-15] — https://claude.ai/artifact/RVCGHQTZPrHk39ntQ7627f (quadros «Editor — desktop», «Estados e mensagens» e «Celular»). Onde a spec se afasta dele, diz por quê.
 > Medições: v0.15.0 (`057098f`), Chrome real no ambiente do chat, 2026-12-22 [medido por instrumento].
@@ -34,20 +34,23 @@ A interface não explica o que está acontecendo e, no celular, não funciona. O
 > Entrou no lote além do previsto: o PNG saía cortado e o SVG mudava de tamanho com o zoom (FIX-006, achado ao ler o `export.js`); e o fundo da paleta (ponto 2), por ser conserto de Midnight.
 
 ### Lote 2 — Layout de desktop (v0.17.0)
-- [ ] Os três painéis do mockup: controles à esquerda, canvas no centro com a faixa «Parecidos com este» e «Histórico», exportar e favoritos à direita. O painel de favoritos nasce no lote 3.
-- [ ] Topo com desfazer, refazer, **Novo seed (R)**, **Surpreender (Espaço)** e idioma. Modo Vetor/Pixel art na barra acima do canvas.
-- [ ] Seções recolhíveis: Estilo e tipo · Forma · Traço e preenchimento · Cor · Canvas · Texto → Forma. A recolhida mostra o resumo e quantos cadeados tem; o estado aberto/fechado é lembrado.
-- [ ] Rótulos por extenso, com dica (o que faz e o atalho) que também aparece com o foco do teclado.
-- [ ] Seed digitável, de 1 a 999. Valor inválido volta ao anterior ao sair do campo.
-- [ ] Histórico: as 12 últimas miniaturas, clicáveis; a atual destacada. O limite de 60 estados do desfazer não muda.
-- [ ] PNG com escolha de resolução: 1×, 2× (padrão) e 4×.
-- [ ] Tudo alcançável por teclado, com foco visível; texto com contraste de pelo menos 4,5:1. Zero elemento clicável que não seja botão, link ou campo.
-- [ ] Em 1440×900 e em 1280×720, nada cortado e nenhuma rolagem horizontal.
+- [x] Os três painéis do mockup: controles à esquerda, canvas no centro com a faixa «Parecidos com este» e «Histórico», exportar e favoritos à direita. O painel de favoritos nasce no lote 3.
+- [x] Topo com desfazer, refazer, **Novo seed (R)**, **Surpreender (Espaço)** e idioma. Modo Vetor/Pixel art na barra acima do canvas.
+- [x] Seções recolhíveis: Estilo e tipo · Forma · Traço e preenchimento · Cor · Canvas · Texto → Forma. A recolhida mostra o resumo e quantos cadeados tem; o estado aberto/fechado é lembrado.
+- [x] Rótulos por extenso, com dica (o que faz e o atalho) que também aparece com o foco do teclado.
+- [x] Seed digitável, de 1 a 999. Valor inválido volta ao anterior ao sair do campo.
+- [x] Histórico: as 12 últimas miniaturas, clicáveis; a atual destacada. O limite de 60 estados do desfazer não muda.
+- [x] PNG com escolha de resolução: 1×, 2× (padrão) e 4×.
+- [x] Tudo alcançável por teclado, com foco visível; texto com contraste de pelo menos 4,5:1. Zero elemento clicável que não seja botão, link ou campo.
+- [x] Em 1440×900 e em 1280×720, nada cortado e nenhuma rolagem horizontal.
+
+> Afasta-se do mockup em três pontos: as amostras de paleta mostram também o fundo; o desenho não tem canto arredondado (custava tempo por clique); e a faixa do histórico aparece um instante depois do desenho. Entrou além do previsto: rolagem do desenho com zoom alto e o empilhamento provisório em tela estreita.
 
 ### Lote 3 — Estados, link, favoritos e paleta (v0.18.0)
 - [ ] Controle que nunca age no tipo atual aparece apagado e desabilitado, com o motivo escrito («Simetria não muda nada no tipo cartela»). O valor e o cadeado se conservam ao trocar de tipo.
 - [ ] Texto digitado num tipo que o ignora: aviso com o botão «Mostrar como glyph», que muda para `minimal/glyph` e mantém o texto.
 - [ ] Surpreender com tudo travado: aviso visível com «Destravar tudo».
+- [ ] O histórico guarda também texto, fonte, fundo e modo (hoje, voltar a um glifo com texto usa o texto atual).
 - [ ] **Copiar link deste desenho:** abrir o link em outra aba dá o mesmo SVG, byte a byte. Cobre estilo, tipo, sliders, paleta, seed, canvas, fundo, modo, texto e fonte.
 - [ ] Link malformado, com valor fora da faixa ou com HTML no texto abre o editor sem erro e sem executar nada.
 - [ ] O endereço acompanha o desenho sem encher o histórico do navegador.

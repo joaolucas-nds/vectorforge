@@ -58,8 +58,10 @@ vectorforge/
 │   │   │                        #   pickOne + recordChoices (registrador das escolhas, DEC-022)
 │   │   ├── state.js            # state (mutável), STYLES, TYPES_BY_STYLE, PALETTES, FONTS
 │   │   ├── i18n.js              # todos os textos da interface, PT e EN; t(), setLang (DEC-029)
-│   │   ├── ui.js                # buildStyleGrid/buildTypeChips/buildPalettes/buildFontChips/buildVariations
-│   │   │                        #   + selectStyle/selectType/selectPal/selectFont/setRatio/setMode + sliders
+│   │   ├── tips.js              # dica dos controles (mouse e teclado) e nome para leitor de tela: setTip() (DEC-030)
+│   │   ├── panels.js            # seções recolhíveis, resumos, proporções, preferências lembradas (vf-ui)
+│   │   ├── ui.js                # grades de escolha (<button aria-pressed>): buildStyleGrid/buildTypeChips/buildPalettes/
+│   │   │                        #   buildFontChips/paintCanvasSize + select*/setRatio/setMode + sliders
 │   │   ├── view.js              # zoom/fitToView/applyZoom/toggleBg/toggleGrid/updateGrid + modo Draw
 │   │   ├── generate.js          # generateContent() (dispatcher central) + doGen/doGenRandom/
 │   │   │                        #   generateVariations/applyVar/updateInfo/setStatus
@@ -180,13 +182,13 @@ Todo gerador segue a assinatura `gen*(cx, cy, sz, comp, sym, rnd, SO, FG, [FG2],
 
 4. **Adicionar novo estilo sem registrar em `TYPES_BY_STYLE`** — `buildTypeChips()` consulta essa tabela (`src/core/state.js` + `src/core/ui.js`); estilo sem entrada fica sem chips de tipo e quebra silenciosamente. → Sempre adicionar entrada em `TYPES_BY_STYLE` junto com o novo gerador, e registrar a chamada no dispatcher de `generate.js`.
 
-5. **Alterar `state.w`/`state.h` sem chamar `updateDimTag()`** — o badge no topbar fica defasado. → Toda mudança de dimensão passa por `setRatio()` ou atualiza a tag explicitamente.
+5. **Alterar `state.w`/`state.h` sem chamar `paintCanvasSize()`** — a proporção acesa e o tamanho do PNG ficam defasados. → Toda mudança de dimensão passa por `setRatio()` ou chama `paintCanvasSize()`. Lembre dos campos `#cw`/`#ch`: o `doGen()` lê o tamanho do `state`, não deles (DEC-030).
 
 6. **Iterar sobre `generators[style]` esperando ordem** — é um objeto literal; a ordem das chaves não é garantida. → Nunca depender de ordem; use arrays se precisar de sequência.
 
 7. **Usar `snoise()` em `genPixelArt()` sem chamar `snoiseSetSeed()` antes** — o pipeline de pixel art não passa por `generateContent()` (onde a chamada é automática), então herdaria a tabela de permutação da última geração SVG, não do seed atual do pixel art. → Se `genPixelArt()` vier a usar noise, chamar `snoiseSetSeed(state.seed)` explicitamente no início da função (em `src/generators/generic.js`).
 
-8. **Adicionar um novo handler `onclick=""` no HTML sem expor a função em `window`** *(nova — desde a modularização de 2026-07-07)* — `src/main.js` bundla tudo num IIFE; diferente do `<script>` clássico original, declarações de função dentro do bundle **não** vazam para o escopo global automaticamente. Qualquer função nova referenciada via `onclick="minhaFuncao()"` no `src/index.html` (estático) ou dentro de um template string em `buildStyleGrid`/`buildTypeChips`/`buildPalettes`/`buildFontChips`/`buildVariations` precisa ser adicionada ao `Object.assign(window, {...})` em `src/main.js` — senão o clique não faz nada, **sem erro no console**, o que torna esse bug fácil de não notar. Lista atual exposta: `setMode, doGenRandom, selectStyle, selectType, selectPal, selectFont, setRatio, doGen, zoom, toggleBg, toggleGrid, toggleDraw, xSVG, xPNG, copySVG, applyVar, surprise, newSeed, undo, redo, toggleLock, setLang` — as escolhas discretas (`setMode`, `select*`, `setRatio`) entram embrulhadas por `live()` (DEC-015). Desde v0.16.0 o `npm run ui` acusa a função que faltar. Ver DEC-010.
+8. **Adicionar um novo handler `onclick=""` no HTML sem expor a função em `window`** *(nova — desde a modularização de 2026-07-07)* — `src/main.js` bundla tudo num IIFE; diferente do `<script>` clássico original, declarações de função dentro do bundle **não** vazam para o escopo global automaticamente. Qualquer função nova referenciada via `onclick="minhaFuncao()"` no `src/index.html` (estático) ou dentro de um template string em `buildStyleGrid`/`buildTypeChips`/`buildPalettes`/`buildFontChips`/`buildVariations` precisa ser adicionada ao `Object.assign(window, {...})` em `src/main.js` — senão o clique não faz nada, **sem erro no console**, o que torna esse bug fácil de não notar. Lista atual exposta: `setMode, doGenRandom, selectStyle, selectType, selectPal, selectFont, setRatio, doGen, zoom, toggleBg, toggleGrid, toggleDraw, xSVG, xPNG, copySVG, applyVar, surprise, newSeed, undo, redo, toggleLock, setLang, toggleSection` — as escolhas discretas (`setMode`, `select*`, `setRatio`) entram embrulhadas por `live()` (DEC-015). Desde v0.16.0 o `npm run ui` acusa a função que faltar. Ver DEC-010.
 
 9. **Injetar código num template com `String.replace(marcador, texto)`** *(FIX-004, 2026-11-15)* — com STRING no segundo argumento, o `replace` interpreta `$&`, `$'`, `` $` `` e `$$` dentro do texto inserido; o minificador pode gerar `$&&` (uma variável chamada `$`), e o JS sai quebrado sem erro no build. → Sempre substituir por FUNÇÃO (`html.replace(m, () => js)`) e conferir que o resultado contém o texto inteiro (`scripts/build.js` já faz as duas coisas). O `npm run regress` e o `npm run seeds` NÃO pegam isso: testam o `src/`, não o `dist/` — quem pega é a sonda de interface ou `grep -c "//__SCRIPT__" dist/vectorforge.html` = 0.
 
@@ -195,7 +197,7 @@ Todo gerador segue a assinatura `gen*(cx, cy, sz, comp, sym, rnd, SO, FG, [FG2],
 ## 📁 Arquivos Críticos (não mexer sem contexto)
 > Conhecimento **estável** — movido do STATUS em 2026-11-11 (formato do kit v1.135.0).
 
-- **`src/` (20 módulos ES)** — o código-fonte real. Antes de editar: ler CONTEXT.md (seção "Como o pipeline funciona" + "Inventário de Geradores" + Armadilha 8) + DEC-001 a DEC-011 no DECISIONS.md. Depois de editar, **sempre rodar `npm run build`** antes de testar.
+- **`src/` (22 módulos ES)** — o código-fonte real. Antes de editar: ler CONTEXT.md (seção "Como o pipeline funciona" + "Inventário de Geradores" + Armadilha 8) + DEC-001 a DEC-011 no DECISIONS.md. Depois de editar, **sempre rodar `npm run build`** antes de testar.
 - **`dist/vectorforge.html`** — o arquivo que o usuário efetivamente abre (e que o GitHub Pages serve). Versionado no Git — ver DEC-010. Nunca editar à mão.
 - **`index.html`** (raiz) — redirect para `dist/vectorforge.html`, existe só por causa do GitHub Pages. Não confundir com `src/index.html` (o template do build).
 - **`scripts/build.js`** — lógica de bundling + inlining. Mudar com cuidado.

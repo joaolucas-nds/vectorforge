@@ -10,6 +10,23 @@
 
 ---
 
+## [0.17.0] — 2026-12-22
+### Adicionado
+- **Layout novo de desktop** (F4/B, lote 2), sobre o mockup aprovado: controles em seções recolhíveis, com resumo e contagem de cadeados; barra do desenho; exportação à direita. Ver DEC-030.
+- **Histórico em miniaturas:** as 12 últimas, clicáveis, com a atual destacada.
+- **Seed digitável** e **PNG em 1×, 2× ou 4×**, com o tamanho final escrito.
+- **Dicas** também com o foco do teclado; tudo alcançável por Tab, com foco visível.
+- Porcentagem do zoom, e rolagem do desenho quando ele passa da tela.
+### Alterado
+- O navegador lembra as seções abertas e a resolução do PNG.
+- `npm run ui` passa a 78 conferências.
+### Corrigido
+- Espaço num botão alcançado por Tab acionava o sorteio em vez do botão.
+- PNG grande demais para o navegador falhava calado; agora avisa.
+- No celular o desenho sumia; agora a tela empilha (provisório até o lote 4).
+
+---
+
 ## [0.16.0] — 2026-12-22
 ### Adicionado
 - **Interface em português, com seletor PT | EN** no topo (F4/B, lote 1): todos os textos, dicas e nomes de estilo, tipo e paleta. Troca na hora, sem redesenhar, e fica lembrada no navegador. Ver DEC-029.
