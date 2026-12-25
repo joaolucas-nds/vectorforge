@@ -1,6 +1,6 @@
 # SPEC — Interface nova (F4/B): português com seletor EN, layout em seções, link, favoritos e celular
 
-> **Status:** aprovada — as três recomendações aceitas pelo dono em 2026-12-22 (DEC-029). Lote 1 entregue em v0.16.0, roteiro ok; lote 2 em v0.17.0, roteiro ok; lote 3 em v0.18.0, roteiro ok; lote 4 em v0.19.0, roteiro pendente.
+> **Status:** concluída em 2026-12-25 — as três recomendações aceitas pelo dono em 2026-12-22 (DEC-029). Lote 1 entregue em v0.16.0, roteiro ok; lote 2 em v0.17.0, roteiro ok; lote 3 em v0.18.0, roteiro ok; lote 4 em v0.19.0, roteiro ok.
 > Fase B da análise `meta/analises/261112-ANALISE-exploracao-e-ux.md`. Decisões de origem: DEC-015 (ciclo de exploração), DEC-016 (PT com seletor EN; mockup antes de código).
 > **Desenho de referência:** o mockup aprovado como está [relatado pelo dono, 2026-11-15] — https://claude.ai/artifact/RVCGHQTZPrHk39ntQ7627f (quadros «Editor — desktop», «Estados e mensagens» e «Celular»). Onde a spec se afasta dele, diz por quê.
 > Medições: v0.15.0 (`057098f`), Chrome real no ambiente do chat, 2026-12-22 [medido por instrumento].

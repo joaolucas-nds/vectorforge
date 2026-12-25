@@ -48,6 +48,7 @@ Definir um ponto de "peso" no canvas onde a complexidade se concentra (clique pa
 
 ### 2026-12-22 — Fazer a Simetria agir nos 32 tipos em que ela não muda nada
 Medido em v0.15.0 (200 seeds por tipo, 7 valores): em 32 dos 53 tipos o slider Simetria devolve o mesmo SVG byte a byte; Complexidade não age em 4 e Preenchimento em 6 (lista em `specs/261222-interface-nova.md`). A F4/B só avisa e desabilita. Dar função ao controle — cópias giradas, espelho, número de eixos — é trabalho de gerador, por lote de estilo, e conversa com os «Modificadores universais» da F5: um modificador de simetria aplicado por fora resolveria muitos de uma vez.
+**Medido em 2026-12-25** (v0.19.0, 60 seeds, Complexidade 55 e 100, canvas 400) [medido por instrumento]: dos 32, 18 são centrados (dá para girar ou espelhar cópias) e 14 ocupam a página (moldura, divisor, borda, padrão, grade, onda — pedem outra função). Com 4 cópias, 5 dos 32 passariam do teto de 120 KB no pior caso: `organic/branch`, `artdeco/ornament`, `islamic/pattern`, `islamic/girih` e `minimal/grid`. Proposta como próxima frente.
 
 ### 2026-11-15 — Unificar o loader de `regress.mjs` e `seeds.mjs`
 Os dois instrumentos têm o mesmo bundle temporário com esbuild + stub de `document` (≈20 linhas duplicadas, decisão consciente do lote 1 da F5 para não mexer no regress junto). Extrair para `scripts/load-generators.mjs` quando um terceiro instrumento aparecer ou quando o stub precisar mudar.
