@@ -3,6 +3,7 @@
 // (o `title` do navegador só atende o mouse). O texto fica em data-tip; quem escreve é setTip().
 
 let tip, timer = null, owner = null;
+let touch = false; // o último toque foi de dedo ou caneta? O navegador simula mouse depois dele, e o balão ficaria preso
 
 /**
  * Define a dica de um elemento e o que o leitor de tela diz: vira o NOME quando o elemento não tem
@@ -39,11 +40,12 @@ function hide() { clearTimeout(timer); owner = null; tip.hidden = true; }
 /** Liga o balão. `byKeyboard` diz se o foco atual chegou pelo teclado. */
 export function initTips(byKeyboard) {
   tip = document.getElementById('tip');
+  for (const ev of ['pointerdown', 'pointermove']) document.addEventListener(ev, e => { touch = e.pointerType === 'touch' || e.pointerType === 'pen'; }, true);
   document.addEventListener('mouseover', e => {
     const el = holder(e.target);
     if (el === owner) return;
     hide();
-    if (el) timer = setTimeout(() => el.isConnected && show(el), 450);
+    if (el && !touch) timer = setTimeout(() => el.isConnected && show(el), 450);
   });
   document.addEventListener('focusin', e => {
     hide();

@@ -5,6 +5,13 @@ import { setStatus } from './generate.js';
 import { pngScale } from './panels.js';
 import { shareUrl } from './link.js';
 import { toast } from './toast.js';
+import { isCompact } from './compact.js';
+
+/** Diz o resultado na barra do desenho e, na tela compacta, que não a tem, num aviso. */
+function say(key, vars) {
+  setStatus(key, vars);
+  if (isCompact()) toast(key, { vars });
+}
 
 /**
  * SVG do desenho, pronto para exportar. O elemento na tela tem largura e altura multiplicadas pelo
@@ -29,18 +36,18 @@ export function xSVG() {
   a.href = URL.createObjectURL(blob);
   a.download = `vectorforge-${state.style}-${state.type}-${state.seed}.svg`;
   a.click();
-  setStatus('st.svg');
+  say('st.svg');
 }
 
 /** Baixa um canvas como PNG; canvas grande demais para o navegador vira aviso, não silêncio. */
 function downloadPng(canvas, name, okKey, vars) {
   canvas.toBlob(b => {
-    if (!b) { setStatus('st.pngFail'); return; }
+    if (!b) { say('st.pngFail'); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(b);
     a.download = name;
     a.click();
-    setStatus(okKey, vars);
+    say(okKey, vars);
   });
 }
 
@@ -50,7 +57,7 @@ export function xPNG() {
   const canvas = document.createElement('canvas');
   canvas.width = state.w * n; canvas.height = state.h * n;
   const ctx = canvas.getContext('2d');
-  if (!ctx) { setStatus('st.pngFail'); return; }
+  if (!ctx) { say('st.pngFail'); return; }
   // FIX-002: Pixel Art exporta o px-canvas diretamente (não o SVG), sem suavizar os pixels.
   if (state.mode === 'pixel') {
     ctx.imageSmoothingEnabled = false;
@@ -72,7 +79,7 @@ export function xPNG() {
 }
 export function copySVG() {
   const str = getSVGString();
-  navigator.clipboard.writeText(str).then(() => setStatus('st.copied'), () => setStatus('st.copyFail'));
+  navigator.clipboard.writeText(str).then(() => say('st.copied'), () => say('st.copyFail'));
 }
 
 /** Copia o link que reproduz o desenho atual. Ornamento feito à mão não cabe num link, e o aviso diz. */

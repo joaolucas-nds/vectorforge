@@ -19,7 +19,8 @@ button { cursor: pointer; }
 h1, h2 { font: 600 13px/1.4 var(--sans); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .i { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.grow { flex: 1; }
+.acts { display: flex; flex: 1; justify-content: center; gap: 12px; }
+.tabs { display: none; }
 
 /* ── Estrutura ── */
 .app { display: grid; height: 100vh; grid-template: auto minmax(0, 1fr) / 320px minmax(0, 1fr) 264px; }
@@ -142,7 +143,7 @@ input[type=range]:hover::-webkit-slider-thumb { background: var(--gold3); }
 .thumb { flex: 0 0 auto; width: 56px; height: 56px; padding: 0; border-radius: 8px; overflow: hidden; border: 2px solid var(--line); background: var(--bg3); display: flex; }
 .thumb-l { width: 72px; height: 72px; }
 .thumb svg { width: 100%; height: 100%; }
-.thumb img { display: block; margin: auto; max-width: 100%; max-height: 100%; }
+.thumb img { display: block; margin: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 .thumb:hover { border-color: var(--txt3); }
 .thumb[aria-current="true"] { border-color: var(--gold); }
 
@@ -186,16 +187,85 @@ input[type=range]:hover::-webkit-slider-thumb { background: var(--gold3); }
   .meta { display: none; }
   .panel-r .btn-w { height: auto; min-height: 36px; padding: 6px; white-space: normal; line-height: 1.25; }
 }
-/* Provisório até o lote 4 (celular): empilha, com o desenho primeiro, para ele nunca sumir. */
-@media (max-width: 860px) {
-  body { overflow: auto; }
-  .app { display: flex; flex-direction: column; height: auto; }
-  .topbar { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
-  .topbar .grow, .topbar kbd, .status { display: none; }
-  .stage { flex: none; height: 62vh; }
-  .strip { flex-wrap: wrap; gap: 14px; padding: 12px; }
-  .strip-b { flex: 1 1 100%; }
-  .work { order: 1; } .panel-l { order: 2; border: 0; } .panel-r { order: 3; border: 0; }
-  .work-bar { justify-content: space-between; }
+/* Dedo: todo alvo com 44 px ou mais, também no layout largo (tablet). Campo com letra de 16 px, senão o iPhone dá zoom ao focar. */
+@media (pointer: coarse), (max-width: 860px), (max-width: 1000px) and (max-height: 500px) {
+  button, select, input { touch-action: manipulation; }
+  .btn, .panel-r .btn-w, .inp:not(.tv-ta), .seg button { height: 44px; min-height: 44px; }
+  .btn-ico, .tool, .lock { width: 44px; height: 44px; }
+  .seg button { min-width: 44px; }
+  .sel, .inp { font-size: 16px; }
+  .chip { height: 44px; padding: 0 16px; border-radius: 22px; font-size: 13px; }
+  .pal-swatch { width: 44px; height: 44px; }
+  .sub { min-height: 44px; }
+  .sub + * { margin-top: -10px; }
+  .toast .btn { height: 44px; }
+  .ctl { gap: 0; }
+  input[type=range] { height: 44px; touch-action: pan-y; }
+  input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -9px; }
+  input[type=range]::-moz-range-thumb { width: 22px; height: 22px; }
+  .fav-x { top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; opacity: 1; }
+  .fav-x .i { width: 24px; height: 24px; padding: 5px; border-radius: 6px; border: 1px solid var(--line2); background: var(--bg2); }
 }
+
+/* ── Tela compacta (celular, DEC-032): desenho em cima, abas embaixo, ações sempre à mão ──
+   A condição é a mesma de COMPACT, em src/core/compact.js. */
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 500px) {
+  html, body { overscroll-behavior: none; }
+  .app { position: relative; height: 100dvh; grid-template: auto minmax(140px, 1fr) auto clamp(168px, 28dvh, 300px) 64px / minmax(0, 1fr); }
+  .topbar { grid-area: 1 / 1; padding: 6px 12px; gap: 8px; }
+  .topbar kbd, .strip-b, .strip-head, .meta, .status, .zoom-pct { display: none; }
+  .logo { flex: 1; min-width: 0; margin: 0; }
+  .work { grid-area: 2 / 1; }
+  .tabs { grid-area: 3 / 1; display: flex; background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; height: 44px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--txt2); font-weight: 600; }
+  .tabs button[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+  .tabs button:focus-visible { outline-offset: -3px; }
+  .panel { grid-area: 4 / 1; border: 0; overscroll-behavior: contain; }
+  .acts { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; padding: 6px 12px; gap: 10px; background: var(--bg2); border-top: 1px solid var(--line); }
+  .acts .btn { flex: 1; height: 52px; }
+  .acts .btn-p { flex: 1.4; }
+
+  /* Uma aba por vez. A seção que dá nome à aba não repete o cabeçalho e fica sempre aberta. */
+  .panel-r, .sec, .app[data-tab="export"] .panel-l { display: none; }
+  .app[data-tab="export"] .panel-r, .app[data-tab="style"] .sec[data-tab="style"],
+  .app[data-tab="shape"] .sec[data-tab="shape"], .app[data-tab="color"] .sec[data-tab="color"] { display: block; }
+  .sec[data-sec="style"] h2, .sec[data-sec="shape"] h2, .sec[data-sec="color"] h2 { display: none; }
+  .sec[data-sec="style"] .sec-body, .sec[data-sec="shape"] .sec-body, .sec[data-sec="color"] .sec-body { display: flex !important; padding-top: 6px; }
+  .sec[data-sec="color"] .sec-body { padding-top: 16px; }
+  .sec-head { min-height: 48px; }
+  .panel-r .block:first-child h2 { display: none; }
+  .stile { flex-direction: row; justify-content: center; gap: 6px; height: 44px; padding: 0 4px; }
+  .stile svg { width: 20px; height: 20px; }
+  .sec-body > .seg { display: flex; }
+  .sec-body > .seg button { flex: 1; }
+  .fav-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+
+  /* Desenho entre duas colunas de ferramentas: enquadrado, nunca fica embaixo delas. */
+  .work-bar { justify-content: center; padding: 6px 12px 0; border: 0; }
+  .canvas-area { inset: 0; padding: 8px 56px; }
+  .toolbar { inset: 0; transform: none; display: grid; grid-template: repeat(3, 44px) / 44px 1fr 44px; align-content: center; gap: 4px 0; padding: 0 6px; background: none; border: 0; pointer-events: none; }
+  .tool { grid-column: 1; pointer-events: auto; background: var(--bg3); border: 1px solid var(--line2); }
+  .tool:nth-child(n+4) { grid-column: 3; }
+  .tool:nth-child(3n+1) { grid-row: 1; } .tool:nth-child(3n+2) { grid-row: 2; } .tool:nth-child(3n) { grid-row: 3; }
+  .toast { bottom: 8px; width: calc(100% - 24px); max-width: 460px; justify-content: space-between; }
+  .strip { padding: 2px 12px 8px; border: 0; }
+  .strip-a { flex: 1; max-width: none; }
+  .thumbs { min-height: 0; padding: 0; justify-content: center; }
+  .thumb-l { flex: 1; width: 0; max-width: 110px; height: clamp(48px, 8.5dvh, 84px); }
+}
+/* Tela baixa: o nome do desenho cede o lugar. */
+@media (max-width: 860px) and (max-height: 700px), (max-width: 1000px) and (max-height: 500px) { .work-bar { display: none; } }
+/* Celular deitado: desenho à esquerda, abas à direita, ações de volta ao topo. */
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .app { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 46%); }
+  .topbar { grid-area: 1 / 1 / 2 / 3; }
+  .work { grid-area: 2 / 1 / 4 / 2; }
+  .tabs { grid-area: 2 / 2; border-top: 0; }
+  .panel { grid-area: 3 / 2; }
+  .tabs, .panel { border-left: 1px solid var(--line); }
+  .acts { position: static; height: auto; padding: 0; border: 0; gap: 8px; }
+  .acts .btn { flex: none; height: 44px; }
+  .thumb-l { height: 52px; }
+}
+@media (max-width: 720px) and (max-height: 500px) and (orientation: landscape) { .logo-title { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

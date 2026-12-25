@@ -14,6 +14,7 @@ const STORE_KEY = 'vf-favs';
 const MAX = 200;
 let list = [];              // textos de link, do mais novo ao mais antigo
 const tiles = new Map();    // texto → elemento já montado
+let unsaved = false;        // o navegador recusou a última gravação: a memória sabe mais que o disco
 let openArt = () => {};
 
 /** Fica só com o que descreve um desenho, sem repetir. A revisão de quem salvou é preservada. */
@@ -32,11 +33,13 @@ function clean(items) {
 const artId = q => q.replace(/&r=\d+$/, '');
 
 function load() {
+  if (unsaved) return; // reler agora perderia o que não foi gravado (FIX-009)
   try { list = clean(JSON.parse(localStorage.getItem(STORE_KEY))?.items); } catch (e) { /* ilegível ou bloqueado: segue com o que há na memória */ }
 }
 /** Grava; false se o navegador recusar (bloqueado ou cheio) — a lista vale só até fechar a aba. */
 function store() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, items: list })); return true; } catch (e) { return false; }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, items: list })); unsaved = false; } catch (e) { unsaved = true; }
+  return !unsaved;
 }
 /** Troca a lista a partir do que está gravado AGORA (outra aba pode ter mexido) e avisa se não gravou. */
 function change(fn, okToast) {

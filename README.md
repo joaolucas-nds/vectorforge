@@ -17,6 +17,7 @@ Gerador procedural de arte vetorial no navegador: ornamentos, molduras, divisore
 - **Texto → Forma:** põe um texto curto dentro de um anel decorado, com 5 famílias tipográficas.
 - **Desenhar à mão:** esboce com o mouse e o app gera um ornamento na área desenhada.
 - **Modo Pixel Art:** a mesma lógica de simetria, em pixels.
+- **No celular:** desenho em cima, controles em abas, e dá para desenhar com o dedo.
 - **Link do desenho:** o endereço reproduz exatamente o que está na tela; **favoritos** no navegador, com exportar e importar `.json`.
 - **Export:** SVG, PNG em 1×, 2× ou 4× e cópia do código SVG.
 - **Teclado:** tudo alcançável por Tab, com dicas e foco visível.

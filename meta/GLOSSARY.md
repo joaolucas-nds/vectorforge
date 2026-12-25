@@ -45,6 +45,7 @@
 - **Retrato (`snapshot()`)** — os 14 campos que definem um desenho; é o que histórico, variações, link e favoritos guardam (DEC-031).
 - **`ART_REV`** — revisão dos geradores gravada em link e favorito; diferente da atual, a interface avisa que o desenho pode ter mudado (DEC-031).
 - **Paleta própria** — `state.pal` como texto `traço-acento-fundo` em hexadecimal, em vez de índice 0–7. Lida sempre por `palette()`.
+- **Tela compacta** — o layout de celular: até 860 px de largura, ou até 1000 px com até 500 px de altura (DEC-032).
 - **`state`** — objeto global único com todo o estado da aplicação (estilo, tipo, parâmetros, modo, zoom, vars, etc.).
 
 ## Comandos / artefatos

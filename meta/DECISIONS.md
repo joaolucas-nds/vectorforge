@@ -824,3 +824,42 @@ Lote 3 da spec `specs/261222-interface-nova.md`. Histórico, link e favoritos pr
 - **Causa raiz:** o endereço é atualizado 250 ms depois do desenho. Se alguém colava um link nesse intervalo, a atualização o apagava antes de a página lê-lo.
 - **Solução:** a atualização só grava se o endereço ainda é o que a página conhece. O teste dispara a atualização atrasada no instante exato, em vez de depender da sorte.
 - **Lição:** falha intermitente de teste se investiga até a causa. Esta era metade defeito do produto, metade teste com espera fixa; repetir até passar teria escondido a primeira.
+
+---
+
+## DEC-032 — Tela compacta: desenho em cima, abas embaixo, um HTML só
+**Data:** 2026-12-25 · **Status:** aceita
+
+### Contexto
+Lote 4 da spec `specs/261222-interface-nova.md`, o último da F4/B. Desde a v0.17.0 o celular empilhava os painéis, sem abas e com alvos pequenos.
+
+### Decisão
+1. **O mesmo HTML e os mesmos controles,** rearranjados por CSS. As abas Estilo · Forma · Cor · Exportar só escolhem que parte dos dois painéis aparece. O JS (`src/core/compact.js`) cuida da aba e de levar o seletor Vetor/Pixel art para a aba Estilo.
+2. **Onde vale:** até 860 px de largura, ou até 1000 px com até 500 px de altura (celular deitado). A spec dizia 760 px; indo a 860, o arranjo provisório da v0.17.0 sai e não sobra um terceiro layout.
+3. **O desenho tem prioridade na altura:** o painel fica com 28% da tela (168 a 300 px) e rola. Ferramentas em duas colunas ao lado do desenho, que não fica embaixo delas quando enquadrado.
+4. **Alvo de 44 px sempre que o ponteiro é o dedo** (`pointer: coarse`), inclusive em tablet no layout largo.
+5. **Eventos de ponteiro no modo Desenhar:** um código só para mouse, dedo e caneta.
+6. **Zoom escolhido não se perde** quando a janela muda de tamanho; sem escolha, reenquadra.
+
+### Alternativas consideradas
+- **Página separada para celular** — rejeitada: dois lugares para mudar a cada controle novo.
+- **Página que rola inteira** — rejeitada: o desenho sairia da tela enquanto se mexe num controle.
+- **Ferramentas embaixo do desenho, como no computador** — rejeitada: gastaria 52 px de altura, e ao lado do desenho sobra largura.
+
+### Diferenças em relação ao mockup
+As ferramentas (zoom, fundo, grade, desenhar), que ele não mostrava, entram ao lado do desenho, que por isso tem 278 px de largura em 390, e não 358. O histórico em miniaturas não aparece no celular; desfazer e refazer continuam.
+
+### Consequências
+- A condição da tela compacta está no CSS e no JS; o `npm run ui` reprova se divergirem.
+- Seção nova no painel precisa de `data-tab`, senão some no celular; também conferido.
+
+---
+
+## FIX-009 — Favoritos não gravados sumiam no clique seguinte
+**Data:** 2026-12-25 · **Status:** resolvida
+
+- **Sintoma:** com o armazenamento do navegador cheio, o favorito aparecia na tela, com o aviso de que valia até fechar a aba, e sumia ao salvar ou remover outro.
+- **Causa raiz:** antes de cada mudança a lista era relida do disco, para respeitar outra aba. Se a última gravação tinha sido recusada, o disco estava atrasado e apagava o que só a memória sabia.
+- **Solução:** depois de uma gravação recusada, a memória manda, até uma gravação dar certo.
+- **Origem:** achado pelo Claude Code na leitura do diff da WO 0026.
+- **Lição:** o teste cobria o armazenamento bloqueado por inteiro, e não o que lê mas não grava. São duas falhas diferentes.

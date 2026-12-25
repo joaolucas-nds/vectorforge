@@ -31,7 +31,7 @@
   <symbol id="i-x" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></symbol>
 </svg>
 
-<div class="app">
+<div class="app" data-tab="style">
 
   <!-- ── Topo ── -->
   <header class="topbar">
@@ -43,10 +43,10 @@
       <button class="btn btn-ico" id="btn-undo" onclick="undo()" data-i18n-tip="act.undo" disabled><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg></button>
       <button class="btn btn-ico" id="btn-redo" onclick="redo()" data-i18n-tip="act.redo" disabled><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg></button>
     </div>
-    <span class="grow"></span>
-    <button class="btn" onclick="newSeed()" data-i18n-tip="act.newSeed.tip"><svg class="i" aria-hidden="true"><use href="#i-seed"/></svg><span data-i18n="act.newSeed"></span> <kbd>R</kbd></button>
-    <button class="btn btn-p" onclick="surprise()" data-i18n-tip="act.surprise.tip"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg><span data-i18n="act.surprise"></span> <kbd data-i18n="key.space"></kbd></button>
-    <span class="grow"></span>
+    <div class="acts">
+      <button class="btn" onclick="newSeed()" data-i18n-tip="act.newSeed.tip"><svg class="i" aria-hidden="true"><use href="#i-seed"/></svg><span data-i18n="act.newSeed"></span> <kbd>R</kbd></button>
+      <button class="btn btn-p" onclick="surprise()" data-i18n-tip="act.surprise.tip"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg><span data-i18n="act.surprise"></span> <kbd data-i18n="key.space"></kbd></button>
+    </div>
     <div class="seg" role="group" data-i18n-tip="lang.group">
       <button data-lang="pt" onclick="setLang('pt')" data-i18n-tip="lang.pt">PT</button>
       <button data-lang="en" onclick="setLang('en')" data-i18n-tip="lang.en">EN</button>
@@ -56,7 +56,7 @@
   <!-- ── Controles ── -->
   <aside class="panel panel-l" data-i18n-tip="area.controls">
 
-    <section class="sec" data-sec="style">
+    <section class="sec" data-sec="style" data-tab="style">
       <h2><button class="sec-head" aria-expanded="true" aria-controls="sec-style" onclick="toggleSection('style')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.style"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
       <div class="sec-body" id="sec-style">
         <p class="ctl-note" id="note-style" data-i18n="inert.style" hidden></p>
@@ -67,7 +67,7 @@
       </div>
     </section>
 
-    <section class="sec" data-sec="shape">
+    <section class="sec" data-sec="shape" data-tab="shape">
       <h2><button class="sec-head" aria-expanded="true" aria-controls="sec-shape" onclick="toggleSection('shape')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.shape"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
       <div class="sec-body" id="sec-shape">
         <div class="ctl">
@@ -88,7 +88,7 @@
       </div>
     </section>
 
-    <section class="sec" data-sec="stroke">
+    <section class="sec" data-sec="stroke" data-tab="shape">
       <h2><button class="sec-head" aria-expanded="true" aria-controls="sec-stroke" onclick="toggleSection('stroke')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.stroke"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
       <div class="sec-body" id="sec-stroke">
         <div class="ctl">
@@ -104,7 +104,7 @@
       </div>
     </section>
 
-    <section class="sec" data-sec="color">
+    <section class="sec" data-sec="color" data-tab="color">
       <h2><button class="sec-head" aria-expanded="true" aria-controls="sec-color" onclick="toggleSection('color')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.color"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
       <div class="sec-body" id="sec-color">
         <div class="pal-row" id="pal-row" role="group" data-i18n-tip="par.pal"></div>
@@ -113,7 +113,7 @@
       </div>
     </section>
 
-    <section class="sec" data-sec="canvas">
+    <section class="sec" data-sec="canvas" data-tab="shape">
       <h2><button class="sec-head" aria-expanded="false" aria-controls="sec-canvas" onclick="toggleSection('canvas')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.canvas"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
       <div class="sec-body" id="sec-canvas" hidden>
         <div class="size-row">
@@ -125,7 +125,7 @@
       </div>
     </section>
 
-    <section class="sec" data-sec="text">
+    <section class="sec" data-sec="text" data-tab="shape">
       <h2><button class="sec-head" aria-expanded="false" aria-controls="sec-text" onclick="toggleSection('text')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.text"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
       <div class="sec-body" id="sec-text" hidden>
         <textarea class="inp tv-ta" id="tv-ta" maxlength="64" data-i18n-ph="text.ph" data-i18n-tip="sec.text"></textarea>
@@ -142,7 +142,7 @@
       <span class="crumb" id="crumb"></span>
       <span class="meta" id="meta"></span>
       <span class="status" id="tb-status" role="status"><span></span></span>
-      <div class="seg seg-gold" role="group" data-i18n-tip="mode.group">
+      <div class="seg seg-gold" id="mode-seg" role="group" data-i18n-tip="mode.group">
         <button id="mb-vec" onclick="setMode('vector')" data-i18n="mode.vector" aria-pressed="true"></button>
         <button id="mb-px" onclick="setMode('pixel')" data-i18n="mode.pixel" aria-pressed="false"></button>
       </div>
@@ -189,6 +189,14 @@
       </div>
     </div>
   </main>
+
+  <!-- ── Abas do celular: escolhem qual parte dos dois painéis aparece (só na tela compacta) ── -->
+  <div class="tabs" id="tabs" role="group" data-i18n-tip="area.tabs">
+    <button data-tab="style" onclick="selectTab('style')" data-i18n="par.style" aria-pressed="true"></button>
+    <button data-tab="shape" onclick="selectTab('shape')" data-i18n="sec.shape" aria-pressed="false"></button>
+    <button data-tab="color" onclick="selectTab('color')" data-i18n="sec.color" aria-pressed="false"></button>
+    <button data-tab="export" onclick="selectTab('export')" data-i18n="exp.title" aria-pressed="false"></button>
+  </div>
 
   <!-- ── Exportar ── -->
   <aside class="panel panel-r" data-i18n-tip="area.export">

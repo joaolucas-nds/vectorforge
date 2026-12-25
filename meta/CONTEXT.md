@@ -65,6 +65,7 @@ vectorforge/
 │   │   ├── harmony.js           # paleta aleatória: randomPalette(), contrast()
 │   │   ├── inert.js             # controles que nunca agem num tipo, e o motivo: whyInert()
 │   │   ├── toast.js             # aviso visível com ação opcional
+│   │   ├── compact.js           # tela compacta (celular): abas, seletor de modo, isCompact() (DEC-032)
 │   │   ├── ui.js                # grades de escolha (<button aria-pressed>): buildStyleGrid/buildTypeChips/buildPalettes/
 │   │   │                        #   buildFontChips/paintCanvasSize + select*/setRatio/setMode + sliders
 │   │   ├── view.js              # zoom/fitToView/applyZoom/toggleBg/toggleGrid/updateGrid + modo Draw
@@ -201,12 +202,14 @@ Todo gerador segue a assinatura `gen*(cx, cy, sz, comp, sym, rnd, SO, FG, [FG2],
 
 11. **Regravar a linha de base do regress sem olhar `ART_REV`** *(DEC-031)* — link e favorito guardam parâmetros, então mudar um gerador muda o que eles mostram. → Se uma saída antiga mudou, suba `ART_REV` em `src/core/state.js` e atualize o par `REV` em `scripts/ui.mjs`; o `npm run ui` reprova até isso ser feito.
 
+12. **Mexer na interface olhando só o computador** *(DEC-032)* — o celular usa o mesmo HTML. Seção nova sem `data-tab` some nele; mensagem que só vai para a barra do desenho não aparece (use `toast()`); e o navegador simula mouse depois do toque. → Confira também em 390×664 e 844×390. A condição da tela compacta mora em dois lugares, `main.css` e `COMPACT` em `compact.js`: mude os dois.
+
 ---
 
 ## 📁 Arquivos Críticos (não mexer sem contexto)
 > Conhecimento **estável** — movido do STATUS em 2026-11-11 (formato do kit v1.135.0).
 
-- **`src/` (27 módulos ES)** — o código-fonte real. Antes de editar: ler CONTEXT.md (seção "Como o pipeline funciona" + "Inventário de Geradores" + Armadilha 8) + DEC-001 a DEC-011 no DECISIONS.md. Depois de editar, **sempre rodar `npm run build`** antes de testar.
+- **`src/` (28 módulos ES)** — o código-fonte real. Antes de editar: ler CONTEXT.md (seção "Como o pipeline funciona" + "Inventário de Geradores" + Armadilha 8) + DEC-001 a DEC-011 no DECISIONS.md. Depois de editar, **sempre rodar `npm run build`** antes de testar.
 - **`dist/vectorforge.html`** — o arquivo que o usuário efetivamente abre (e que o GitHub Pages serve). Versionado no Git — ver DEC-010. Nunca editar à mão.
 - **`index.html`** (raiz) — redirect para `dist/vectorforge.html`, existe só por causa do GitHub Pages. Não confundir com `src/index.html` (o template do build).
 - **`scripts/build.js`** — lógica de bundling + inlining. Mudar com cuidado.

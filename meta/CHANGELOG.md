@@ -10,6 +10,20 @@
 
 ---
 
+## [0.19.0] — 2026-12-25
+### Adicionado
+- **Celular** (F4/B, lote 4): desenho no alto, quatro parecidos, abas Estilo · Forma · Cor · Exportar, e Novo seed e Surpreender sempre à mão. Em pé e deitado. Ver DEC-032.
+- **Alvos de toque de 44 px** no celular e no tablet, cadeados inclusive.
+- **Desenhar à mão com o dedo** ou a caneta.
+### Alterado
+- O zoom escolhido se mantém quando a janela muda de tamanho.
+- No celular, o resultado de exportar e copiar sai em aviso sobre o desenho.
+- `npm run ui` passa a 137 conferências.
+### Corrigido
+- Favoritos não gravados (armazenamento cheio) sumiam no clique seguinte (FIX-009).
+
+---
+
 ## [0.18.0] — 2026-12-22
 ### Adicionado
 - **Link do desenho** (F4/B, lote 3): o endereço acompanha o que está na tela, e «Copiar link deste desenho» leva tudo — ajustes, cores, canvas, fundo, modo, texto e fonte. Ver DEC-031.

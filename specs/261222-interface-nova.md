@@ -1,6 +1,6 @@
 # SPEC — Interface nova (F4/B): português com seletor EN, layout em seções, link, favoritos e celular
 
-> **Status:** aprovada — as três recomendações aceitas pelo dono em 2026-12-22 (DEC-029). Lote 1 entregue em v0.16.0, roteiro ok; lote 2 em v0.17.0, roteiro ok; lote 3 em v0.18.0, roteiro pendente.
+> **Status:** aprovada — as três recomendações aceitas pelo dono em 2026-12-22 (DEC-029). Lote 1 entregue em v0.16.0, roteiro ok; lote 2 em v0.17.0, roteiro ok; lote 3 em v0.18.0, roteiro ok; lote 4 em v0.19.0, roteiro pendente.
 > Fase B da análise `meta/analises/261112-ANALISE-exploracao-e-ux.md`. Decisões de origem: DEC-015 (ciclo de exploração), DEC-016 (PT com seletor EN; mockup antes de código).
 > **Desenho de referência:** o mockup aprovado como está [relatado pelo dono, 2026-11-15] — https://claude.ai/artifact/RVCGHQTZPrHk39ntQ7627f (quadros «Editor — desktop», «Estados e mensagens» e «Celular»). Onde a spec se afasta dele, diz por quê.
 > Medições: v0.15.0 (`057098f`), Chrome real no ambiente do chat, 2026-12-22 [medido por instrumento].
@@ -60,10 +60,12 @@ A interface não explica o que está acontecendo e, no celular, não funciona. O
 > Diferenças em relação ao previsto: o link e o favorito guardam a revisão dos geradores, não a versão do app, para o aviso só aparecer quando o desenho pode mesmo ter mudado; o ornamento feito à mão não cabe no link, e o aviso diz isso; remover favorito tem desfazer.
 
 ### Lote 4 — Celular (v0.19.0)
-- [ ] Até 760 px de largura: canvas no alto, quatro miniaturas parecidas, abas **Estilo · Forma · Cor · Exportar** e, sempre à mão, Novo seed e Surpreender.
-- [ ] Alvos de toque com pelo menos 44 px, cadeados inclusive (o mockup os desenha com 28 px).
-- [ ] Em 390×844 e 360×640: canvas inteiro visível, sem rolagem horizontal.
-- [ ] Desenhar à mão funciona com o dedo.
+- [x] Até 760 px de largura: canvas no alto, quatro miniaturas parecidas, abas **Estilo · Forma · Cor · Exportar** e, sempre à mão, Novo seed e Surpreender.
+- [x] Alvos de toque com pelo menos 44 px, cadeados inclusive (o mockup os desenha com 28 px).
+- [x] Em 390×844 e 360×640: canvas inteiro visível, sem rolagem horizontal.
+- [x] Desenhar à mão funciona com o dedo.
+
+> Diferenças em relação ao previsto: vale até 860 px, e também no celular deitado; as ferramentas de zoom, fundo, grade e desenho, ausentes do mockup, ficam ao lado do desenho; o histórico em miniaturas não aparece no celular. Motivos em DEC-032.
 
 **Todos os lotes:** `npm run regress` com 0 mudanças (salvo o ponto de decisão 2, que não passa por gerador), `npm run seeds` sem perda, zero erro de JS, um roteiro visual do dono.
 

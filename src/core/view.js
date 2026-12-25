@@ -6,15 +6,20 @@ import { setTip } from './tips.js';
 import { curvePath } from './utils.js';
 import { doGen, drawArt, setStatus } from './generate.js';
 
+let manualZoom = false; // o zoom atual foi escolhido pelo usuário?
 export function zoom(delta) {
   if (delta === 0) { fitToView(); return; }
+  manualZoom = true;
   state.zoom = Math.max(0.1, Math.min(4, state.zoom + delta));
   applyZoom();
 }
+/** A janela mudou: enquadra de novo, sem desfazer o zoom escolhido (no celular, a barra do navegador some e volta). */
+export function refit() { if (!manualZoom) fitToView(); }
 let fitRetries = 0;
 export function fitToView() {
   const area = document.getElementById('canvas-area');
-  const aw = area.clientWidth - 40, ah = area.clientHeight - 40; // o respiro (padding) do palco
+  const pad = getComputedStyle(area), px = k => parseFloat(pad[k]) || 0; // o respiro do palco muda na tela compacta
+  const aw = area.clientWidth - px('paddingLeft') - px('paddingRight'), ah = area.clientHeight - px('paddingTop') - px('paddingBottom');
   // FIX-003: sem área útil (aba em segundo plano, painel oculto) o zoom ia a 0 ou negativo e
   // nada o recalculava — o canvas ficava 0×0. Agora mantém o zoom atual e tenta de novo no
   // próximo quadro (até ~2 s); depois disso, o resize/visibilitychange de initExplore() refaz.
@@ -23,6 +28,7 @@ export function fitToView() {
     return;
   }
   fitRetries = 0;
+  manualZoom = false;
   state.zoom = Math.max(0.1, Math.min(aw / state.w, ah / state.h, 2));
   applyZoom();
 }
@@ -88,32 +94,43 @@ export function updateGrid() {
   svg.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${lines}</svg>`;
 }
 
-// Draw mode (freehand sketch on canvas)
-let drawing = false, drawPts = [];
+// Draw mode (freehand sketch on canvas) — eventos de ponteiro: o mesmo código para mouse, dedo e caneta.
+let drawing = null, drawPts = []; // drawing: id do ponteiro que risca, ou null
 export function toggleDraw() {
   state.draw = !state.draw;
   paintToggle('btn-draw', state.draw);
   const holder = document.getElementById('svg-holder');
   holder.style.cursor = state.draw ? 'crosshair' : 'default';
-  if (!state.draw) drawPts = [];
+  holder.style.touchAction = state.draw ? 'none' : ''; // com o dedo: riscar em vez de rolar
+  if (!state.draw) endDraw();
 }
 
-document.getElementById('svg-holder').addEventListener('mousedown', e => {
-  if (!state.draw) return;
-  drawing = true;
-  drawPts = [[e.offsetX / state.zoom, e.offsetY / state.zoom]];
-});
-document.addEventListener('mousemove', e => {
-  if (!drawing || !state.draw) return;
+/** Posição do ponteiro em unidades do canvas. */
+function drawPoint(e) {
   const rect = document.getElementById('svg-holder').getBoundingClientRect();
-  drawPts.push([(e.clientX - rect.left) / state.zoom, (e.clientY - rect.top) / state.zoom]);
+  return [(e.clientX - rect.left) / state.zoom, (e.clientY - rect.top) / state.zoom];
+}
+/** Abandona o risco em andamento, sem ornamento. */
+function endDraw() {
+  drawing = null; drawPts = [];
+  document.getElementById('draw-overlay')?.remove();
+}
+document.getElementById('svg-holder').addEventListener('pointerdown', e => {
+  if (!state.draw || drawing !== null) return; // segundo dedo não entra no risco
+  drawing = e.pointerId;
+  drawPts = [drawPoint(e)];
+});
+document.addEventListener('pointermove', e => {
+  if (e.pointerId !== drawing || !state.draw) return;
+  drawPts.push(drawPoint(e));
   previewDraw();
 });
-document.addEventListener('mouseup', () => {
-  if (!drawing || !state.draw) return;
-  drawing = false;
+document.addEventListener('pointerup', e => {
+  if (e.pointerId !== drawing || !state.draw) return;
   if (drawPts.length > 4) convertDrawToOrnament();
+  endDraw();
 });
+document.addEventListener('pointercancel', e => { if (e.pointerId === drawing) endDraw(); });
 
 export function previewDraw() {
   const ol = document.getElementById('draw-overlay');

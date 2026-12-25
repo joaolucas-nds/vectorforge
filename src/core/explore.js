@@ -15,7 +15,7 @@ import { paintSections, paintNotes } from './panels.js';
 import { toast } from './toast.js';
 import { randomPalette } from './harmony.js';
 import { doGen, generateContent, currentThumb, paintThumb, artName } from './generate.js';
-import { fitToView, paintBgButton } from './view.js';
+import { refit, paintBgButton } from './view.js';
 import { occupancy, silhouetteIoU } from './silhouette.js';
 
 /** Parâmetros que o Surprise sorteia e que um cadeado pode travar. */
@@ -348,6 +348,15 @@ export function initExplore() {
     paintSlider(el);
     el.addEventListener('input', () => schedule(120));   // arrastando: redesenha com debounce
     el.addEventListener('change', recordHistory);        // soltou: entra no histórico
+    // Rolar o painel com o dedo em cima do controle: o navegador muda o valor no toque e só depois vê
+    // que era rolagem (pointercancel). O valor volta ao que era.
+    let before = null;
+    el.addEventListener('pointerdown', () => { before = el.value; });
+    el.addEventListener('pointercancel', () => {
+      if (before === null || el.value === before) return;
+      el.value = before;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
   });
   ['cw', 'ch'].forEach(id => document.getElementById(id).addEventListener('change', () => { doGen(); recordHistory(); }));
   document.getElementById('s-seed').addEventListener('change', e => commitSeed(e.target));
@@ -378,8 +387,8 @@ export function initExplore() {
 
   // FIX-003: re-enquadra quando a janela muda de tamanho ou a aba volta a ficar visível.
   let rt = null;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fitToView, 150); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) fitToView(); });
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refit, 150); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refit(); });
 
   paintLocks();
   recordHistory(); // estado inicial = primeira entrada do histórico

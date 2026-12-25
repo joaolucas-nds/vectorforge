@@ -11,6 +11,7 @@ import { initLang, setLang, onLangChange } from './core/i18n.js';
 import { initTips } from './core/tips.js';
 import { initPanels, flipSection, paintSections } from './core/panels.js';
 import { initToast, paintToast, toast } from './core/toast.js';
+import { initCompact, selectTab } from './core/compact.js';
 import { decode, onLinkPasted } from './core/link.js';
 import { initFavs, paintFavs, saveFav, exportFavs } from './core/favs.js';
 import { state, ART_REV } from './core/state.js';
@@ -25,7 +26,7 @@ Object.assign(window, {
   selectPal: live(selectPal), selectFont: live(selectFont), setRatio: live(setRatio),
   doGen, zoom, toggleBg: () => { toggleBg(); recordHistory(); }, toggleGrid, toggleDraw, xSVG, xPNG, copySVG, copyLink, applyVar,
   shufflePalette, showAsGlyph, saveFav, exportFavs, pickFavFile: () => document.getElementById('fav-file').click(),
-  surprise: () => surprise(), newSeed: () => newSeed(), undo, redo, toggleLock, setLang,
+  surprise: () => surprise(), newSeed: () => newSeed(), undo, redo, toggleLock, setLang, selectTab,
   toggleSection: id => { flipSection(id); paintSections(locks); },
 });
 
@@ -39,6 +40,7 @@ onLangChange(() => {
 initTips(focusByKeyboard);
 initToast();
 initPanels();
+initCompact();
 initLang(); // antes de tudo: os build* abaixo já leem o idioma
 setStatus('st.ready');
 paintBgButton();

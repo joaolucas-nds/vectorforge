@@ -33,7 +33,7 @@ async function loadSrc() {
   const out = path.join(tmp, 'src.mjs');
   try {
     await esbuild.build({
-      stdin: { contents: "export { DICT } from './src/core/i18n.js';\nexport { TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL } from './src/core/state.js';\nexport { encode, decode } from './src/core/link.js';\nexport { INERT } from './src/core/inert.js';\nexport { randomPalette, contrast } from './src/core/harmony.js';\nexport { generateContent } from './src/core/generate.js';\nexport { occupancy, silhouetteIoU } from './src/core/silhouette.js';", resolveDir: ROOT, loader: 'js' },
+      stdin: { contents: "export { DICT } from './src/core/i18n.js';\nexport { TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL } from './src/core/state.js';\nexport { encode, decode } from './src/core/link.js';\nexport { INERT } from './src/core/inert.js';\nexport { COMPACT } from './src/core/compact.js';\nexport { randomPalette, contrast } from './src/core/harmony.js';\nexport { generateContent } from './src/core/generate.js';\nexport { occupancy, silhouetteIoU } from './src/core/silhouette.js';", resolveDir: ROOT, loader: 'js' },
       bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'warning',
     });
     return await import(pathToFileURL(out));
@@ -41,7 +41,7 @@ async function loadSrc() {
     rmSync(tmp, { recursive: true, force: true });
   }
 }
-const { DICT, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL, encode, decode, INERT, randomPalette, contrast, generateContent, occupancy, silhouetteIoU } = await loadSrc();
+const { DICT, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL, encode, decode, INERT, COMPACT, randomPalette, contrast, generateContent, occupancy, silhouetteIoU } = await loadSrc();
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** Espera fn() ficar verdadeira, até 2 s: máquina lenta demora, defeito não chega nunca. */
@@ -67,6 +67,8 @@ async function open(lang, prefs, { hash = '', favs = null, before = null } = {})
       if (lang) w.localStorage.setItem('vf-lang', lang);
       if (prefs) w.localStorage.setItem('vf-ui', prefs);
       if (favs) w.localStorage.setItem('vf-favs', favs);
+      // O jsdom não tem PointerEvent: o mínimo que o app usa.
+      w.PointerEvent ??= class extends w.MouseEvent { constructor(t, o = {}) { super(t, o); this.pointerId = o.pointerId ?? 1; this.pointerType = o.pointerType ?? 'mouse'; } };
       before?.(w);
       w.addEventListener('error', e => errors.push(String(e.error || e.message)));
     },
@@ -441,10 +443,64 @@ await group('Favoritos', async () => {
 });
 
 await group('Rabisco', async () => {
-  const seed = read().seed; w.toggleDraw(); const h = $('svg-holder'), ev = (t, x, y) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: y }); (t === 'mousedown' ? h : d).dispatchEvent(e); };
-  ev('mousedown', 10, 10); for (let i = 0; i < 8; i++) ev('mousemove', 20 + i * 15, 30 + i * 9); ev('mouseup', 150, 100);
+  const seed = read().seed; w.toggleDraw(); const h = $('svg-holder'), ev = (t, x, y) => { const e = new w.PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse' }); (t === 'pointerdown' ? h : d).dispatchEvent(e); };
+  ev('pointerdown', 10, 10); for (let i = 0; i < 8; i++) ev('pointermove', 20 + i * 15, 30 + i * 9); ev('pointerup', 150, 100);
   ok(d.querySelectorAll('#main-svg > g').length === 1 && read().seed === seed, 'o ornamento feito a mao nao troca o seed do desenho');
   w.copyLink(); await sleep(10); ok($('toast').textContent.includes(DICT.pt['link.copiedSketch']), 'copiar o link avisa que o rabisco nao vai'); w.toggleDraw();
+});
+
+await group('Celular', async () => {
+  // O jsdom não tem matchMedia: aqui a tela é compacta ou não conforme `small`.
+  let small = true; const heard = [];
+  const b = await open(null, null, { before: w2 => { w2.matchMedia = q => ({ media: q, get matches() { return small; }, addEventListener: (_, fn) => heard.push(fn) }); } });
+  const B = b.d, $b = b.$, app = B.querySelector('.app');
+  const css = readFileSync(path.join(ROOT, 'src', 'styles', 'main.css'), 'utf8');
+  ok(css.includes(`@media ${COMPACT} {`), 'a condicao da tela compacta e a mesma no CSS e no JS');
+  const tabs = [...B.querySelectorAll('#tabs button')], on = () => tabs.filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.tab).join();
+  ok(tabs.length === 4 && tabs.every(x => { x.click(); return app.dataset.tab === x.dataset.tab && on() === x.dataset.tab; }), 'cada aba abre a parte dela, uma por vez');
+  ok([...B.querySelectorAll('.sec')].every(x => tabs.some(y => y.dataset.tab === x.dataset.tab)), 'toda secao mora numa aba');
+  ok($b('sec-style').contains($b('mode-seg')), 'Vetor/Pixel art vai para a aba Estilo');
+  small = false; heard.forEach(fn => fn()); ok(B.querySelector('.work-bar').contains($b('mode-seg')), 'e volta para a barra do desenho na tela larga');
+  small = true; heard.forEach(fn => fn());
+  Object.defineProperty(b.w.navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } });
+  b.w.copySVG(); await sleep(10); ok($b('toast').textContent.includes(DICT.pt['st.copied']), 'sem a barra do desenho, o resultado da exportacao sai em aviso');
+  // Risco com o dedo.
+  const h = $b('svg-holder'), ev = (t, x, y, id = 7) => (t === 'pointerdown' ? h : B).dispatchEvent(new b.w.PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: id, pointerType: 'touch' }));
+  const made = () => B.querySelectorAll('#main-svg > g').length, stroke = end => { ev('pointerdown', 10, 10); for (let i = 0; i < 8; i++) ev('pointermove', 20 + i * 15, 30 + i * 9); ev(end, 150, 100); };
+  b.w.toggleDraw(); ok(h.style.touchAction === 'none', 'desenhando, o dedo risca em vez de rolar a tela');
+  stroke('pointercancel'); ok(made() === 0 && !$b('draw-overlay'), 'gesto interrompido pelo sistema nao deixa risco nem ornamento');
+  ev('pointerdown', 5, 5, 8); ev('pointerdown', 90, 90, 9); ev('pointermove', 60, 60, 9); ev('pointerup', 60, 60, 9); ok(made() === 0, 'o segundo dedo nao entra no risco'); ev('pointerup', 5, 5, 8);
+  stroke('pointerup'); ok(made() === 1, 'riscar com o dedo cria o ornamento');
+  b.w.toggleDraw(); ok(h.style.touchAction === '', 'saindo do modo Desenhar, o dedo volta a rolar');
+  // Dica: depois de um toque o navegador simula o mouse, e o balão ficaria preso.
+  const btn = $b('btn-grid'), over = () => btn.dispatchEvent(new b.w.MouseEvent('mouseover', { bubbles: true })), ptr = type => btn.dispatchEvent(new b.w.PointerEvent('pointerdown', { bubbles: true, pointerType: type }));
+  ptr('touch'); over(); await sleep(520); const stuck = !$b('tip').hidden;
+  ptr('mouse'); B.body.dispatchEvent(new b.w.MouseEvent('mouseover', { bubbles: true })); over(); await sleep(520);
+  ok(!stuck && !$b('tip').hidden, 'toque nao abre a dica; o mouse continua abrindo');
+  // Rolagem que começou em cima de um controle.
+  const sl = $b('s-comp'), was = sl.value; sl.dispatchEvent(new b.w.PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+  sl.value = 3; sl.dispatchEvent(new b.w.Event('input', { bubbles: true })); sl.dispatchEvent(new b.w.PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch' }));
+  ok(sl.value === was && $b('sv-comp').textContent === was, 'rolar o painel por cima de um controle nao muda o valor');
+  // Zoom escolhido sobrevive ao vaivem da barra do navegador.
+  const area = $b('canvas-area'); Object.defineProperty(area, 'clientWidth', { value: 390 }); Object.defineProperty(area, 'clientHeight', { value: 300, writable: true });
+  await sleep(250); // o redesenho do controle acima, que reenquadra, já passou
+  b.w.zoom(0); const fit = $b('zoom-pct').textContent; b.w.zoom(0.25); const mine = $b('zoom-pct').textContent;
+  area.clientHeight = 240; b.w.dispatchEvent(new b.w.Event('resize')); await sleep(200); const kept = $b('zoom-pct').textContent;
+  b.w.zoom(0); const fit2 = $b('zoom-pct').textContent; area.clientHeight = 300; b.w.dispatchEvent(new b.w.Event('resize')); await sleep(200);
+  ok(mine !== fit && kept === mine && fit2 !== fit && $b('zoom-pct').textContent === fit, 'mudar a janela mantem o zoom escolhido e reenquadra quando nao ha escolha');
+  a.errors.push(...b.errors); b.w.close();
+});
+
+await group('Favoritos com o armazenamento cheio', async () => {
+  // Ler funciona, gravar é recusado (FIX-009): o que está na tela não pode sumir no próximo clique.
+  let full = false;
+  const b = await open(null, null, { before: w2 => { const real = w2.Storage.prototype.setItem; w2.Storage.prototype.setItem = function (k, v) { if (full && k === 'vf-favs') throw new Error('cheio'); return real.call(this, k, v); }; } });
+  const n = () => b.$('fav-grid').children.length;
+  b.w.saveFav(); full = true; b.w.newSeed(); await sleep(40); b.w.saveFav(); b.w.newSeed(); await sleep(40); b.w.saveFav();
+  ok(n() === 3 && b.$('toast').textContent === DICT.pt['fav.noStore'], 'gravacao recusada: os favoritos seguem na tela, com o aviso');
+  full = false; b.$('fav-grid').children[2].children[1].click();
+  ok(n() === 2 && JSON.parse(b.w.localStorage.getItem('vf-favs')).items.length === 2, 'quando volta a caber, grava a lista da tela');
+  a.errors.push(...b.errors); b.w.close();
 });
 
 await group('Geral', () => {
