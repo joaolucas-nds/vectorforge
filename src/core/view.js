@@ -1,10 +1,10 @@
 // Gerado a partir de vectorforge.html v0.2.0 (F3 esbuild) — corpo das funções preservado 1:1.
 
-import { state, PALETTES, canvasBg } from './state.js';
+import { state, canvasBg, withSnapshot, snapshot } from './state.js';
 import { t } from './i18n.js';
 import { setTip } from './tips.js';
 import { curvePath } from './utils.js';
-import { doGen, generateContent, setStatus } from './generate.js';
+import { doGen, drawArt, setStatus } from './generate.js';
 
 export function zoom(delta) {
   if (delta === 0) { fitToView(); return; }
@@ -47,8 +47,9 @@ export function toggleBg() {
   paintBgButton();
   if (state.mode === 'pixel') { doGen(); return; } // no pixel art o fundo faz parte dos pixels
   document.querySelector('#main-svg rect.bg-rect')?.setAttribute('fill', canvasBg());
-  document.querySelectorAll('.thumb rect.bg-rect').forEach(r => r.setAttribute('fill', canvasBg(+r.dataset.pal)));
-  document.querySelectorAll('.thumb img').forEach(i => { i.style.background = canvasBg(+i.dataset.pal); });
+  // As variações são deste desenho e acompanham; o histórico não: cada entrada tem o fundo dela.
+  document.querySelectorAll('#var-grid rect.bg-rect').forEach(r => r.setAttribute('fill', canvasBg()));
+  state.vars.forEach(v => { if (v) v.bg = state.bg; });
 }
 /** Dica e destaque do botão de fundo: aceso quando o fundo não é o da paleta. */
 export function paintBgButton() {
@@ -136,12 +137,10 @@ export function convertDrawToOrnament() {
   const minY = Math.min(...ys), maxY = Math.max(...ys);
   const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
   const sz = Math.max(maxX - minX, maxY - minY);
-  state.seed = Math.floor(Math.random() * 999) + 1;
-  document.getElementById('s-seed').value = state.seed;
-  // Generate ornament centered on drawn region
-  const pal = PALETTES[state.pal];
-  const sw = state.sw;
-  const content = generateContent(state.style, state.type, cx, cy, sz * 0.5, state.comp, state.sym, state.seed, pal, sw, state.fill);
+  // Seed só deste ornamento: o do desenho fica como está, senão link e favorito salvariam outro.
+  const seed = Math.floor(Math.random() * 999) + 1;
+  const content = withSnapshot({ ...snapshot(), seed }, () => drawArt(cx, cy, sz * 0.5));
+  state.sketches++;
   const svgEl = document.getElementById('main-svg');
   const ol = document.getElementById('draw-overlay');
   if (ol) ol.remove();

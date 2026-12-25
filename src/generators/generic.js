@@ -1,11 +1,10 @@
 // Gerado a partir de vectorforge.html v0.2.0 (F3 esbuild) — corpo das funções preservado 1:1.
 
 
-import { genMandala } from './geometric.js'; // fallback de genTextShape quando a textarea está vazia
 
 
-import { TAU, f, pt, escapeXml, polyPath, starPath, mkRand, pickOne, steppedDiamondPath, spiralPath, shellFanPaths, contourRadius, contourPath, polygramPath } from '../core/utils.js';
-import { state, PALETTES, canvasBg } from '../core/state.js';
+import { TAU, f, pt, escapeXml, polyPath, starPath, pickOne, steppedDiamondPath, spiralPath, shellFanPaths, contourRadius, contourPath, polygramPath } from '../core/utils.js';
+import { state, palette, canvasBg } from '../core/state.js';
 
 
 export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
@@ -275,13 +274,16 @@ export function genPattern(x, y, w, h, comp, sym, rnd, SO, FG, sw, style) {
   return parts.join('\n');
 }
 
-export function genPixelArt() {
-  const canvas = document.getElementById('px-canvas');
+/**
+ * Pixel art do `state` atual, no canvas dado (o da tela, por padrão). Só complexidade, simetria e
+ * paleta agem aqui: estilo, tipo, traço, preenchimento e seed não entram (ver core/inert.js).
+ */
+export function genPixelArt(canvas = document.getElementById('px-canvas')) {
   const size = 64;
   canvas.width = size; canvas.height = size;
   const ctx = canvas.getContext('2d');
-  const rnd = mkRand(state.seed);
-  const pal = PALETTES[state.pal];
+  if (!ctx) return;
+  const pal = palette();
 
   ctx.fillStyle = canvasBg();
   ctx.fillRect(0, 0, size, size);
@@ -319,15 +321,13 @@ function textWidthEm(chars) {
  * Texto → Forma: a palavra dentro de um anel duplo, com um raio por caractere. A letra encolhe até a
  * linha caber no anel de dentro. O texto entra escapado (FIX-005).
  */
-export function genTextShape(cx, cy, sz, comp, sym, rnd, SO, FG, sw) {
-  const text = document.getElementById('tv-ta').value.trim();
-  if (!text) return genMandala(cx, cy, sz, 8, 3, comp, rnd, SO, FG, FG, sw);
-  const font = state.font;
+export function genTextShape(cx, cy, sz, text, font, sw) {
+  const stroke = palette().stroke, SO = `fill="none" stroke="${stroke}" stroke-width="${sw}"`;
   const chars = [...text], n = chars.length; // caracteres, não unidades UTF-16 (emoji vale 1)
   const rOut = sz * 0.98, rIn = sz * 0.84;
   const fsize = Math.min(sz * 0.95, 2 * rIn * 0.94 / Math.hypot(font === 'monospace' ? 0.62 * n : textWidthEm(chars), 0.75));
   const parts = [];
-  parts.push(`<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="middle" font-family="${font}" font-size="${f(fsize)}" fill="none" stroke="${PALETTES[state.pal].stroke}" stroke-width="${sw}">${escapeXml(text)}</text>`);
+  parts.push(`<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="middle" font-family="${font}" font-size="${f(fsize)}" ${SO}>${escapeXml(text)}</text>`);
   // Decorative ring around text
   parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(rOut)}" ${SO}/>`);
   parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(rIn)}" ${SO}/>`);

@@ -787,3 +787,40 @@ Lote 2 da spec `specs/261222-interface-nova.md`, sobre o mockup aprovado (DEC-01
 ### Consequências
 - Custo por clique igual ao de antes: 43 a 135 ms (v0.15.0: 56 a 129 ms), nos mesmos quatro casos.
 - O texto do Texto → Forma ainda não faz parte do histórico: voltar a um glifo com texto usa o texto atual. Entra no lote 3, com o retrato completo do desenho.
+
+---
+
+## DEC-031 — Retrato único do desenho: histórico, link e favoritos; controles sem efeito; paleta harmônica
+**Data:** 2026-12-22 · **Status:** aceita
+
+### Contexto
+Lote 3 da spec `specs/261222-interface-nova.md`. Histórico, link e favoritos precisam guardar a mesma coisa, e o histórico não guardava texto, fonte, fundo nem modo. Oito pontos em três arquivos de gerador liam a paleta atual direto da tabela, o que quebraria com cores próprias.
+
+### Decisão
+1. **Um retrato só** (`snapshot()` em `src/core/state.js`, 14 campos), usado por histórico, variações, link e favoritos. `withSnapshot()` desenha qualquer retrato com o canvas e as cores dele.
+2. **Paleta por função:** `palette()` atende as 8 prontas (índice) e a própria (`traço-acento-fundo` em hexadecimal). Gerador nunca mais lê `PALETTES[state.pal]`.
+3. **Link no `#` do endereço,** com todo valor passando por lista permitida ou faixa. O que não se lê cai no padrão, com aviso.
+4. **Favorito é o texto do link,** não o SVG: lista pequena, e arquivo importado passa pela mesma validação. Teto de 200.
+5. **Revisão dos geradores (`ART_REV`)** gravada em link e favorito, em vez da versão do app: só sobe quando um desenho antigo muda, para o aviso não aparecer à toa. O `npm run ui` cobra a cada mudança da linha de base do regress.
+6. **Controle sem efeito:** tabela só com o que nunca age no tipo (`src/core/inert.js`), conferida contra os geradores pelo `npm run ui`. Texto no desenho e pixel art têm motivo próprio.
+7. **Paleta aleatória** por intervalos do círculo de cores, com contraste traço × fundo de pelo menos 4,5:1 conferido no sorteio. É um botão; o Surpreender segue nas 8 prontas.
+
+### Alternativas consideradas
+- **Guardar o SVG no favorito** — rejeitada: até 120 KB cada, contra ~110 bytes, e SVG importado de arquivo seria conteúdo de terceiros na página.
+- **Avisar pela versão do app** — rejeitada: todo link antigo acusaria mudança a cada lançamento.
+- **Desabilitar pelo desenho atual** (medir a cada redesenho) — rejeitada: apagaria e acenderia a cada seed.
+
+### Consequências
+- Mudar um gerador muda o que links e favoritos antigos mostram; quem regravar a linha de base decide se sobe `ART_REV`.
+- Ornamento feito à mão não cabe no link; os avisos dizem isso. Ele deixou de trocar o seed do desenho.
+- Regress com 0 mudanças: a troca de `PALETTES[state.pal]` por `palette()` não altera nenhuma saída.
+
+---
+
+## FIX-008 — Link colado logo depois de um redesenho podia ser ignorado
+**Data:** 2026-12-22 · **Status:** resolvida (antes de ir ao ar)
+
+- **Sintoma:** o `npm run ui` falhou uma vez em muitas rodadas. Repetindo só aquele grupo: 9 falhas em 69.
+- **Causa raiz:** o endereço é atualizado 250 ms depois do desenho. Se alguém colava um link nesse intervalo, a atualização o apagava antes de a página lê-lo.
+- **Solução:** a atualização só grava se o endereço ainda é o que a página conhece. O teste dispara a atualização atrasada no instante exato, em vez de depender da sorte.
+- **Lição:** falha intermitente de teste se investiga até a causa. Esta era metade defeito do produto, metade teste com espera fixa; repetir até passar teria escondido a primeira.

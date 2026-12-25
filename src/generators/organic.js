@@ -7,7 +7,7 @@
 // wave/flow variavam só no ruído, dentro do mesmo contorno.
 
 import { TAU, f, pt, snoise, pickOne, contourRadius } from '../core/utils.js';
-import { state, PALETTES } from '../core/state.js';
+import { palette } from '../core/state.js';
 
 /**
  * Folha simétrica com base em (x, y), apontando para o ângulo a: dois arcos cúbicos que se
@@ -120,7 +120,7 @@ export function genOrganicSpiral(cx, cy, sz, comp, rnd, SO, FG, sw) {
   const parts = [];
   const form = pickOne(['disc', 'nautilus', 'fiddlehead', 'double', 'trio'], rnd);
   const dir = rnd() < 0.5 ? 1 : -1, turns = 2 + comp * 4, steps = Math.round(80 + comp * 120);
-  const FILL2 = `fill="none" stroke="${PALETTES[state.pal].fill}" stroke-width="${sw * 0.6}"`;
+  const FILL2 = `fill="none" stroke="${palette().fill}" stroke-width="${sw * 0.6}"`;
   if (form === 'disc') {
     const mode = pickOne(['arch', 'log'], rnd);
     parts.push(`<path d="${polyline(spiralPts(cx, cy, sz * 0.48, turns, dir, 0, mode, steps))}" ${SO}/>`);
@@ -170,7 +170,7 @@ export function genOrganicBranch(cx, cy, sz, comp, rnd, SO, FG, sw) {
   const habit = pickOne(['upright', 'leaning', 'weeping', 'coral', 'vine'], rnd);
   const tip = pickOne(['none', 'dots', 'leaves'], rnd);
   const lean = rnd() < 0.5 ? -1 : 1;
-  const stroke = PALETTES[state.pal].stroke;
+  const stroke = palette().stroke;
   const droop = habit === 'weeping' ? 0.38 : 0, wander = habit === 'vine' ? 0.5 : 0;
   const ends = [];
   function branch(bx, by, angle, len, depth) {
@@ -223,7 +223,7 @@ export function genOrganicFlower(cx, cy, sz, n, comp, rnd, SO, FG, FG2, sw) {
   const parts = [];
   const form = pickOne(['bloom', 'double', 'stem', 'cup', 'cluster'], rnd);
   const shape = pickOne(['round', 'pointed', 'thin', 'heart'], rnd);
-  const petals = Math.round(4 + comp * 8), bg = PALETTES[state.pal].bg;
+  const petals = Math.round(4 + comp * 8), bg = palette().bg;
   const bloom = (x, y, len, k, rot = 0) => {
     for (let i = 0; i < k; i++) parts.push(`<path d="${petalPath(x, y, (i / k) * TAU - Math.PI / 2 + rot, len, shape)}" ${i % 2 === 0 ? SO : FG}/>`);
     parts.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(len * 0.24)}" ${FG}/>`, `<circle cx="${f(x)}" cy="${f(y)}" r="${f(len * 0.1)}" fill="${bg}"/>`);
@@ -306,7 +306,7 @@ export function genWave(x, cy, w, h, comp, rnd, SO, FG, sw) {
   const orient = pickOne(['horizontal', 'horizontal', 'vertical', 'diagonal'], rnd);
   const extent = pickOne(['full', 'band', 'half'], rnd);
   const fmul = pickOne([0.6, 1, 1.6], rnd), side = rnd() < 0.5 ? -1 : 1;
-  const stroke = PALETTES[state.pal].stroke;
+  const stroke = palette().stroke;
   const mx = x + w / 2, my = cy;
   // eixo u (ao longo da onda) e v (através), girados conforme a orientação
   const ang = orient === 'vertical' ? Math.PI / 2 : orient === 'diagonal' ? -Math.PI / 4 : 0, cu = Math.cos(ang), su = Math.sin(ang);
@@ -349,7 +349,7 @@ export function genPhyllotaxis(cx, cy, sz, comp, sym, rnd, SO, FG, FG2, sw) {
   const spread = sz * (env === 'sunflower' ? 0.3 : 0.47 * pickOne([1, 1, 0.72], rnd)), dotR = Math.max(sz * 0.008, sz * (0.018 - 0.007 * comp));
   const altStep = Math.round(2 + sym * 5), ringCount = Math.round(1 + sym * 4);
   const sy = env === 'oval' ? 0.62 : 1, rot = rnd() * TAU, cut = 4.0 + rnd() * 0.8;
-  const stroke = PALETTES[state.pal].stroke;
+  const stroke = palette().stroke;
   for (let i = 0; i < count; i++) {
     const t = i / count;
     if (env === 'ring' && t < 0.3) continue;
@@ -374,7 +374,7 @@ export function genPhyllotaxis(cx, cy, sz, comp, sym, rnd, SO, FG, FG2, sw) {
   }
   if (env !== 'ring') {
     parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.035)}" ${FG}/>`);
-    parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.013)}" fill="${PALETTES[state.pal].bg}"/>`);
+    parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.013)}" fill="${palette().bg}"/>`);
   }
   return parts.join('\n');
 }

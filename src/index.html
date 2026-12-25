@@ -26,6 +26,9 @@
   <symbol id="i-draw" viewBox="0 0 16 16"><path d="m10.5 3 2.5 2.5L6 12.5H3.5V10z"/></symbol>
   <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2.5v8"/><path d="m4.5 7.5 3.5 3.5 3.5-3.5"/><path d="M3 13.5h10"/></symbol>
   <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16"><path d="M7 9.5a2.5 2.5 0 0 0 3.6 0l2.2-2.2a2.5 2.5 0 0 0-3.6-3.6l-1 1"/><path d="M9 6.5a2.5 2.5 0 0 0-3.6 0L3.2 8.7a2.5 2.5 0 0 0 3.6 3.6l1-1"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="m8 2.3 1.7 3.6 3.9.5-2.9 2.7.8 3.9L8 11.1 4.5 13l.8-3.9L2.4 6.4l3.9-.5z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></symbol>
 </svg>
 
 <div class="app">
@@ -56,6 +59,7 @@
     <section class="sec" data-sec="style">
       <h2><button class="sec-head" aria-expanded="true" aria-controls="sec-style" onclick="toggleSection('style')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.style"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
       <div class="sec-body" id="sec-style">
+        <p class="ctl-note" id="note-style" data-i18n="inert.style" hidden></p>
         <div class="sub"><span id="style-label"></span><button class="lock" data-lock="style" onclick="toggleLock('style')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
         <div class="style-grid" id="style-grid" role="group" aria-labelledby="style-label"></div>
         <div class="sub"><span id="type-label"></span><button class="lock" data-lock="type" onclick="toggleLock('type')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
@@ -69,14 +73,17 @@
         <div class="ctl">
           <div class="ctl-head"><label for="s-comp" data-i18n="par.comp" data-i18n-tip="par.comp.tip"></label><output class="sv" id="sv-comp" for="s-comp">55</output><button class="lock" data-lock="comp" onclick="toggleLock('comp')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
           <input type="range" id="s-comp" min="0" max="100" value="55" step="1">
+          <p class="ctl-note" id="note-comp" hidden></p>
         </div>
         <div class="ctl">
           <div class="ctl-head"><label for="s-sym" data-i18n="par.sym" data-i18n-tip="par.sym.tip"></label><output class="sv" id="sv-sym" for="s-sym">50</output><button class="lock" data-lock="sym" onclick="toggleLock('sym')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
           <input type="range" id="s-sym" min="0" max="100" value="50" step="1">
+          <p class="ctl-note" id="note-sym" hidden></p>
         </div>
         <div class="ctl">
           <div class="ctl-head"><label for="s-seed" data-i18n="par.seed" data-i18n-tip="par.seed.tip"></label><button class="lock" data-lock="seed" onclick="toggleLock('seed')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
           <div class="seed-row"><input type="number" class="inp" id="s-seed" min="1" max="999" step="1" value="42"><button class="btn btn-ico" onclick="newSeed()" data-i18n-tip="act.newSeed.tip"><svg class="i" aria-hidden="true"><use href="#i-seed"/></svg></button></div>
+          <p class="ctl-note" id="note-seed" hidden></p>
         </div>
       </div>
     </section>
@@ -87,10 +94,12 @@
         <div class="ctl">
           <div class="ctl-head"><label for="s-sw" data-i18n="par.sw" data-i18n-tip="par.sw.tip"></label><output class="sv" id="sv-sw" for="s-sw">1.2</output><button class="lock" data-lock="sw" onclick="toggleLock('sw')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
           <input type="range" id="s-sw" min="2" max="36" value="12" step="1">
+          <p class="ctl-note" id="note-sw" hidden></p>
         </div>
         <div class="ctl">
           <div class="ctl-head"><label for="s-fill" data-i18n="par.fill" data-i18n-tip="par.fill.tip"></label><output class="sv" id="sv-fill" for="s-fill">0%</output><button class="lock" data-lock="fill" onclick="toggleLock('fill')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
           <input type="range" id="s-fill" min="0" max="100" value="0" step="1">
+          <p class="ctl-note" id="note-fill" hidden></p>
         </div>
       </div>
     </section>
@@ -100,6 +109,7 @@
       <div class="sec-body" id="sec-color">
         <div class="pal-row" id="pal-row" role="group" data-i18n-tip="par.pal"></div>
         <div class="sub"><span id="pal-label"></span><button class="lock" data-lock="pal" onclick="toggleLock('pal')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+        <button class="btn btn-w" onclick="shufflePalette()" data-i18n-tip="pal.shuffle.tip"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg><span data-i18n="pal.shuffle"></span></button>
       </div>
     </section>
 
@@ -119,6 +129,7 @@
       <h2><button class="sec-head" aria-expanded="false" aria-controls="sec-text" onclick="toggleSection('text')"><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="sec-name" data-i18n="sec.text"></span><span class="sec-sum"></span><span class="sec-locks" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span></span></span></button></h2>
       <div class="sec-body" id="sec-text" hidden>
         <textarea class="inp tv-ta" id="tv-ta" maxlength="64" data-i18n-ph="text.ph" data-i18n-tip="sec.text"></textarea>
+        <div class="notice" id="text-note" hidden><p id="text-note-msg"></p><button class="btn" onclick="showAsGlyph()" data-i18n="text.show"></button></div>
         <div class="type-wrap" id="font-chips" role="group" data-i18n-tip="text.font"></div>
       </div>
     </section>
@@ -159,6 +170,7 @@
         <button class="tool" id="btn-draw" onclick="toggleDraw()" data-i18n-tip="view.draw"><svg class="i" aria-hidden="true"><use href="#i-draw"/></svg></button>
         <span class="zoom-pct" id="zoom-pct"></span>
       </div>
+      <div class="toast" id="toast" role="status" hidden><span></span><button class="btn"></button></div>
     </div>
 
     <div class="strip">
@@ -189,6 +201,20 @@
       </div>
       <p class="note" id="png-size"></p>
       <button class="btn btn-w" onclick="copySVG()"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="exp.copy"></span></button>
+      <button class="btn btn-w" onclick="copyLink()"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg><span data-i18n="link.copy"></span></button>
+      <p class="note" data-i18n="link.note"></p>
+    </div>
+    <div class="block block-fav">
+      <div class="fav-head"><h2 data-i18n="fav.title"></h2><span id="fav-count"></span></div>
+      <button class="btn btn-w" onclick="saveFav()"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="fav.save"></span></button>
+      <p class="note" id="fav-empty" data-i18n="fav.empty"></p>
+      <div class="fav-grid" id="fav-grid"></div>
+      <div class="btn-group">
+        <button class="btn btn-w" onclick="exportFavs()" data-i18n="fav.export" data-i18n-tip="fav.export.tip"></button>
+        <button class="btn btn-w" onclick="pickFavFile()" data-i18n="fav.import" data-i18n-tip="fav.import.tip"></button>
+      </div>
+      <input type="file" id="fav-file" accept=".json,application/json" data-i18n-tip="fav.import.tip" hidden>
+      <p class="note" data-i18n="fav.note"></p>
     </div>
   </aside>
 

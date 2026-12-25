@@ -2,8 +2,9 @@
 // Seções recolhíveis do painel esquerdo e preferências da tela (seção aberta, resolução do PNG),
 // lembradas neste navegador. A seção recolhida mostra o resumo e quantos cadeados tem (DEC-030).
 
-import { state, PALETTES } from './state.js';
+import { state, palette, usesText, TEXT_TYPES } from './state.js';
 import { t } from './i18n.js';
+import { whyInert } from './inert.js';
 
 const STORE_KEY = 'vf-ui';
 const SECTION_LOCKS = { style: ['style', 'type'], shape: ['comp', 'sym', 'seed'], stroke: ['sw', 'fill'], color: ['pal'], canvas: [], text: [] };
@@ -29,9 +30,9 @@ const SUMMARY = {
   style: () => `${t('style.' + state.style)} · ${t('type.' + state.type)}`,
   shape: () => `${Math.round(state.comp * 100)} · ${Math.round(state.sym * 100)} · ${t('par.seed').toLowerCase()} ${state.seed}`,
   stroke: () => `${state.sw.toFixed(1)} · ${Math.round(state.fill * 100)}%`,
-  color: () => t('pal.' + PALETTES[state.pal].id),
+  color: () => t('pal.' + palette().id),
   canvas: () => [`${state.w} × ${state.h}`, ratioName()].filter(Boolean).join(' · '),
-  text: () => document.getElementById('tv-ta').value.trim() || t('text.hint'),
+  text: () => state.text.trim() || t('text.hint'),
 };
 
 /**
@@ -47,6 +48,25 @@ export function paintSections(locks) {
     badge.lastElementChild.textContent = n;
     badge.title = n ? t('lock.count', { n }) : '';
   });
+}
+
+/**
+ * Controle que não muda nada no desenho atual: apagado, desabilitado e com o motivo escrito. O valor e
+ * o cadeado ficam como estão, para voltarem ao trocar de tipo. E o aviso do texto que não aparece.
+ */
+export function paintNotes() {
+  for (const key of ['comp', 'sym', 'sw', 'fill', 'seed']) {
+    const why = whyInert(key, state), input = document.getElementById('s-' + key), note = document.getElementById('note-' + key);
+    input.disabled = why !== null;
+    input.closest('.ctl').classList.toggle('off', why !== null);
+    note.hidden = why === null;
+    note.textContent = why ? t('inert.' + why, { name: t('par.' + key), type: t('type.' + state.type) }) : '';
+  }
+  document.getElementById('note-style').hidden = state.mode !== 'pixel';
+  const ignored = state.text.trim() !== '' && !usesText(state);
+  document.getElementById('text-note').hidden = !ignored;
+  if (ignored) document.getElementById('text-note-msg').textContent = state.mode === 'pixel' ? t('text.ignoredPixel')
+    : t('text.ignored', { type: t('type.' + state.type), list: TEXT_TYPES.map(x => t('type.' + x)).join(', ') });
 }
 
 function setOpen(sec, open) {

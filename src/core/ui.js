@@ -2,7 +2,7 @@
 // Grades de escolha do painel (estilo, tipo, paleta, fonte, proporção) e os controles de valor.
 // Escolha é sempre <button aria-pressed>: alcançável por teclado e legível por leitor de tela.
 
-import { state, STYLES, TYPES_BY_STYLE, PALETTES, FONTS } from './state.js';
+import { state, STYLES, TYPES_BY_STYLE, PALETTES, FONTS, palette } from './state.js';
 import { t } from './i18n.js';
 import { setTip } from './tips.js';
 import { RATIOS, ratioName, paintPngSize } from './panels.js';
@@ -44,13 +44,20 @@ export function buildTypeChips() {
     <button class="chip" ${pressed(ty === state.type)} data-type="${ty}" onclick="selectType('${ty}')">${t('type.' + ty)}</button>`).join(''));
 }
 
-/** Amostras de paleta: traço, acento e fundo, nessa ordem. */
+let lastCustom = null; // última paleta própria: continua na fila, para dar para voltar a ela
+
+/** Amostras de paleta (traço, acento e fundo, nessa ordem): as 8 prontas e, se houver, a própria. */
 export function buildPalettes() {
+  if (typeof state.pal === 'string') lastCustom = state.pal;
   const row = document.getElementById('pal-row');
-  refill(row, PALETTES.map((p, i) => `
-    <button class="pal-swatch" ${pressed(i === state.pal)} data-pal="${p.id}" style="background:linear-gradient(135deg, ${p.stroke} 38%, ${p.fill} 38% 64%, ${p.bg} 64%)" onclick="selectPal(${i})"></button>`).join(''));
-  [...row.children].forEach((b, i) => setTip(b, t('pal.' + PALETTES[i].id)));
-  document.getElementById('pal-label').textContent = t('pal.' + PALETTES[state.pal].id);
+  const all = [...PALETTES.keys(), ...(lastCustom ? [lastCustom] : [])];
+  refill(row, all.map(i => {
+    const p = palette(i);
+    return `
+    <button class="pal-swatch" ${pressed(i === state.pal)} data-pal="${p.id}" style="background:linear-gradient(135deg, ${p.stroke} 38%, ${p.fill} 38% 64%, ${p.bg} 64%)" onclick="selectPal(${typeof i === 'number' ? i : `'${i}'`})"></button>`;
+  }).join(''));
+  [...row.children].forEach((b, i) => setTip(b, t('pal.' + palette(all[i]).id)));
+  document.getElementById('pal-label').textContent = t('pal.' + palette().id);
 }
 
 export function buildFontChips() {

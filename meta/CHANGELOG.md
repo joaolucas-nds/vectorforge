@@ -10,6 +10,25 @@
 
 ---
 
+## [0.18.0] — 2026-12-22
+### Adicionado
+- **Link do desenho** (F4/B, lote 3): o endereço acompanha o que está na tela, e «Copiar link deste desenho» leva tudo — ajustes, cores, canvas, fundo, modo, texto e fonte. Ver DEC-031.
+- **Favoritos:** salvar, abrir, remover (com desfazer), exportar e importar `.json`. Ficam no navegador.
+- **Paleta aleatória** com cores que combinam e contraste garantido entre traço e fundo.
+- **Controle que não muda nada no tipo atual** aparece apagado, com o motivo escrito.
+- **Texto que o tipo ignora** ganha aviso e o atalho «Mostrar como glifo».
+- **Avisos visíveis** sobre o desenho; com tudo travado, o aviso traz «Destravar tudo».
+### Alterado
+- O histórico guarda também texto, fonte, fundo e modo.
+- Miniaturas do pixel art mostram os pixels, não a versão vetorial.
+- `npm run ui` passa a 121 conferências.
+### Corrigido
+- Desenhar à mão trocava o seed do desenho principal.
+- A página inicial do site perdia o desenho de um link (`…/vectorforge/#s=…`).
+- Miniatura podia sair com as cores do desenho atual, em vez das dela.
+
+---
+
 ## [0.17.0] — 2026-12-22
 ### Adicionado
 - **Layout novo de desktop** (F4/B, lote 2), sobre o mockup aprovado: controles em seções recolhíveis, com resumo e contagem de cadeados; barra do desenho; exportação à direita. Ver DEC-030.

@@ -1,6 +1,6 @@
 # SPEC — Interface nova (F4/B): português com seletor EN, layout em seções, link, favoritos e celular
 
-> **Status:** aprovada — as três recomendações aceitas pelo dono em 2026-12-22 (DEC-029). Lote 1 entregue em v0.16.0, roteiro ok; lote 2 em v0.17.0, roteiro pendente.
+> **Status:** aprovada — as três recomendações aceitas pelo dono em 2026-12-22 (DEC-029). Lote 1 entregue em v0.16.0, roteiro ok; lote 2 em v0.17.0, roteiro ok; lote 3 em v0.18.0, roteiro pendente.
 > Fase B da análise `meta/analises/261112-ANALISE-exploracao-e-ux.md`. Decisões de origem: DEC-015 (ciclo de exploração), DEC-016 (PT com seletor EN; mockup antes de código).
 > **Desenho de referência:** o mockup aprovado como está [relatado pelo dono, 2026-11-15] — https://claude.ai/artifact/RVCGHQTZPrHk39ntQ7627f (quadros «Editor — desktop», «Estados e mensagens» e «Celular»). Onde a spec se afasta dele, diz por quê.
 > Medições: v0.15.0 (`057098f`), Chrome real no ambiente do chat, 2026-12-22 [medido por instrumento].
@@ -47,15 +47,17 @@ A interface não explica o que está acontecendo e, no celular, não funciona. O
 > Afasta-se do mockup em três pontos: as amostras de paleta mostram também o fundo; o desenho não tem canto arredondado (custava tempo por clique); e a faixa do histórico aparece um instante depois do desenho. Entrou além do previsto: rolagem do desenho com zoom alto e o empilhamento provisório em tela estreita.
 
 ### Lote 3 — Estados, link, favoritos e paleta (v0.18.0)
-- [ ] Controle que nunca age no tipo atual aparece apagado e desabilitado, com o motivo escrito («Simetria não muda nada no tipo cartela»). O valor e o cadeado se conservam ao trocar de tipo.
-- [ ] Texto digitado num tipo que o ignora: aviso com o botão «Mostrar como glyph», que muda para `minimal/glyph` e mantém o texto.
-- [ ] Surpreender com tudo travado: aviso visível com «Destravar tudo».
-- [ ] O histórico guarda também texto, fonte, fundo e modo (hoje, voltar a um glifo com texto usa o texto atual).
-- [ ] **Copiar link deste desenho:** abrir o link em outra aba dá o mesmo SVG, byte a byte. Cobre estilo, tipo, sliders, paleta, seed, canvas, fundo, modo, texto e fonte.
-- [ ] Link malformado, com valor fora da faixa ou com HTML no texto abre o editor sem erro e sem executar nada.
-- [ ] O endereço acompanha o desenho sem encher o histórico do navegador.
-- [ ] Favoritos: salvar, abrir, remover, exportar e importar `.json`. Ficam no navegador; se ele não deixar gravar, a interface avisa e o resto funciona. Importar nunca apaga os que já existem.
-- [ ] **Paleta harmônica aleatória:** gera traço, acento e fundo com contraste de pelo menos 4,5:1 entre traço e fundo; entra no histórico, no link e nos favoritos.
+- [x] Controle que nunca age no tipo atual aparece apagado e desabilitado, com o motivo escrito («Simetria não muda nada no tipo cartela»). O valor e o cadeado se conservam ao trocar de tipo.
+- [x] Texto digitado num tipo que o ignora: aviso com o botão «Mostrar como glyph», que muda para `minimal/glyph` e mantém o texto.
+- [x] Surpreender com tudo travado: aviso visível com «Destravar tudo».
+- [x] O histórico guarda também texto, fonte, fundo e modo (hoje, voltar a um glifo com texto usa o texto atual).
+- [x] **Copiar link deste desenho:** abrir o link em outra aba dá o mesmo SVG, byte a byte. Cobre estilo, tipo, sliders, paleta, seed, canvas, fundo, modo, texto e fonte.
+- [x] Link malformado, com valor fora da faixa ou com HTML no texto abre o editor sem erro e sem executar nada.
+- [x] O endereço acompanha o desenho sem encher o histórico do navegador.
+- [x] Favoritos: salvar, abrir, remover, exportar e importar `.json`. Ficam no navegador; se ele não deixar gravar, a interface avisa e o resto funciona. Importar nunca apaga os que já existem.
+- [x] **Paleta harmônica aleatória:** gera traço, acento e fundo com contraste de pelo menos 4,5:1 entre traço e fundo; entra no histórico, no link e nos favoritos.
+
+> Diferenças em relação ao previsto: o link e o favorito guardam a revisão dos geradores, não a versão do app, para o aviso só aparecer quando o desenho pode mesmo ter mudado; o ornamento feito à mão não cabe no link, e o aviso diz isso; remover favorito tem desfazer.
 
 ### Lote 4 — Celular (v0.19.0)
 - [ ] Até 760 px de largura: canvas no alto, quatro miniaturas parecidas, abas **Estilo · Forma · Cor · Exportar** e, sempre à mão, Novo seed e Surpreender.

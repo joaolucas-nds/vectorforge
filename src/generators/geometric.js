@@ -5,7 +5,7 @@
 
 
 import { TAU, f, pt, polyPath, starPath, pickOne, polygramPath, contourRadius, contourPath } from '../core/utils.js';
-import { state, PALETTES } from '../core/state.js';
+import { palette } from '../core/state.js';
 
 
 /**
@@ -79,7 +79,7 @@ export function genMandala(cx, cy, sz, n, layers, comp, rnd, SO, FG, FG2, sw, va
     parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sR * 1.4)}" ${SO}/>`);
     parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sR)}" ${FG}/>`);
   } else parts.push(`<path d="${starPath(cx, cy, sR, sR2, n)}" ${FG}/>`);
-  parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.016)}" fill="${PALETTES[state.pal].bg}"/>`);
+  parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.016)}" fill="${palette().bg}"/>`);
   return parts.join('\n');
 }
 

@@ -3,6 +3,8 @@
 import { state } from './state.js';
 import { setStatus } from './generate.js';
 import { pngScale } from './panels.js';
+import { shareUrl } from './link.js';
+import { toast } from './toast.js';
 
 /**
  * SVG do desenho, pronto para exportar. O elemento na tela tem largura e altura multiplicadas pelo
@@ -71,4 +73,11 @@ export function xPNG() {
 export function copySVG() {
   const str = getSVGString();
   navigator.clipboard.writeText(str).then(() => setStatus('st.copied'), () => setStatus('st.copyFail'));
+}
+
+/** Copia o link que reproduz o desenho atual. Ornamento feito à mão não cabe num link, e o aviso diz. */
+export function copyLink() {
+  navigator.clipboard.writeText(shareUrl()).then(
+    () => toast(state.sketches ? 'link.copiedSketch' : 'link.copied'),
+    () => toast('link.copyFail'));
 }

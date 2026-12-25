@@ -5,8 +5,7 @@
 // vazio, geometria exata, no máximo um ponto cheio de acento. Até v0.11.0, os 6 tipos saíam
 // iguais para qualquer seed.
 
-import { TAU, f, pt, escapeXml, polyPath, pickOne } from '../core/utils.js';
-import { state, PALETTES } from '../core/state.js';
+import { TAU, f, pt, polyPath, pickOne } from '../core/utils.js';
 
 /** Contorno fechado de um símbolo: círculo, quadrado, triângulo ou hexágono de raio r. */
 function outlinePath(kind, cx, cy, r) {
@@ -256,12 +255,6 @@ export function genMinCircles(cx, cy, sz, comp, rnd, SO, FG, sw) {
  * até v0.11.0 era sempre o caractere ✦, que a régua de silhueta nem enxerga (<text>).
  */
 export function genGlyph(cx, cy, sz, comp, sym, rnd, SO, FG, sw) {
-  const text = document.getElementById('tv-ta').value.trim();
-  if (text) {
-    const font = state.font;
-    const fsize = sz * 0.9;
-    return `<text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="middle" font-family="${font}" font-size="${f(fsize)}" fill="none" stroke="${PALETTES[state.pal].stroke}" stroke-width="${sw * 0.5}">${escapeXml(text)}</text>`;
-  }
   const parts = [];
   const count = pickOne([1, 1, 2, 3], rnd);
   const gh = sz * (count === 1 ? 1.1 : count === 2 ? 0.8 : 0.6), gw = gh * 0.62, gap = gw * 0.35;

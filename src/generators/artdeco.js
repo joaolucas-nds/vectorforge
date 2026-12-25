@@ -5,7 +5,7 @@
 
 
 import { TAU, f, pt, polyPath, starPath, pickOne, steppedDiamondPath, contourRadius, contourPath } from '../core/utils.js';
-import { state, PALETTES } from '../core/state.js';
+import { palette } from '../core/state.js';
 
 
 /**
@@ -321,6 +321,6 @@ export function genADOrn(cx, cy, sz, comp, sym, rnd, SO, FG, FG2, sw) {
   if (coreKind === 'sun') parts.push(`<path d="${starPath(cx, cy, sz * 0.12, sz * 0.06, 12)}" ${FG}/>`);
   else if (coreKind === 'step') parts.push(`<path d="${steppedDiamondPath(cx, cy, 3, sz * 0.1, sz * 0.1)}" ${FG}/>`);
   else parts.push(`<path d="${polyPath(cx, cy, sz * 0.09, 8, Math.PI / 8)}" ${FG}/>`);
-  parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.035)}" fill="${PALETTES[state.pal].bg}"/>`);
+  parts.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sz * 0.035)}" fill="${palette().bg}"/>`);
   return parts.join('\n');
 }

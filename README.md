@@ -10,13 +10,14 @@ Gerador procedural de arte vetorial no navegador: ornamentos, molduras, divisore
 - **9 estilos, 53 tipos de saída** (tabela abaixo, com os nomes internos), cada um gerado por algoritmo — nada de imagem pronta.
 - **Sliders de parâmetro:** Complexidade (densidade), Simetria (eixos/cópias), espessura do traço, opacidade do preenchimento e Seed (1–999).
 - **Reprodutível:** mesmo seed + mesmos parâmetros = o mesmo SVG, byte a byte.
-- **8 paletas** coordenadas (traço, acento, fundo), com fundo da paleta, branco ou preto, e canvas de 50 a 3000 px com proporções prontas (1:1, 4:3, 16:9, 3:4, A4).
+- **8 paletas** coordenadas (traço, acento, fundo), com fundo da paleta, branco ou preto, **paleta aleatória** harmônica, e canvas de 50 a 3000 px com proporções prontas (1:1, 4:3, 16:9, 3:4, A4).
 - **🎲 Surpreender** (tecla Espaço): sorteia estilo, tipo, paleta e parâmetros — nunca repete o anterior. **Cadeados** seguram o que você gostou.
 - **4 miniaturas «Parecidos com este»** em volta do resultado atual — clique numa para adotá-la.
 - **Desfazer/refazer** (Ctrl+Z / Ctrl+Shift+Z), **histórico em miniaturas** clicáveis e **Novo seed** (R). Tudo redesenha na hora, sem botão de gerar.
 - **Texto → Forma:** põe um texto curto dentro de um anel decorado, com 5 famílias tipográficas.
 - **Desenhar à mão:** esboce com o mouse e o app gera um ornamento na área desenhada.
 - **Modo Pixel Art:** a mesma lógica de simetria, em pixels.
+- **Link do desenho:** o endereço reproduz exatamente o que está na tela; **favoritos** no navegador, com exportar e importar `.json`.
 - **Export:** SVG, PNG em 1×, 2× ou 4× e cópia do código SVG.
 - **Teclado:** tudo alcançável por Tab, com dicas e foco visível.
 

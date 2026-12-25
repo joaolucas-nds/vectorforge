@@ -1,9 +1,10 @@
 // Gerado a partir de vectorforge.html v0.2.0 (F3 esbuild) — corpo das funções preservado 1:1.
 
-import { state, PALETTES, canvasBg } from './state.js';
+import { state, palette, canvasBg, usesText, withSnapshot } from './state.js';
 import { t } from './i18n.js';
 import { setTip } from './tips.js';
-import { paintSections } from './panels.js';
+import { paintSections, paintNotes } from './panels.js';
+import { syncAddress } from './link.js';
 import { mkRand, snoiseSetSeed } from './utils.js';
 import { fitToView, updateGrid } from './view.js';
 import { genADMedallion, genADFrame, genADCorner, genADOrn } from '../generators/artdeco.js';
@@ -110,40 +111,46 @@ export function generateContent(style, type, cx, cy, sz, comp, sym, seed, pal, s
   return genMandala(cx, cy, sz, n, layers, comp, rnd, SO, FG, FG2, sw);
 }
 
-/** Tipos em que o texto do Texto → Forma vira o desenho. */
-const TEXT_TYPES = ['glyph', 'symbol', 'mark'];
+/**
+ * O desenho do `state` atual numa caixa qualquer: com texto (Texto → Forma) ou do gerador do tipo. É o
+ * caminho único do desenho principal, das miniaturas e do ornamento feito à mão.
+ */
+export function drawArt(cx, cy, sz, sw = state.sw) {
+  const s = state;
+  if (usesText(s)) return genTextShape(cx, cy, sz, s.text.trim(), s.font, sw);
+  return generateContent(s.style, s.type, cx, cy, sz, s.comp, s.sym, s.seed, palette(), sw, s.fill);
+}
+/** O mesmo, centrado e do tamanho do canvas. */
+const drawFull = sw => drawArt(state.w / 2, state.h / 2, Math.min(state.w, state.h) * 0.46, sw);
 
 /**
- * Desenho completo de um snapshot no canvas atual — o mesmo caminho para o desenho principal e para
- * as miniaturas, texto incluído.
- * @param {object} s - snapshot (ver explore.js)
- * @param {number} [sw] - espessura do traço (a do snapshot, por padrão)
+ * Miniatura de um retrato, no canvas e nas cores DELE, reduzida pelo viewBox (FIX-007), com traço
+ * mínimo para não sumir.
  */
-function renderSnapshot(s, sw = s.sw) {
-  const cx = state.w / 2, cy = state.h / 2, sz = Math.min(state.w, state.h) * 0.46;
-  const pal = PALETTES[s.pal];
-  if (TEXT_TYPES.includes(s.type) && document.getElementById('tv-ta').value.trim()) {
-    // FIX-005: o traço vinha vazio, e os anéis sem `fill="none"` nasciam como um disco preto sobre a palavra.
-    const SO = `fill="none" stroke="${pal.stroke}" stroke-width="${sw}"`;
-    return genTextShape(cx, cy, sz, s.comp, s.sym, mkRand(s.seed), SO, '', sw);
-  }
-  return generateContent(s.style, s.type, cx, cy, sz, s.comp, s.sym, s.seed, pal, sw, s.fill);
+export function thumbSvg(s) {
+  return withSnapshot(s, () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.w} ${s.h}" aria-hidden="true"><rect class="bg-rect" width="${s.w}" height="${s.h}" fill="${canvasBg()}"/>${drawFull(Math.max(s.sw, Math.min(s.w, s.h) / 130))}</svg>`);
+}
+
+/** Endereço de imagem de um retrato: SVG, ou os pixels quando é pixel art. */
+function thumbSrc(s, svg) {
+  if (s.mode !== 'pixel') return 'data:image/svg+xml,' + encodeURIComponent(svg ?? thumbSvg(s));
+  const c = document.createElement('canvas');
+  withSnapshot(s, () => genPixelArt(c));
+  return c.toDataURL() || '';
 }
 
 /**
- * Miniatura de um snapshot, no canvas DELE, reduzida pelo viewBox (FIX-007), com traço mínimo para não
- * sumir. Os geradores de página inteira leem o tamanho em `state`, então ele é trocado e devolvido.
- * `data-pal` deixa o botão de fundo repintar a miniatura sem redesenhá-la.
+ * Põe a miniatura de um retrato num botão, como imagem: um tipo pesado chega a 120 KB de SVG, e uma
+ * fileira deles vivos na página pesa em cada clique.
+ * @param {string} [svg] - thumbSvg(s), se já foi feito
  */
-export function thumbSvg(s) {
-  const { w, h } = state;
-  try {
-    state.w = s.w; state.h = s.h;
-    const body = renderSnapshot(s, Math.max(s.sw, Math.min(s.w, s.h) / 130));
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.w} ${s.h}" aria-hidden="true"><rect class="bg-rect" data-pal="${s.pal}" width="${s.w}" height="${s.h}" fill="${canvasBg(s.pal)}"/>${body}</svg>`;
-  } finally {
-    state.w = w; state.h = h;
-  }
+export function paintThumb(button, s, svg) {
+  const img = document.createElement('img');
+  img.alt = '';
+  img.src = thumbSrc(s, svg);
+  img.style.aspectRatio = `${s.w} / ${s.h}`;
+  img.style[s.w >= s.h ? 'width' : 'height'] = '100%';
+  button.replaceChildren(img);
 }
 
 /**
@@ -152,6 +159,7 @@ export function thumbSvg(s) {
  * entrar no desenho.
  */
 export function doGen() {
+  state.sketches = 0;
   setStatus('st.working');
   state.comp = +document.getElementById('s-comp').value / 100;
   state.sym  = +document.getElementById('s-sym').value / 100;
@@ -165,7 +173,7 @@ export function doGen() {
   } else {
     const svgMarkup = `<svg id="main-svg" xmlns="http://www.w3.org/2000/svg" width="${state.w}" height="${state.h}" viewBox="0 0 ${state.w} ${state.h}">
   <rect class="bg-rect" width="${state.w}" height="${state.h}" fill="${canvasBg()}"/>
-  ${renderSnapshot(state)}
+  ${drawFull()}
 </svg>`;
     document.getElementById('main-svg').outerHTML = svgMarkup;
   }
@@ -192,10 +200,12 @@ export let currentThumb = '';
 /** Miniaturas «Parecidos com este»: a 0 é o estado atual; as outras, ±20 e seed novo (DEC-015). */
 export function generateVariations() {
   variationSnapshots().forEach((v, i) => {
-    const svg = thumbSvg(v);
+    const el = document.getElementById('vt' + i);
     state.vars[i] = v;
+    if (v.mode === 'pixel') { paintThumb(el, v); return; }
+    const svg = thumbSvg(v);
     if (i === 0) currentThumb = svg;
-    document.getElementById('vt' + i).innerHTML = svg;
+    el.innerHTML = svg;
   });
   titleVariations();
 }
@@ -227,6 +237,8 @@ export function updateInfo() {
   document.getElementById('crumb').textContent = artName(state);
   document.getElementById('meta').textContent = t('info.meta', { seed: state.seed, w: state.w, h: state.h, n });
   paintSections(locks);
+  paintNotes();
+  syncAddress();
 }
 
 let lastStatus = null;

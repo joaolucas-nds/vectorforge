@@ -2,8 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="refresh" content="0; url=dist/vectorforge.html">
 <title>VectorForge</title>
+<!-- O desenho de um link vem depois do #, e o refresh por meta o perderia. -->
+<script>location.replace('dist/vectorforge.html' + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=dist/vectorforge.html"></noscript>
 </head>
 <body>
 <p>Redirecionando para <a href="dist/vectorforge.html">VectorForge</a>...</p>

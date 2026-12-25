@@ -10,7 +10,8 @@
 //
 // O jsdom não calcula layout: aparência, corte na tela e contraste são roteiro do dono.
 
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -22,13 +23,17 @@ const file = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ROOT, '
 const html = readFileSync(file, 'utf8');
 const template = readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');
 
+// Stub mínimo de DOM: view.js e ui.js registram listeners ao serem importados.
+const stub = { value: '', addEventListener() {}, style: {} };
+globalThis.document = { addEventListener() {}, getElementById: () => stub, querySelector: () => stub, querySelectorAll: () => [] };
+
 /** Importa módulos puros do src/ (ESM em .js) por um bundle temporário. */
 async function loadSrc() {
   const tmp = mkdtempSync(path.join(tmpdir(), 'vf-ui-'));
   const out = path.join(tmp, 'src.mjs');
   try {
     await esbuild.build({
-      stdin: { contents: "export { DICT } from './src/core/i18n.js';\nexport { TYPES_BY_STYLE, STYLES, PALETTES, FONTS } from './src/core/state.js';\nexport { occupancy, silhouetteIoU } from './src/core/silhouette.js';", resolveDir: ROOT, loader: 'js' },
+      stdin: { contents: "export { DICT } from './src/core/i18n.js';\nexport { TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL } from './src/core/state.js';\nexport { encode, decode } from './src/core/link.js';\nexport { INERT } from './src/core/inert.js';\nexport { randomPalette, contrast } from './src/core/harmony.js';\nexport { generateContent } from './src/core/generate.js';\nexport { occupancy, silhouetteIoU } from './src/core/silhouette.js';", resolveDir: ROOT, loader: 'js' },
       bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'warning',
     });
     return await import(pathToFileURL(out));
@@ -36,9 +41,11 @@ async function loadSrc() {
     rmSync(tmp, { recursive: true, force: true });
   }
 }
-const { DICT, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, occupancy, silhouetteIoU } = await loadSrc();
+const { DICT, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL, encode, decode, INERT, randomPalette, contrast, generateContent, occupancy, silhouetteIoU } = await loadSrc();
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/** Espera fn() ficar verdadeira, até 2 s: máquina lenta demora, defeito não chega nunca. */
+const until = async fn => { for (let i = 0; i < 100 && !fn(); i++) await sleep(20); return !!fn(); };
 let total = 0, failed = 0;
 // Promessa rejeitada sem tratamento dentro do app conta como falha, em vez de derrubar o instrumento.
 process.on('unhandledRejection', e => ok(false, `promessa rejeitada sem tratamento — ${e?.message}`));
@@ -50,15 +57,17 @@ async function group(name, fn) {
   try { await fn(); } catch (e) { ok(false, `${name}: excecao — ${e.message}`); }
 }
 
-/** Abre o app numa janela nova; `lang` semeia a preferência lembrada. */
-async function open(lang, prefs) {
+/** Abre o app numa janela nova; `lang` e `prefs` semeiam o que o navegador lembra. */
+async function open(lang, prefs, { hash = '', favs = null, before = null } = {}) {
   const errors = [];
   const vc = new VirtualConsole(); // sem o ruído de «not implemented» do jsdom
   const dom = new JSDOM(html, {
-    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://localhost/', virtualConsole: vc,
+    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://localhost/' + hash, virtualConsole: vc,
     beforeParse(w) {
       if (lang) w.localStorage.setItem('vf-lang', lang);
       if (prefs) w.localStorage.setItem('vf-ui', prefs);
+      if (favs) w.localStorage.setItem('vf-favs', favs);
+      before?.(w);
       w.addEventListener('error', e => errors.push(String(e.error || e.message)));
     },
   });
@@ -92,8 +101,8 @@ await group('Dicionario', () => {
   const used = [...doc.querySelectorAll('*')].flatMap(e => [e.dataset?.i18n, e.dataset?.i18nTip, e.dataset?.i18nPh]).filter(Boolean);
   ok(used.every(k => k in DICT.pt), `todas as ${used.length} chaves do HTML existem (${used.filter(k => !(k in DICT.pt))})`);
   // Chave que ninguém usa é texto morto: aparece escrita no src/, ou pertence a uma família montada por id.
-  const srcText = ['i18n', 'ui', 'view', 'generate', 'export', 'explore', 'panels', '../main'].map(f => readFileSync(path.join(ROOT, 'src', 'core', f + '.js'), 'utf8').replace(/export const DICT = \{[\s\S]*?\n\};/, '')).join('') + template;
-  const dead = pt.filter(k => !/^(style|type|pal|font|bg|par)\./.test(k) && !srcText.includes(k));
+  const srcText = [...readdirSync(path.join(ROOT, 'src', 'core')), '../main.js'].map(f => readFileSync(path.join(ROOT, 'src', 'core', f), 'utf8').replace(/export const DICT = \{[\s\S]*?\n\};/, '')).join('') + template;
+  const dead = pt.filter(k => !/^(style|type|pal|font|bg|par|inert)\./.test(k) && !srcText.includes(k));
   ok(dead.length === 0, `nenhuma chave sem uso (${dead})`);
   // Rótulo escrito direto no HTML: sobra só o que não se traduz (marca, siglas, proporções, símbolos).
   const loose = [...doc.body.querySelectorAll('*')].filter(e => !['SCRIPT', 'STYLE'].includes(e.tagName))
@@ -120,9 +129,10 @@ await group('Ciclo de exploracao', async () => {
   ok(held, 'cadeados de estilo e complexidade seguram em 8 sorteios');
   for (const k of ['type', 'pal', 'sym', 'sw', 'fill', 'seed']) d.querySelector(`[data-lock="${k}"]`).click();
   const A = read(); key(' '); await sleep(40);
-  ok(eq(read(), A) && $('tb-status').textContent === DICT.pt['st.allLocked'], 'tudo travado: nada muda e o status avisa');
+  ok(eq(read(), A) && !$('toast').hidden && $('toast').textContent.includes(DICT.pt['lock.all']), 'tudo travado: nada muda e um aviso visivel aparece');
   key('r'); await sleep(40); ok(read().seed !== A.seed, 'R troca o seed mesmo travado');
-  for (const b of d.querySelectorAll('[data-lock].on')) b.click();
+  $('toast').querySelector('button').click();
+  ok(!d.querySelector('[data-lock].on') && $('toast').hidden, 'o botao do aviso destrava tudo');
   const s1 = art(), sl = $('s-sw'); sl.value = sl.value > 18 ? 5 : 30; sl.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(220);
   ok(art() !== s1, 'arrastar um slider redesenha');
   const s2 = art(); d.querySelector('.stile[aria-pressed="false"]').click(); await sleep(60);
@@ -268,8 +278,8 @@ await group('Teclado', async () => {
   btn.blur(); await press(d.body, 'Tab'); btn.focus(); S = read();
   ok(!(await press(btn, ' ')) && eq(read(), S), 'Espaco num botao alcancado por TAB: e do botao, nao sorteia');
   ok(!$('tip').hidden && $('tip').textContent === DICT.pt['view.grid'], 'a dica aparece com o foco do teclado');
-  $('s-sym').focus(); ok($('tip').textContent === DICT.pt['par.sym.tip'], 'no slider, a dica do rotulo');
-  await press($('s-sym'), 'Escape'); ok($('tip').hidden, 'Esc fecha a dica');
+  $('s-sw').focus(); ok($('tip').textContent === DICT.pt['par.sw.tip'], 'no slider, a dica do rotulo');
+  await press($('s-sw'), 'Escape'); ok($('tip').hidden, 'Esc fecha a dica');
   const st = d.querySelector('[data-style="celtic"]'); st.focus(); st.click(); await sleep(50);
   ok(d.activeElement?.dataset.style === 'celtic', 'escolher um estilo nao perde o foco');
   btn.dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true }));
@@ -283,10 +293,164 @@ await group('Resolucao do PNG', async () => {
   const b = await open(null, w.localStorage.getItem('vf-ui')); ok(b.$('png-scale').value === '4', 'a escolha fica lembrada'); a.errors.push(...b.errors); b.w.close();
 });
 
+// ── Lote 3 (DEC-031) ────────────────────────────────────────────────────────
+await group('Controle sem efeito', async () => {
+  // A tabela contra os geradores: quem está nela nunca age; quem não está age em algum seed.
+  const V = { comp: [0, 0.3, 0.55, 0.8, 1], sym: [0, 0.2, 0.5, 0.8, 1], sw: [0.2, 3.6], fill: [0, 0.5, 1] };
+  const acts = (st, ty, k, seeds) => {
+    for (let seed = 1; seed <= seeds; seed++) {
+      const g = V[k].map(v => { const a = { comp: 0.55, sym: 0.5, sw: 1.2, fill: 0.3, [k]: v }; return generateContent(st, ty, 200, 200, 184, a.comp, a.sym, seed, PALETTES[0], a.sw, a.fill); });
+      if (g.some(x => x !== g[0])) return true;
+    }
+    return false;
+  };
+  const wrong = [];
+  for (const [st, types] of Object.entries(TYPES_BY_STYLE)) for (const ty of types) for (const k of Object.keys(V)) {
+    const listed = !!INERT[k]?.includes(`${st}/${ty}`);
+    if (acts(st, ty, k, listed ? 40 : 200) === listed) wrong.push(`${k} ${st}/${ty}${listed ? ' (age)' : ' (nao age)'}`);
+  }
+  ok(wrong.length === 0, `a tabela bate com os geradores nos 53 tipos (diferem: ${wrong})`);
+  w.selectStyle('artdeco'); w.selectType('medallion'); await sleep(40); const v = $('s-sym').value;
+  ok($('s-sym').disabled && $('note-sym').textContent === 'Simetria não muda nada no tipo medalhão.' && !$('s-comp').disabled, 'Simetria apagada no medalhao, com o motivo');
+  d.querySelector('[data-lock="sym"]').click(); w.selectType('pattern'); await sleep(40);
+  ok(!$('s-sym').disabled && $('note-sym').hidden && $('s-sym').value === v && d.querySelector('[data-lock="sym"]').classList.contains('on'), 'volta ao trocar de tipo, com o valor e o cadeado');
+  d.querySelector('[data-lock="sym"]').click();
+  w.setMode('pixel'); await sleep(40); ok($('s-sw').disabled && $('s-seed').disabled && !$('s-comp').disabled && !$('note-style').hidden, 'pixel art: traco, preenchimento e seed avisam');
+  w.setMode('vector'); await sleep(40);
+});
+
+await group('Texto que o tipo ignora', async () => {
+  w.selectStyle('organic'); w.selectType('leaf'); await a.text('aura');
+  ok(!$('text-note').hidden && $('text-note-msg').textContent.includes('folha'), 'aviso com o nome do tipo');
+  w.showAsGlyph(); await sleep(60);
+  ok(read().style === 'minimal' && read().type === 'glyph' && d.querySelector('#main-svg text')?.textContent === 'aura' && $('text-note').hidden, '«Mostrar como glifo» leva o texto junto');
+  ok($('s-comp').disabled && !$('s-sw').disabled, 'com o texto no desenho, so o traco age');
+  await a.text('OUTRO'); $('tv-ta').dispatchEvent(new w.Event('change')); await sleep(40); w.selectFont('monospace'); await sleep(40);
+  w.undo(); w.undo(); await sleep(60);
+  ok($('tv-ta').value === 'aura' && d.querySelector('#main-svg text').textContent === 'aura' && /serif/.test(d.querySelector('#main-svg text').getAttribute('font-family')), 'desfazer volta o texto e a fonte');
+  await a.text('');
+});
+
+await group('Historico guarda fundo, modo e cores', async () => {
+  w.selectStyle('organic'); w.selectType('flower'); w.selectPal(1); await sleep(40);
+  const bg = () => d.querySelector('#main-svg .bg-rect').getAttribute('fill');
+  w.toggleBg(); w.undo(); await sleep(40); ok(bg() === PALETTES[1].bg, 'desfazer volta o fundo');
+  w.setMode('pixel'); await sleep(40); w.undo(); await sleep(40); ok($('mb-vec').getAttribute('aria-pressed') === 'true' && $('main-svg').style.display !== 'none', 'desfazer volta do pixel art');
+  w.selectPal(5); w.selectPal(2); await sleep(210);
+  const svgOf = e => decodeURIComponent(e.querySelector('img').src), row = [...$('hist-row').children], red = svgOf(row.at(-2));
+  ok(red.includes(PALETTES[5].stroke) && red.includes(PALETTES[5].bg) && !red.includes(PALETTES[2].stroke), 'miniatura pintada depois sai com as cores dela, nao com as atuais');
+});
+
+await group('Paleta aleatoria', async () => {
+  let min = 99, bad = 0; const seen = new Set();
+  for (let i = 0; i < 2000; i++) { const p = randomPalette(), [s, , b] = p.split('-'); seen.add(p); min = Math.min(min, contrast(s, b)); if (!CUSTOM_PAL.test(p)) bad++; }
+  ok(min >= 4.5 && bad === 0 && seen.size > 1990, `2000 sorteios: contraste minimo ${min.toFixed(2)}, ${seen.size} diferentes, ${bad} mal formadas`);
+  w.shufflePalette(); await sleep(60); const sw = d.querySelector('[data-pal="custom"]'), html1 = art();
+  ok(sw?.getAttribute('aria-pressed') === 'true' && $('pal-label').textContent === 'Aleatória', 'vira a paleta atual, numa amostra propria');
+  w.selectPal(0); await sleep(40); d.querySelector('[data-pal="custom"]').click(); await sleep(40); ok(art() === html1, 'da para voltar a ela pela amostra');
+  const broken = []; for (const [st, types] of Object.entries(TYPES_BY_STYLE)) for (const ty of types) { w.selectStyle(st); w.selectType(ty); if (/undefined|NaN|null/.test(art())) broken.push(ty); }
+  ok(broken.length === 0, `os 53 tipos desenham com paleta propria (falham: ${broken})`);
+});
+
+await group('Link do desenho', async () => {
+  let copied = ''; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: x => { copied = x; return Promise.resolve(); } } });
+  const cases = [
+    () => { w.selectStyle('celtic'); w.selectType('knot'); w.selectPal(3); },
+    () => { w.setRatio(210, 297); w.toggleBg(); w.selectStyle('islamic'); w.selectType('girih'); },
+    () => { w.shufflePalette(); w.selectStyle('organic'); w.selectType('mandala'); },
+    () => { $('tv-ta').value = `<i>&"'#%+ ☽`; $('tv-ta').dispatchEvent(new w.Event('input')); w.showAsGlyph(); w.selectFont('cursive'); },
+  ];
+  const bad = [];
+  for (const [i, f] of cases.entries()) {
+    f(); await sleep(60); w.copyLink(); await sleep(10);
+    const b = await open(null, null, { hash: copied.slice(copied.indexOf('#')) });
+    if (b.art() !== art().replace(/ (width|height)="\d+"(?= viewBox)/g, '') && b.art() !== art()) bad.push(i);
+    a.errors.push(...b.errors); b.w.close();
+  }
+  ok(bad.length === 0, `abrir o link da o mesmo SVG, byte a byte, em ${cases.length} casos (falham: ${bad})`);
+  ok(!$('toast').hidden && $('toast').textContent.includes(DICT.pt['link.copied']), 'aviso de link copiado');
+  ok(await until(() => '#' + copied.split('#')[1] === w.location.hash) && w.history.length === 1, 'o endereco acompanha o desenho sem encher o historico do navegador');
+  w.setMode('pixel'); ok(await until(() => /m=pixel/.test(w.location.hash)), 'o modo entra no link'); w.setMode('vector'); await a.text(''); w.selectFont('serif');
+  // Ida e volta por sorteio: todo retrato possível sobrevive.
+  const rnd = n => Math.floor(Math.random() * n), pick = l => l[rnd(l.length)]; let lost = 0;
+  for (let i = 0; i < 3000; i++) {
+    const style = pick(STYLES).id, S = { style, type: pick(TYPES_BY_STYLE[style]), comp: rnd(101) / 100, sym: rnd(101) / 100, sw: (2 + rnd(35)) / 10, fill: rnd(101) / 100, pal: rnd(2) ? rnd(8) : randomPalette(), seed: 1 + rnd(999), w: 50 + rnd(2951), h: 50 + rnd(2951), bg: pick(['palette', 'white', 'dark']), mode: pick(['vector', 'pixel']), text: pick(['', 'a b', 'é☽&=#', '日本']), font: pick(FONTS) };
+    const r = decode(encode(S)); if (!r?.clean || !eq(r.s, S)) lost++;
+  }
+  ok(lost === 0, `3000 desenhos sorteados: ida e volta sem perda (${lost} perdidos)`);
+});
+
+await group('Link hostil', async () => {
+  const evil = ['#', '#lixo', '#s=__proto__&t=x', '#s=constructor', '#s=artdeco&t=<img src=x onerror=alert(1)>&c=-5&y=1e9&w=NaN&f=&p=99&seed=0&cw=9999999&ch=0',
+    '#s=minimal&t=glyph&x=%3C/text%3E%3Cscript%3Ewindow.pwn=1%3C/script%3E%3Cimg%20src=x%20onerror=window.pwn=1%3E&ff=serif%22onload=%22window.pwn=1',
+    '#s=artdeco&p=%22%3E%3Cscript%3E-aaaaaa-bbbbbb', '#s=artdeco&p=1a2b3c-zzzzzz-ffffff&m=evil&b=url(x)', '#%E0%A4%A', '#s=minimal&t=glyph&x=' + 'W'.repeat(5000)];
+  const bad = [];
+  for (const h of evil) {
+    const b = await open(null, null, { hash: h }); await sleep(60);
+    const s = b.d.getElementById('main-svg');
+    if (b.errors.length || b.w.pwn || b.art().length < 200 || s.querySelector('script, img, [onload], [onerror]') || /NaN|undefined/.test(b.art()) || +b.$('cw').value > 3000 || b.$('tv-ta').value.length > 64) bad.push(h.slice(0, 40));
+    b.w.close();
+  }
+  const lists = evil.map(decode).filter(Boolean).filter(({ s }) => !TYPES_BY_STYLE[s.style]?.includes(s.type) || !FONTS.includes(s.font) || !['palette', 'white', 'dark'].includes(s.bg) || !['vector', 'pixel'].includes(s.mode) || !(PALETTES[s.pal] || CUSTOM_PAL.test(s.pal)));
+  ok(lists.length === 0, `nenhum valor fora das listas passa da leitura (${JSON.stringify(lists[0]?.s) ?? ''})`);
+  ok(bad.length === 0, `${evil.length} links estragados ou maliciosos: abre, desenha e nada executa (falham: ${bad})`);
+  const b = await open(null, null, { hash: evil[4] }); ok(!b.$('toast').hidden && b.$('toast').textContent.includes(DICT.pt['link.bad']), 'avisa que parte do link nao foi lida');
+  b.w.location.hash = '#s=celtic&t=cross&c=50&y=50&w=12&f=0&p=4&seed=9&cw=400&ch=400&r=1';
+  ok(await until(() => b.read().type === 'cross' && b.read().seed === 9 && !b.$('btn-undo').disabled), 'colar outro link na mesma aba troca o desenho e entra no desfazer');
+  // A corrida do endereço: a atualização atrasada (250 ms) dispara DEPOIS de alguém colar um link e
+  // ANTES de a página lê-lo. Aqui ela é disparada à mão nesse instante exato, em vez de torcer pela sorte.
+  let late = null; const plain = b.w.setTimeout.bind(b.w);
+  b.w.setTimeout = (fn, ms, ...x) => { if (ms === 250) { late = fn; return 0; } return plain(fn, ms, ...x); };
+  b.w.newSeed(); await until(() => late);
+  b.w.location.hash = '#s=celtic&t=cross&c=50&y=50&w=12&f=0&p=4&seed=420&cw=400&ch=400&r=1'; late();
+  ok(await until(() => b.read().seed === 420), 'link colado no instante em que o endereco ia ser atualizado nao se perde');
+  b.w.setTimeout = plain; b.w.newSeed(); b.w.undo(); await until(() => /seed=420/.test(b.w.location.hash));
+  b.w.location.hash = '#lixo'; ok(await until(() => /^#s=celtic/.test(b.w.location.hash)) && b.read().seed === 420, 'colar lixo nao muda o desenho, e o endereco volta a descreve-lo');
+  b.w.close();
+  const c = await open(null, null, { hash: `#s=celtic&t=cross&c=50&y=50&w=12&f=0&p=4&seed=9&cw=400&ch=400&r=${ART_REV + 1}` }); ok(c.$('toast').textContent.includes(DICT.pt['link.rev']), 'link de outra revisao dos geradores avisa que pode ter mudado'); c.w.close();
+  const base = createHash('sha1').update(readFileSync(path.join(ROOT, 'scripts', 'regress-baseline.json'), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
+  // Mudou a linha de base? Se uma saída ANTIGA mudou, suba ART_REV (src/core/state.js). Em todo caso, atualize este par.
+  const REV = { rev: 1, baseline: 'e274da365665b5f169c83da7b548f447a45c5338' };
+  ok(REV.rev === ART_REV && REV.baseline === base, `ART_REV acompanha a linha de base do regress (rev ${ART_REV}, ${base.slice(0, 8)})`);
+});
+
+await group('Favoritos', async () => {
+  const b = await open(), $b = b.$, grid = $b('fav-grid'), W = b.w, stored = () => JSON.parse(W.localStorage.getItem('vf-favs')).items;
+  const toast = k => $b('toast').textContent.includes(DICT.pt[k].split('{')[0]);
+  ok(grid.children.length === 0 && !$b('fav-empty').hidden, 'comeca vazio, com a explicacao');
+  W.saveFav(); const first = b.art(); W.selectStyle('celtic'); await sleep(60); W.saveFav(); await sleep(80);
+  ok(grid.children.length === 2 && stored().length === 2 && $b('fav-count').textContent === '2 salvos' && [...grid.children].every(e => e.querySelector('img')), 'salvar: na tela, gravado e com miniatura');
+  W.saveFav(); ok(grid.children.length === 2 && toast('fav.dup'), 'o mesmo desenho nao entra duas vezes');
+  grid.children[1].children[0].click(); await sleep(60); ok(b.art() === first && !$b('btn-undo').disabled, 'abrir traz o desenho e entra no desfazer');
+  const keep = stored(); grid.children[0].children[1].click(); ok(stored().length === 1 && toast('fav.removed'), 'remover');
+  $b('toast').querySelector('button').click(); ok(eq(stored(), keep), 'desfazer a remocao devolve na mesma posicao');
+  // Importar: junta, não repete, ignora lixo.
+  const file = o => ({ size: 100, text: async () => (typeof o === 'string' ? o : JSON.stringify(o)) });
+  const imp = async o => { Object.defineProperty($b('fav-file'), 'files', { configurable: true, value: [file(o)] }); $b('fav-file').dispatchEvent(new W.Event('change')); await sleep(40); };
+  await imp({ items: [keep[0], 's=organic&t=leaf&c=1&y=2&w=12&f=0&p=0&seed=5&cw=400&ch=400&r=1', '<script>', 7, null, 's=nada'] });
+  ok(eq(stored().slice(0, 2), keep) && stored().length === 3 && toast('fav.imported'), 'importar junta so o que e novo e valido, sem mexer nos atuais');
+  const n = stored().length; for (const x of ['nao e json', '[]', '{"items":"x"}', '{"items":[]}']) { await imp(x); if (!toast('fav.badFile')) ok(false, 'arquivo ruim sem aviso: ' + x); }
+  ok(stored().length === n, 'arquivo sem favoritos: avisa e nada muda');
+  await imp({ items: Array.from({ length: 300 }, (_, i) => `s=celtic&t=knot&c=50&y=50&w=12&f=0&p=0&seed=${i + 1}&cw=400&ch=400&r=1`) });
+  ok(stored().length === 200 && toast('fav.importedPart') && eq(stored().slice(0, 2), keep), 'a lista para em 200 e avisa');
+  W.saveFav(); W.newSeed(); await sleep(40); W.saveFav(); ok(stored().length === 200, 'lista cheia nao grava por cima');
+  a.errors.push(...b.errors); W.close();
+  const c = await open(null, null, { favs: '{"items":["s=celtic&t=knot&c=50&y=50&w=12&f=0&p=0&seed=3&cw=400&ch=400&r=1", "x"]}' }); ok(c.$('fav-grid').children.length === 1 && c.$('fav-count').textContent === '1 salvo', 'a proxima visita encontra a lista, sem o que nao se le'); a.errors.push(...c.errors); c.w.close();
+  const e = await open(null, null, { before: w2 => { Object.defineProperty(w2, 'localStorage', { get() { throw new Error('bloqueado'); } }); } });
+  e.w.saveFav(); ok(e.art().length > 300 && e.$('fav-grid').children.length === 1 && e.$('toast').textContent === DICT.pt['fav.noStore'] && !e.errors.length, 'armazenamento bloqueado: avisa, e o resto funciona'); e.w.close();
+});
+
+await group('Rabisco', async () => {
+  const seed = read().seed; w.toggleDraw(); const h = $('svg-holder'), ev = (t, x, y) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: y }); (t === 'mousedown' ? h : d).dispatchEvent(e); };
+  ev('mousedown', 10, 10); for (let i = 0; i < 8; i++) ev('mousemove', 20 + i * 15, 30 + i * 9); ev('mouseup', 150, 100);
+  ok(d.querySelectorAll('#main-svg > g').length === 1 && read().seed === seed, 'o ornamento feito a mao nao troca o seed do desenho');
+  w.copyLink(); await sleep(10); ok($('toast').textContent.includes(DICT.pt['link.copiedSketch']), 'copiar o link avisa que o rabisco nao vai'); w.toggleDraw();
+});
+
 await group('Geral', () => {
   const notBtn = [...d.querySelectorAll('[onclick]')].filter(e => !['BUTTON', 'A'].includes(e.tagName));
   ok(notBtn.length === 0, `todo elemento clicavel e botao ou link (${notBtn.length} fora)`);
-  const unnamed = [...d.querySelectorAll('button, select, input, textarea')].filter(e => !e.getAttribute('aria-label') && !e.textContent.trim() && !d.querySelector(`label[for="${e.id}"]`));
+  const unnamed = [...d.querySelectorAll('button, select, input, textarea')].filter(e => !e.closest('.toast') && !e.getAttribute('aria-label') && !e.textContent.trim() && !d.querySelector(`label[for="${e.id}"]`));
   ok(unnamed.length === 0, `todo controle tem nome para leitor de tela (sem nome: ${unnamed.map(e => e.id || e.className)})`);
   const icons = [...d.querySelectorAll('use')].filter(u => !d.querySelector(u.getAttribute('href')));
   ok(icons.length === 0, `todo icone existe (faltam: ${icons.map(u => u.getAttribute('href'))})`);

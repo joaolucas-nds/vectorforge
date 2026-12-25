@@ -6,14 +6,16 @@
 // Anti-repetição (DEC-022): R e Surprise sorteiam vários candidatos e mostram o que menos repete
 // as últimas imagens exibidas — por silhueta e pelas escolhas discretas do gerador.
 
-import { state, STYLES, TYPES_BY_STYLE, PALETTES, canvasBg } from './state.js';
+import { state, STYLES, TYPES_BY_STYLE, PALETTES, palette, snapshot, withSnapshot, usesText } from './state.js';
 import { mkRand, recordChoices } from './utils.js';
-import { buildStyleGrid, buildTypeChips, buildPalettes, paintCanvasSize, paintSlider } from './ui.js';
+import { buildStyleGrid, buildTypeChips, buildPalettes, buildFontChips, paintCanvasSize, paintSlider, setMode } from './ui.js';
 import { t } from './i18n.js';
 import { setTip } from './tips.js';
-import { paintSections } from './panels.js';
-import { doGen, setStatus, generateContent, thumbSvg, currentThumb, artName } from './generate.js';
-import { fitToView } from './view.js';
+import { paintSections, paintNotes } from './panels.js';
+import { toast } from './toast.js';
+import { randomPalette } from './harmony.js';
+import { doGen, generateContent, currentThumb, paintThumb, artName } from './generate.js';
+import { fitToView, paintBgButton } from './view.js';
 import { occupancy, silhouetteIoU } from './silhouette.js';
 
 /** Parâmetros que o Surprise sorteia e que um cadeado pode travar. */
@@ -27,12 +29,6 @@ const history = [];
 let cursor = -1;
 let restoring = false;
 
-/** Fotografia dos parâmetros que definem a arte, canvas incluído (o que vai para o histórico e para as variações). */
-export function snapshot() {
-  return { style: state.style, type: state.type, comp: state.comp, sym: state.sym,
-           sw: state.sw, fill: state.fill, pal: state.pal, seed: state.seed,
-           w: state.w, h: state.h };
-}
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function setSlider(id, value, label) {
@@ -55,8 +51,11 @@ export function applySnapshot(s) {
   document.getElementById('s-seed').value = s.seed;
   document.getElementById('cw').value = s.w;
   document.getElementById('ch').value = s.h;
+  document.getElementById('tv-ta').value = s.text;
   paintCanvasSize();
-  buildStyleGrid(); buildTypeChips(); buildPalettes();
+  buildStyleGrid(); buildTypeChips(); buildPalettes(); buildFontChips();
+  paintBgButton();
+  setMode(s.mode);
 }
 
 /** Registra o estado atual no histórico (ignora repetição; descarta o «futuro» depois de um undo). */
@@ -73,9 +72,8 @@ export function recordHistory() {
 
 /**
  * Faixa do histórico: as 12 últimas entradas (ou as 12 a partir da atual, quando se voltou mais que
- * isso). Cada miniatura é desenhada uma vez, como imagem, e o botão é reaproveitado — tipo pesado chega
- * a 120 KB de SVG, e 12 deles vivos na página pesavam em cada clique. Botão que continua na faixa não sai do lugar, para não
- * perder o foco do teclado.
+ * isso). Cada miniatura é desenhada uma vez e o botão é reaproveitado. Botão que continua na faixa não
+ * sai do lugar, para não perder o foco do teclado.
  */
 export function paintHistory() {
   const row = document.getElementById('hist-row');
@@ -86,16 +84,7 @@ export function paintHistory() {
     h.el = document.createElement('button');
     h.el.className = 'thumb';
     // A miniatura «Atual» acabou de ser desenhada; serve de cópia quando é o mesmo estado.
-    const svg = state.vars[0] && same(state.vars[0], h.s) ? currentThumb : thumbSvg(h.s);
-    const img = document.createElement('img');
-    img.alt = '';
-    // O fundo sai da imagem e vira cor do elemento, para o botão de fundo trocá-lo sem redesenhar.
-    img.src = 'data:image/svg+xml,' + encodeURIComponent(svg.replace(/<rect class="bg-rect"[^>]*>/, ''));
-    img.dataset.pal = h.s.pal;
-    img.style.background = canvasBg(h.s.pal);
-    img.style.aspectRatio = `${h.s.w} / ${h.s.h}`;
-    img.style[h.s.w >= h.s.h ? 'width' : 'height'] = '100%';
-    h.el.append(img);
+    paintThumb(h.el, h.s, state.vars[0] && same(state.vars[0], h.s) && h.s.mode === 'vector' ? currentThumb : undefined);
     h.el.addEventListener('click', () => goTo(history.indexOf(h)));
   }
   const keep = new Set(shown.map(h => h.el));
@@ -119,7 +108,8 @@ function goTo(i) {
   restore();
 }
 
-function commit(s) { applySnapshot(s); doGen(); recordHistory(); }
+/** Adota um retrato: controles, desenho e histórico. */
+export function commit(s) { applySnapshot(s); doGen(); recordHistory(); }
 
 // ── Anti-repetição no sorteio (DEC-022, análise 261119) ─────────────────────
 // R e Surprise geram até `max` candidatos e mostram o que menos repete as `recent` últimas imagens
@@ -135,12 +125,10 @@ const FP_CACHE_MAX = 300;
 
 /**
  * Dá para prever o que o doGen vai desenhar? Não no Pixel Art (não é SVG) nem com texto no
- * Text→Form (o doGen desenha com genTextShape, não com generateContent): aí o sorteio é o de antes.
+ * Texto → Forma (o desenho é o texto, não o gerador): aí vale o primeiro sorteio.
  */
 function canPreview() {
-  if (state.mode === 'pixel') return false;
-  const ta = document.getElementById('tv-ta');
-  return !(ta && ta.value.trim());
+  return state.mode === 'vector' && !state.text.trim();
 }
 
 /**
@@ -150,13 +138,12 @@ function canPreview() {
  * @returns {{kind: string, occ: Set<number>, ch: number[]}}
  */
 function fingerprint(s) {
-  const key = [s.style, s.type, s.comp, s.sym, s.sw, s.fill, s.seed, state.w, state.h].join('|');
+  const key = [s.style, s.type, s.comp, s.sym, s.sw, s.fill, s.seed, s.w, s.h].join('|');
   let fp = fpCache.get(key);
   if (!fp) {
-    const cx = state.w / 2, cy = state.h / 2, sz = Math.min(state.w, state.h) * 0.46;
-    const [svg, ch] = recordChoices(() =>
-      generateContent(s.style, s.type, cx, cy, sz, s.comp, s.sym, s.seed, PALETTES[s.pal], s.sw, s.fill));
-    fp = { kind: s.style + '/' + s.type, occ: occupancy(svg, state.w, state.h), ch };
+    const [svg, ch] = withSnapshot(s, () => recordChoices(() =>
+      generateContent(s.style, s.type, s.w / 2, s.h / 2, Math.min(s.w, s.h) * 0.46, s.comp, s.sym, s.seed, palette(s.pal), s.sw, s.fill)));
+    fp = { kind: s.style + '/' + s.type, occ: occupancy(svg, s.w, s.h), ch };
     if (fpCache.size >= FP_CACHE_MAX) fpCache.clear();
     fpCache.set(key, fp);
   }
@@ -239,7 +226,7 @@ export function surprise(rand = Math.random) {
   };
   const s = pickNovel(draw);
   if (s) { commit(s); return true; }
-  setStatus('st.allLocked');
+  toast('lock.all', { action: 'lock.release', onAction: unlockAll });
   return false;
 }
 
@@ -302,6 +289,15 @@ export function toggleLock(key) {
   locks[key] = !locks[key];
   paintLocks();
 }
+/** Solta todos os cadeados. */
+export function unlockAll() {
+  for (const k of LOCKABLE) locks[k] = false;
+  paintLocks();
+}
+/** Troca a paleta por uma própria, sorteada com harmonia e contraste conferido. */
+export function shufflePalette() { commit({ ...snapshot(), pal: randomPalette() }); }
+/** Leva o texto digitado para um tipo que o mostra. */
+export function showAsGlyph() { commit({ ...snapshot(), style: 'minimal', type: 'glyph', mode: 'vector' }); }
 /** Refaz o estado e a dica dos cadeados. */
 export function paintLocks() {
   document.querySelectorAll('[data-lock]').forEach(b => {
@@ -355,7 +351,10 @@ export function initExplore() {
   });
   ['cw', 'ch'].forEach(id => document.getElementById(id).addEventListener('change', () => { doGen(); recordHistory(); }));
   document.getElementById('s-seed').addEventListener('change', e => commitSeed(e.target));
-  document.getElementById('tv-ta').addEventListener('input', () => schedule(300));
+  const ta = document.getElementById('tv-ta');
+  ta.addEventListener('input', () => { state.text = ta.value; paintNotes(); schedule(300); });
+  // Texto que não aparece no desenho não vira entrada própria: entra junto com a próxima ação.
+  ta.addEventListener('change', () => { if (usesText(state) || !state.text.trim()) recordHistory(); });
 
   document.addEventListener('mousedown', () => { tabbed = false; }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Tab') tabbed = true; }, true);

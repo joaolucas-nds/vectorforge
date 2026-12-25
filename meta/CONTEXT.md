@@ -60,6 +60,11 @@ vectorforge/
 │   │   ├── i18n.js              # todos os textos da interface, PT e EN; t(), setLang (DEC-029)
 │   │   ├── tips.js              # dica dos controles (mouse e teclado) e nome para leitor de tela: setTip() (DEC-030)
 │   │   ├── panels.js            # seções recolhíveis, resumos, proporções, preferências lembradas (vf-ui)
+│   │   ├── link.js              # retrato ↔ endereço (#s=…): encode/decode com lista permitida, syncAddress (DEC-031)
+│   │   ├── favs.js              # favoritos em localStorage (vf-favs): cada um é o texto do link; .json
+│   │   ├── harmony.js           # paleta aleatória: randomPalette(), contrast()
+│   │   ├── inert.js             # controles que nunca agem num tipo, e o motivo: whyInert()
+│   │   ├── toast.js             # aviso visível com ação opcional
 │   │   ├── ui.js                # grades de escolha (<button aria-pressed>): buildStyleGrid/buildTypeChips/buildPalettes/
 │   │   │                        #   buildFontChips/paintCanvasSize + select*/setRatio/setMode + sliders
 │   │   ├── view.js              # zoom/fitToView/applyZoom/toggleBg/toggleGrid/updateGrid + modo Draw
@@ -192,12 +197,16 @@ Todo gerador segue a assinatura `gen*(cx, cy, sz, comp, sym, rnd, SO, FG, [FG2],
 
 9. **Injetar código num template com `String.replace(marcador, texto)`** *(FIX-004, 2026-11-15)* — com STRING no segundo argumento, o `replace` interpreta `$&`, `$'`, `` $` `` e `$$` dentro do texto inserido; o minificador pode gerar `$&&` (uma variável chamada `$`), e o JS sai quebrado sem erro no build. → Sempre substituir por FUNÇÃO (`html.replace(m, () => js)`) e conferir que o resultado contém o texto inteiro (`scripts/build.js` já faz as duas coisas). O `npm run regress` e o `npm run seeds` NÃO pegam isso: testam o `src/`, não o `dist/` — quem pega é a sonda de interface ou `grep -c "//__SCRIPT__" dist/vectorforge.html` = 0.
 
+10. **Gerador ler `PALETTES[state.pal]`** *(DEC-031, 2026-12-22)* — quebra com paleta própria, em que `state.pal` é texto e não índice. → Sempre `palette()`. E código que desenha um retrato que não é o atual (miniatura, histórico, favorito) roda dentro de `withSnapshot(s, …)`: vários geradores leem canvas e cores do `state`.
+
+11. **Regravar a linha de base do regress sem olhar `ART_REV`** *(DEC-031)* — link e favorito guardam parâmetros, então mudar um gerador muda o que eles mostram. → Se uma saída antiga mudou, suba `ART_REV` em `src/core/state.js` e atualize o par `REV` em `scripts/ui.mjs`; o `npm run ui` reprova até isso ser feito.
+
 ---
 
 ## 📁 Arquivos Críticos (não mexer sem contexto)
 > Conhecimento **estável** — movido do STATUS em 2026-11-11 (formato do kit v1.135.0).
 
-- **`src/` (22 módulos ES)** — o código-fonte real. Antes de editar: ler CONTEXT.md (seção "Como o pipeline funciona" + "Inventário de Geradores" + Armadilha 8) + DEC-001 a DEC-011 no DECISIONS.md. Depois de editar, **sempre rodar `npm run build`** antes de testar.
+- **`src/` (27 módulos ES)** — o código-fonte real. Antes de editar: ler CONTEXT.md (seção "Como o pipeline funciona" + "Inventário de Geradores" + Armadilha 8) + DEC-001 a DEC-011 no DECISIONS.md. Depois de editar, **sempre rodar `npm run build`** antes de testar.
 - **`dist/vectorforge.html`** — o arquivo que o usuário efetivamente abre (e que o GitHub Pages serve). Versionado no Git — ver DEC-010. Nunca editar à mão.
 - **`index.html`** (raiz) — redirect para `dist/vectorforge.html`, existe só por causa do GitHub Pages. Não confundir com `src/index.html` (o template do build).
 - **`scripts/build.js`** — lógica de bundling + inlining. Mudar com cuidado.

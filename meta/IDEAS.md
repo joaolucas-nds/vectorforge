@@ -34,9 +34,6 @@ Cada `convertDrawToOrnament()` adiciona um `<g>` ao SVG. Manter um array de refe
 ### 2026-06-23 — Modo "Combinar estilos" (style blending)
 Misturar dois geradores: ex. 70% Art Deco + 30% Celtic. Implementável como interpolação de parâmetros ou como chamada de dois geradores com composição de `<g>`. Complexidade média; resultado potencialmente muito interessante.
 
-### 2026-06-23 — Preset gallery (biblioteca de seeds favoritos)
-Um painel lateral que permite salvar/carregar configurações completas (estilo, tipo, parâmetros, seed, paleta) via `localStorage`. O usuário monta sua biblioteca pessoal de ornamentos favoritos. Implementação: serializar `state` como JSON em `localStorage`.
-
 ### 2026-06-23 — Gerador de padrão de repetição (pattern fill / seamless tile)
 Gerar um tile SVG com `<pattern>` e `patternUnits="userSpaceOnUse"` que pode ser aplicado como preenchimento. Especialmente útil para tessellations e Islamic girih. O SVG `<pattern>` é suportado por todas as ferramentas destino.
 
@@ -98,6 +95,7 @@ As funções `genADMedallion`, `genBQFrame`, etc. ainda sem docstrings completas
 
 ## ✅ Concluídas
 
+- **Preset gallery** (ideia de 2026-06-23) — virou os favoritos, com exportar e importar `.json`, em v0.18.0, DEC-031. Guarda o link do desenho em vez do `state` em JSON.
 - **Sonda de interface (jsdom) promovida a instrumento** (ideia de 2026-11-15) — `scripts/ui.mjs` + `npm run ui`, v0.16.0, DEC-029. A sonda foi a única rede que pegou o FIX-004; custo real: cerca de 40 pacotes de desenvolvimento.
 - **Gerador procedural completo com 8 estilos** — implementado em v0.1.0.
 - **Text → Form (glyph com tipografia)** — implementado em v0.1.0 com 5 famílias de fonte.

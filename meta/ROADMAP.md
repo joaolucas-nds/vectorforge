@@ -48,7 +48,7 @@
 **Critério de conclusão:** ciclo de exploração no ar (A) e interface nova aprovada pelo dono no roteiro visual (B), em português com seletor EN.
 - [x] **A — Ciclo de exploração**: prévia ao vivo, Surprise, cadeados, New seed, desfazer/refazer, variações «Like this», FIX-003. v0.5.0, DEC-015.
 - [x] **B — mockup** aprovado pelo dono como está em 2026-11-15 [relatado pelo dono]: https://claude.ai/artifact/RVCGHQTZPrHk39ntQ7627f
-- [ ] **B — implementação** (spec `specs/261222-interface-nova.md`, 4 lotes; DEC-029; lote 1 — fundação e consertos — entregue em v0.16.0; lote 2 — layout de desktop — em v0.17.0, DEC-030): PT com seletor EN; seções recolhíveis com resumo; rótulos completos com dica e atalho; seed digitável; controle sem efeito no tipo atual desabilitado com o motivo; Text→Form avisa quando o tipo ignora o texto; estado na URL (link reproduz o desenho); favoritos (`localStorage`, absorve a «Preset gallery» da F6); paleta harmônica aleatória; contraste AA nos rótulos; responsivo.
+- [ ] **B — implementação** (spec `specs/261222-interface-nova.md`, 4 lotes; DEC-029; lote 1 — fundação e consertos — entregue em v0.16.0; lote 2 — layout de desktop — em v0.17.0, DEC-030; lote 3 — link, favoritos, avisos e paleta — em v0.18.0, DEC-031): PT com seletor EN; seções recolhíveis com resumo; rótulos completos com dica e atalho; seed digitável; controle sem efeito no tipo atual desabilitado com o motivo; Text→Form avisa quando o tipo ignora o texto; estado na URL (link reproduz o desenho); favoritos (`localStorage`, absorve a «Preset gallery» da F6); paleta harmônica aleatória; contraste AA nos rótulos; responsivo.
 
 ---
 
@@ -73,7 +73,7 @@
 ## 🔵 F6 — Geometria Avançada e Persistência *(futuro — era a F4 até 2026-11-15)*
 **Objetivo:** Ampliar com técnicas de maior custo computacional/estrutural e permitir que o usuário salve trabalho entre sessões.
 - Voronoi/Worley noise — tesselações islâmicas variáveis, padrão celular orgânico.
-- Preset gallery via `localStorage` (serializa `state` completo como JSON); import/export de presets `.json`.
+- ~~Preset gallery via `localStorage`; import/export de presets `.json`~~ — entregue antes, como favoritos, na F4/B (v0.18.0).
 - Blending de dois estilos (ex.: 70% Art Deco + 30% Celtic).
 - Parâmetro de hotspot: ponto de peso que concentra complexidade localmente.
 - Reaction-Diffusion (avaliar perf com Web Worker antes de comprometer).
