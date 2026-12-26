@@ -10,6 +10,17 @@
 
 ---
 
+## [0.20.0] — 2026-12-26
+### Adicionado
+- **Repetir:** arruma de 2 a 8 cópias do desenho em espelho, giro, anel ou grade, em qualquer tipo. Entra no histórico, no link, nos favoritos e nas miniaturas; tem cadeado, e o Surpreender o usa em 1 a cada 4 sorteios. Ver DEC-033.
+- `npm run regress` cobre também os arranjos (530 chaves).
+### Alterado
+- Onde a Simetria não age, o aviso aponta para o Repetir.
+- O nome do SVG baixado traz o arranjo.
+- `npm run ui` passa a 157 conferências.
+
+---
+
 ## [0.19.0] — 2026-12-25
 ### Adicionado
 - **Celular** (F4/B, lote 4): desenho no alto, quatro parecidos, abas Estilo · Forma · Cor · Exportar, e Novo seed e Surpreender sempre à mão. Em pé e deitado. Ver DEC-032.

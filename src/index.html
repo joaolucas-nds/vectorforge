@@ -81,6 +81,15 @@
           <p class="ctl-note" id="note-sym" hidden></p>
         </div>
         <div class="ctl">
+          <div class="ctl-head"><span class="ctl-name" id="rep-label" data-i18n="par.rep" data-i18n-tip="par.rep.tip"></span><button class="lock" data-lock="rep" onclick="toggleLock('rep')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+          <div class="type-wrap" id="rep-chips" role="group" aria-labelledby="rep-label"></div>
+          <div class="copies" id="copies-row" hidden>
+            <div class="ctl-head"><label for="s-copies" data-i18n="par.copies" data-i18n-tip="par.copies.tip"></label><output class="sv" id="sv-copies" for="s-copies">4</output></div>
+            <input type="range" id="s-copies" min="2" max="8" value="4" step="1">
+          </div>
+          <p class="ctl-note" id="note-rep" hidden></p>
+        </div>
+        <div class="ctl">
           <div class="ctl-head"><label for="s-seed" data-i18n="par.seed" data-i18n-tip="par.seed.tip"></label><button class="lock" data-lock="seed" onclick="toggleLock('seed')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
           <div class="seed-row"><input type="number" class="inp" id="s-seed" min="1" max="999" step="1" value="42"><button class="btn btn-ico" onclick="newSeed()" data-i18n-tip="act.newSeed.tip"><svg class="i" aria-hidden="true"><use href="#i-seed"/></svg></button></div>
           <p class="ctl-note" id="note-seed" hidden></p>

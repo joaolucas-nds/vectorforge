@@ -6,6 +6,7 @@ import { state, STYLES, TYPES_BY_STYLE, PALETTES, FONTS, palette } from './state
 import { t } from './i18n.js';
 import { setTip } from './tips.js';
 import { RATIOS, ratioName, paintPngSize } from './panels.js';
+import { REP_KINDS, COPIES, parseRep, makeRep } from './repeat.js';
 
 const STYLE_ICONS = {
   ad:  '<polygon points="20,4 36,12 36,28 20,36 4,28 4,12" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="currentColor" opacity=".4"/><line x1="20" y1="4" x2="20" y2="8" stroke="currentColor"/><line x1="20" y1="32" x2="20" y2="36" stroke="currentColor"/>',
@@ -65,6 +66,20 @@ export function buildFontChips() {
     <button class="chip" ${pressed(f2 === state.font)} onclick="selectFont('${f2}')" style="font-family:${f2}">${t('font.' + f2)}</button>`).join(''));
 }
 
+let copies = COPIES.start; // número escolhido: continua valendo ao trocar de arranjo
+
+/** Botões do «Repetir» e, nos arranjos que aceitam número, quantas cópias. */
+export function buildRep() {
+  const { kind, n } = parseRep(state.rep), counts = kind !== 'none' && kind !== 'mirror', el = document.getElementById('s-copies');
+  if (counts) copies = n;
+  refill(document.getElementById('rep-chips'), REP_KINDS.map(k => `
+    <button class="chip" ${pressed(k === kind)} data-rep="${k}" onclick="selectRep('${k}')">${t('rep.' + k)}</button>`).join(''));
+  document.getElementById('copies-row').hidden = !counts;
+  el.value = copies;
+  document.getElementById('sv-copies').textContent = copies;
+  paintSlider(el);
+}
+
 /** Botões de proporção (aceso o que corresponde ao canvas atual) e o tamanho do PNG que vai sair. */
 export function paintCanvasSize() {
   const now = ratioName();
@@ -90,6 +105,10 @@ export function selectType(ty) {
 export function selectPal(i) {
   state.pal = i;
   buildPalettes();
+}
+export function selectRep(kind) {
+  state.rep = makeRep(kind, copies);
+  buildRep();
 }
 export function selectFont(f2) {
   state.font = f2;
@@ -118,6 +137,7 @@ export function setMode(m) {
  ['s-sym', 'sv-sym',  v => { state.sym  = v/100; return v; }],
  ['s-sw',  'sv-sw',   v => { state.sw   = v/10;  return (v/10).toFixed(1); }],
  ['s-fill','sv-fill', v => { state.fill  = v/100; return v+'%'; }],
+ ['s-copies','sv-copies', v => { copies = v; state.rep = makeRep(parseRep(state.rep).kind, v); return v; }],
 ].forEach(([id, sv, fn]) => {
   document.getElementById(id).addEventListener('input', e => {
     document.getElementById(sv).textContent = fn(+e.target.value);

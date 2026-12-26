@@ -1,7 +1,7 @@
 // src/main.js — ponto de entrada do bundle: expõe os handlers do HTML e monta a tela.
 
-import { buildStyleGrid, buildTypeChips, buildPalettes, buildFontChips,
-         paintCanvasSize, selectStyle, selectType, selectPal, selectFont, setRatio, setMode } from './core/ui.js';
+import { buildStyleGrid, buildTypeChips, buildPalettes, buildFontChips, buildRep,
+         paintCanvasSize, selectStyle, selectType, selectPal, selectFont, selectRep, setRatio, setMode } from './core/ui.js';
 import { doGen, doGenRandom, applyVar, updateInfo, setStatus, refreshStatus, titleVariations } from './core/generate.js';
 import { zoom, toggleBg, toggleGrid, toggleDraw, paintBgButton } from './core/view.js';
 import { xSVG, xPNG, copySVG, copyLink } from './core/export.js';
@@ -23,7 +23,7 @@ import { state, ART_REV } from './core/state.js';
 // As escolhas discretas passam por live(): redesenham na hora e entram no histórico (DEC-015).
 Object.assign(window, {
   setMode: live(setMode), doGenRandom, selectStyle: live(selectStyle), selectType: live(selectType),
-  selectPal: live(selectPal), selectFont: live(selectFont), setRatio: live(setRatio),
+  selectPal: live(selectPal), selectFont: live(selectFont), selectRep: live(selectRep), setRatio: live(setRatio),
   doGen, zoom, toggleBg: () => { toggleBg(); recordHistory(); }, toggleGrid, toggleDraw, xSVG, xPNG, copySVG, copyLink, applyVar,
   shufflePalette, showAsGlyph, saveFav, exportFavs, pickFavFile: () => document.getElementById('fav-file').click(),
   surprise: () => surprise(), newSeed: () => newSeed(), undo, redo, toggleLock, setLang, selectTab,
@@ -32,7 +32,7 @@ Object.assign(window, {
 
 // Trocar o idioma refaz só os textos que o JS monta; a arte e o histórico ficam como estão (DEC-029).
 onLangChange(() => {
-  buildStyleGrid(); buildTypeChips(); buildPalettes(); buildFontChips(); paintCanvasSize();
+  buildStyleGrid(); buildTypeChips(); buildPalettes(); buildFontChips(); buildRep(); paintCanvasSize();
   paintLocks(); paintBgButton(); titleVariations(); paintHistory(); updateInfo(); refreshStatus(); paintFavs(); paintToast();
 });
 
@@ -48,6 +48,7 @@ buildStyleGrid();
 buildTypeChips();
 buildPalettes();
 buildFontChips();
+buildRep();
 paintCanvasSize();
 
 /** Diz o que o link não conseguiu cumprir: campo ilegível, ou gerador que mudou desde que ele foi feito. */

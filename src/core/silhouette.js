@@ -6,7 +6,7 @@
 // (`explore.js`) e o `npm run seeds` usam estas mesmas funções. Até a v0.10.0 morava em
 // `scripts/silhouette.mjs`.
 // Aproximações declaradas: o traço não tem espessura; preenchimento não conta (só o traçado marca
-// célula); de `transform`, só `translate` e `scale` em `<g>` (o Botânico usa).
+// célula); `transform` só conta em `<g>` (translate, rotate, scale e matrix: o Botânico e o Repetir usam).
 // Calibrada em 2026-11-17 contra a sonda rasterizada `../261117-sonda-silhueta/` (ver DEC-020).
 // Limite medido em 2026-11-19 (análise 261119): ela vê ONDE há tinta, não QUE forma ela tem — dois
 // motivos diferentes dentro do mesmo contorno podem dar IoU ≥ 0,8. Por isso a anti-repetição não
@@ -23,9 +23,35 @@ const NUM = /-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
  * @returns {Set<number>} índices das células (y*G + x)
  */
 export function occupancy(svg, W, H, G = 16) {
-  const cells = new Set(), cw = W / G, ch = H / G, step = Math.min(cw, ch) / 2;
-  const tf = [[0, 0, 1]]; // pilha de transformações dos <g>: [tx, ty, escala] acumulados
-  const mark = (x0, y0) => { const [tx, ty, k] = tf[tf.length - 1], x = tx + k * x0, y = ty + k * y0; if (x >= 0 && y >= 0 && x < W && y < H) cells.add(Math.floor(y / ch) * G + Math.floor(x / cw)); };
+  const cells = new Set(), cw = W / G, ch = H / G;
+  trace(svg, Math.min(cw, ch) / 2, (x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) cells.add(Math.floor(y / ch) * G + Math.floor(x / cw)); });
+  return cells;
+}
+
+/** Produto de duas matrizes afins [a b c d e f] (a de dentro é a segunda). */
+const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+/** Atributo transform → matriz. */
+function parseTransform(str) {
+  let m = [1, 0, 0, 1, 0, 0];
+  for (const [, name, args] of str.matchAll(/(\w+)\(([^)]*)\)/g)) {
+    const v = (args.match(NUM) || []).map(Number), [a, b = 0] = v;
+    if (name === 'translate') m = mul(m, [1, 0, 0, 1, a, b]);
+    else if (name === 'scale') m = mul(m, [a, 0, 0, v.length > 1 ? b : a, 0, 0]);
+    else if (name === 'matrix') m = mul(m, v);
+    else if (name === 'rotate') { const q = a * Math.PI / 180, c = Math.cos(q), n = Math.sin(q), [, x = 0, y = 0] = v; m = mul(m, [c, n, -n, c, x - c * x + n * y, y - n * x - c * y]); }
+  }
+  return m;
+}
+
+/**
+ * Percorre o traçado do SVG, chamando visit(x, y) em pontos separados por no máximo ~`step`.
+ * @param {string} svg - elementos SVG (saída de generateContent)
+ * @param {number} step - distância entre pontos, na unidade do canvas
+ * @param {(x: number, y: number) => void} visit
+ */
+export function trace(svg, step, visit) {
+  const tf = [[1, 0, 0, 1, 0, 0]]; // pilha de matrizes dos <g>, já acumuladas
+  const mark = (x, y) => { const m = tf[tf.length - 1]; visit(m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]); };
   const seg = (x1, y1, x2, y2) => { const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / step)); for (let i = 0; i <= n; i++) mark(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n); };
   const ring = (cx, cy, rx, ry) => { const n = Math.max(8, Math.ceil(2 * Math.PI * Math.max(rx, ry) / step)); let px = cx + rx, py = cy; for (let i = 1; i <= n; i++) { const a = 2 * Math.PI * i / n, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a); seg(px, py, x, y); px = x; py = y; } };
   const attr = (tag, k) => { const m = tag.match(new RegExp(`\\s${k}="([^"]*)"`)); return m ? m[1] : null; };
@@ -34,10 +60,7 @@ export function occupancy(svg, W, H, G = 16) {
     if (tag.startsWith('</')) { if (tag === '</g>' && tf.length > 1) tf.pop(); continue; }
     const name = tag.match(/<(\w+)/)[1];
     if (name === 'g') {
-      // translate(a b) e scale(s), nessa ordem, como o Botânico escreve; o resto da string é ignorado
-      const tr = attr(tag, 'transform') || '', mt = tr.match(/translate\(\s*([-\d.e]+)[\s,]+([-\d.e]+)\s*\)/), ms = tr.match(/scale\(\s*([-\d.e]+)/);
-      const [px, py, pk] = tf[tf.length - 1], a = mt ? +mt[1] : 0, b = mt ? +mt[2] : 0, s = ms ? +ms[1] : 1;
-      if (!tag.endsWith('/>')) tf.push([px + pk * a, py + pk * b, pk * s]);
+      if (!tag.endsWith('/>')) tf.push(mul(tf[tf.length - 1], parseTransform(attr(tag, 'transform') || '')));
       continue;
     }
     if (name === 'circle') ring(num(tag, 'cx'), num(tag, 'cy'), num(tag, 'r'), num(tag, 'r'));
@@ -47,7 +70,6 @@ export function occupancy(svg, W, H, G = 16) {
     else if (name === 'polyline' || name === 'polygon') { const p = (attr(tag, 'points') || '').match(NUM).map(Number); for (let i = 2; i + 1 < p.length; i += 2) seg(p[i - 2], p[i - 1], p[i], p[i + 1]); }
     else if (name === 'path') walkPath(attr(tag, 'd') || '', seg);
   }
-  return cells;
 }
 
 /** Percorre um atributo d (M L H V Q C A Z, absolutos) chamando seg() em cada trecho amostrado. */

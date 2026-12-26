@@ -5,6 +5,7 @@ import { t } from './i18n.js';
 import { setTip } from './tips.js';
 import { paintSections, paintNotes } from './panels.js';
 import { syncAddress } from './link.js';
+import { repeatArt, lastRepeat, parseRep } from './repeat.js';
 import { mkRand, snoiseSetSeed } from './utils.js';
 import { fitToView, updateGrid } from './view.js';
 import { genADMedallion, genADFrame, genADCorner, genADOrn } from '../generators/artdeco.js';
@@ -120,8 +121,8 @@ export function drawArt(cx, cy, sz, sw = state.sw) {
   if (usesText(s)) return genTextShape(cx, cy, sz, s.text.trim(), s.font, sw);
   return generateContent(s.style, s.type, cx, cy, sz, s.comp, s.sym, s.seed, palette(), sw, s.fill);
 }
-/** O mesmo, centrado e do tamanho do canvas. */
-const drawFull = sw => drawArt(state.w / 2, state.h / 2, Math.min(state.w, state.h) * 0.46, sw);
+/** O mesmo, centrado, do tamanho do canvas e com as cópias do «Repetir». */
+export const drawFull = (sw = state.sw) => repeatArt(k => drawArt(state.w / 2, state.h / 2, Math.min(state.w, state.h) * 0.46, k), state.rep, state.w, state.h, sw);
 
 /**
  * Miniatura de um retrato, no canvas e nas cores DELE, reduzida pelo viewBox (FIX-007), com traço
@@ -175,6 +176,7 @@ export function doGen() {
   <rect class="bg-rect" width="${state.w}" height="${state.h}" fill="${canvasBg()}"/>
   ${drawFull()}
 </svg>`;
+    state.copies = lastRepeat.drawn;
     document.getElementById('main-svg').outerHTML = svgMarkup;
   }
   // Depois que o navegador troca o elemento (Armadilhas 1 e 2 do CONTEXT).
@@ -228,8 +230,10 @@ export function applyVar(i) {
   recordHistory();
 }
 
-/** Nome legível de um estilo/tipo, no idioma atual. */
-export const artName = s => `${t('style.' + s.style)} / ${t('type.' + s.type)}`;
+/** Nome legível de um estilo/tipo, e do arranjo se houver, no idioma atual. */
+export const artName = s => `${t('style.' + s.style)} / ${t('type.' + s.type)}${s.rep === 'none' || s.mode === 'pixel' ? '' : ' · ' + repName(s.rep)}`;
+/** «anel ×6» */
+function repName(rep) { const { kind, n } = parseRep(rep); return `${t('rep.' + kind).toLowerCase()} ×${n}`; }
 
 /** O que está à vista na barra do desenho, e os resumos das seções recolhidas. */
 export function updateInfo() {

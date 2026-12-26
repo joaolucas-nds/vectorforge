@@ -33,7 +33,7 @@ async function loadSrc() {
   const out = path.join(tmp, 'src.mjs');
   try {
     await esbuild.build({
-      stdin: { contents: "export { DICT } from './src/core/i18n.js';\nexport { TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL } from './src/core/state.js';\nexport { encode, decode } from './src/core/link.js';\nexport { INERT } from './src/core/inert.js';\nexport { COMPACT } from './src/core/compact.js';\nexport { randomPalette, contrast } from './src/core/harmony.js';\nexport { generateContent } from './src/core/generate.js';\nexport { occupancy, silhouetteIoU } from './src/core/silhouette.js';", resolveDir: ROOT, loader: 'js' },
+      stdin: { contents: "export { DICT } from './src/core/i18n.js';\nexport { state, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL } from './src/core/state.js';\nexport { encode, decode } from './src/core/link.js';\nexport { INERT } from './src/core/inert.js';\nexport { repeatArt, REP_KINDS, WEIGHT_MAX } from './src/core/repeat.js';\nexport { trace } from './src/core/silhouette.js';\nexport { COMPACT } from './src/core/compact.js';\nexport { randomPalette, contrast } from './src/core/harmony.js';\nexport { generateContent } from './src/core/generate.js';\nexport { occupancy, silhouetteIoU } from './src/core/silhouette.js';", resolveDir: ROOT, loader: 'js' },
       bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'warning',
     });
     return await import(pathToFileURL(out));
@@ -41,7 +41,7 @@ async function loadSrc() {
     rmSync(tmp, { recursive: true, force: true });
   }
 }
-const { DICT, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL, encode, decode, INERT, COMPACT, randomPalette, contrast, generateContent, occupancy, silhouetteIoU } = await loadSrc();
+const { DICT, state: srcState, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL, encode, decode, INERT, repeatArt, REP_KINDS, WEIGHT_MAX, trace, COMPACT, randomPalette, contrast, generateContent, occupancy, silhouetteIoU } = await loadSrc();
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** Espera fn() ficar verdadeira, até 2 s: máquina lenta demora, defeito não chega nunca. */
@@ -51,9 +51,12 @@ let total = 0, failed = 0;
 process.on('unhandledRejection', e => ok(false, `promessa rejeitada sem tratamento — ${e?.message}`));
 /** Uma conferência: imprime OK/XX e conta. */
 const ok = (c, m) => { total++; if (!c) failed++; console.log((c ? 'OK  ' : 'XX  ') + m); };
+/** O Surpreender pode deixar o «Repetir» ligado: cada bloco da janela principal começa com ele desligado. */
+let beforeGroup = async () => {};
 /** Bloco de conferências: exceção no meio reprova o bloco, sem esconder os seguintes. */
 async function group(name, fn) {
   console.log('\n' + name);
+  await beforeGroup();
   try { await fn(); } catch (e) { ok(false, `${name}: excecao — ${e.message}`); }
 }
 
@@ -104,7 +107,7 @@ await group('Dicionario', () => {
   ok(used.every(k => k in DICT.pt), `todas as ${used.length} chaves do HTML existem (${used.filter(k => !(k in DICT.pt))})`);
   // Chave que ninguém usa é texto morto: aparece escrita no src/, ou pertence a uma família montada por id.
   const srcText = [...readdirSync(path.join(ROOT, 'src', 'core')), '../main.js'].map(f => readFileSync(path.join(ROOT, 'src', 'core', f), 'utf8').replace(/export const DICT = \{[\s\S]*?\n\};/, '')).join('') + template;
-  const dead = pt.filter(k => !/^(style|type|pal|font|bg|par|inert)\./.test(k) && !srcText.includes(k));
+  const dead = pt.filter(k => !/^(style|type|pal|font|bg|par|inert|rep)\./.test(k) && !srcText.includes(k));
   ok(dead.length === 0, `nenhuma chave sem uso (${dead})`);
   // Rótulo escrito direto no HTML: sobra só o que não se traduz (marca, siglas, proporções, símbolos).
   const loose = [...doc.body.querySelectorAll('*')].filter(e => !['SCRIPT', 'STYLE'].includes(e.tagName))
@@ -129,7 +132,7 @@ await group('Ciclo de exploracao', async () => {
   const L = read(); let held = true;
   for (let i = 0; i < 8; i++) { key(' '); await sleep(30); const c = read(); if (c.style !== L.style || c.comp !== L.comp) held = false; }
   ok(held, 'cadeados de estilo e complexidade seguram em 8 sorteios');
-  for (const k of ['type', 'pal', 'sym', 'sw', 'fill', 'seed']) d.querySelector(`[data-lock="${k}"]`).click();
+  for (const k of ['type', 'pal', 'sym', 'rep', 'sw', 'fill', 'seed']) d.querySelector(`[data-lock="${k}"]`).click();
   const A = read(); key(' '); await sleep(40);
   ok(eq(read(), A) && !$('toast').hidden && $('toast').textContent.includes(DICT.pt['lock.all']), 'tudo travado: nada muda e um aviso visivel aparece');
   key('r'); await sleep(40); ok(read().seed !== A.seed, 'R troca o seed mesmo travado');
@@ -144,6 +147,8 @@ await group('Ciclo de exploracao', async () => {
   const T = read(); $('tv-ta').dispatchEvent(new w.KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); await sleep(30);
   ok(eq(read(), T), 'Espaco dentro do campo de texto nao sorteia');
 });
+
+beforeGroup = async () => { if (d.querySelector('[data-rep="none"][aria-pressed="false"]')) { w.selectRep('none'); await sleep(40); } };
 
 await group('Historico com canvas', async () => {
   await a.size(400, 400); w.setRatio(16, 9); await sleep(40);
@@ -313,12 +318,70 @@ await group('Controle sem efeito', async () => {
   }
   ok(wrong.length === 0, `a tabela bate com os geradores nos 53 tipos (diferem: ${wrong})`);
   w.selectStyle('artdeco'); w.selectType('medallion'); await sleep(40); const v = $('s-sym').value;
-  ok($('s-sym').disabled && $('note-sym').textContent === 'Simetria não muda nada no tipo medalhão.' && !$('s-comp').disabled, 'Simetria apagada no medalhao, com o motivo');
+  ok($('s-sym').disabled && $('note-sym').textContent === 'Simetria não muda nada no tipo medalhão. Para repetir o desenho, use Repetir, abaixo.' && !$('s-comp').disabled, 'Simetria apagada no medalhao, com o motivo');
   d.querySelector('[data-lock="sym"]').click(); w.selectType('pattern'); await sleep(40);
   ok(!$('s-sym').disabled && $('note-sym').hidden && $('s-sym').value === v && d.querySelector('[data-lock="sym"]').classList.contains('on'), 'volta ao trocar de tipo, com o valor e o cadeado');
   d.querySelector('[data-lock="sym"]').click();
   w.setMode('pixel'); await sleep(40); ok($('s-sw').disabled && $('s-seed').disabled && !$('s-comp').disabled && !$('note-style').hidden, 'pixel art: traco, preenchimento e seed avisam');
   w.setMode('vector'); await sleep(40);
+});
+
+// ── Repetir (DEC-033) ───────────────────────────────────────────────────────
+await group('Repetir', async () => {
+  // Nos geradores: as cópias cabem no canvas, mudam o desenho e têm o número pedido, nos 53 tipos.
+  const out = [], same = [], count = [], REPS = ['mirror', 'spin-3', 'ring-2', 'ring-5', 'grid-3', 'grid-8'];
+  for (const [W, H] of [[400, 400], [400, 225]]) for (const [st, types] of Object.entries(TYPES_BY_STYLE)) for (const ty of types) {
+    srcState.w = W; srcState.h = H; // molduras e padrões leem o canvas do state
+    const draw = sw => generateContent(st, ty, W / 2, H / 2, Math.min(W, H) * 0.46, 0.55, 0.5, 77, PALETTES[0], sw, 0.3), one = draw(1.2);
+    for (const rep of REPS) {
+      const svg = repeatArt(draw, rep, W, H, 1.2); let bad = 0, all = 0;
+      trace(svg, 8, (x, y) => { all++; if (!(x >= -1 && y >= -1 && x <= W + 1 && y <= H + 1)) bad++; });
+      if (bad || !all) out.push(`${st}/${ty} ${rep} ${W}x${H}`);
+      if (svg === one) same.push(`${st}/${ty} ${rep}`);
+      if ((svg.match(/<g transform="matrix/g) || []).length !== (rep === 'mirror' ? 2 : +rep.split('-')[1])) count.push(`${st}/${ty} ${rep}`);
+    }
+    if (repeatArt(draw, 'none', W, H, 1.2) !== one) same.push(`${st}/${ty} none`);
+  }
+  ok(out.length === 0, `as copias cabem no canvas, em 53 tipos, 6 arranjos e 2 formatos (falham: ${out.length} ${out.slice(0, 4)})`);
+  ok(same.length === 0 && count.length === 0, `sai o numero pedido de copias; sem repetir, o desenho e o de sempre (falham: ${same.slice(0, 3)} ${count.slice(0, 3)})`);
+  srcState.w = srcState.h = 400;
+  // Anel: nenhuma cópia encosta na vizinha.
+  const hit = []; for (const [st, types] of Object.entries(TYPES_BY_STYLE)) for (const ty of types) {
+    const svg = repeatArt(sw => generateContent(st, ty, 200, 200, 184, 0.55, 0.5, 77, PALETTES[0], sw, 0.3), 'ring-6', 400, 400, 1.2);
+    const first = svg.slice(0, svg.indexOf('<g transform="matrix', 10)); let bad = 0;
+    trace(first, 5, (x, y) => { if (Math.abs(x - 200) > Math.tan(Math.PI / 6) * (200 - y) + 1) bad++; });
+    if (bad) hit.push(`${st}/${ty}`);
+  }
+  ok(hit.length === 0, `no anel, cada copia fica na propria fatia (falham: ${hit})`);
+  // Na tela.
+  w.setRatio(1, 1); w.selectStyle('artdeco'); w.selectType('medallion'); await sleep(40);
+  const chip = k => d.querySelector(`[data-rep="${k}"]`), copies = () => d.querySelectorAll('#main-svg > g').length, plain = art();
+  ok(REP_KINDS.every(k => chip(k)) && chip('none').getAttribute('aria-pressed') === 'true' && $('copies-row').hidden, 'comeca desligado, sem pedir numero');
+  chip('mirror').click(); await sleep(40); ok(copies() === 2 && $('copies-row').hidden && $('note-sym').textContent === 'Simetria não muda nada no tipo medalhão.', 'espelho: duas copias, sem numero; o aviso da Simetria para de sugerir');
+  const sl = $('s-copies'); chip('ring').click(); sl.value = 4; sl.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(200); sl.dispatchEvent(new w.Event('change'));
+  ok(copies() === 4 && !$('copies-row').hidden && $('crumb').textContent.endsWith('anel ×4'), 'anel: 4 copias, com o numero a vista e no nome');
+  sl.value = 7; sl.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(200); sl.dispatchEvent(new w.Event('change'));
+  ok(copies() === 7 && $('sv-copies').textContent === '7' && d.querySelectorAll('#vt1 svg > g').length === 7, 'o controle muda o numero, no desenho e nas miniaturas');
+  chip('grid').click(); await sleep(40); ok(copies() === 7, 'trocar de arranjo mantem o numero');
+  w.undo(); await sleep(40); ok(chip('ring').getAttribute('aria-pressed') === 'true' && copies() === 7, 'desfazer volta o arranjo');
+  w.undo(); await sleep(40); ok(copies() === 4 && $('s-copies').value === '4', 'e o numero');
+  ok(await until(() => /&a=ring-4&/.test(w.location.hash)), 'entra no link');
+  const b = await open(null, null, { hash: w.location.hash }); ok(b.d.querySelectorAll('#main-svg > g').length === 4 && b.d.querySelector('[data-rep="ring"]').getAttribute('aria-pressed') === 'true', 'e o link abre com ele'); a.errors.push(...b.errors); b.w.close();
+  chip('none').click(); await sleep(40); ok(art() === plain && await until(() => !/[&]a=/.test(w.location.hash)), 'desligar devolve o desenho e o link de sempre');
+  const evil = ['ring-9', 'ring-1', 'spin', 'ring-4"><script>', 'mirror-2', '__proto__'].filter(v => { const r = decode('#s=celtic&t=knot&c=50&y=50&w=12&f=0&p=0&seed=9&cw=400&ch=400&a=' + encodeURIComponent(v)); return r.s.rep !== 'none' || r.clean; });
+  ok(evil.length === 0, `arranjo estranho no link cai no padrao, com aviso (passam: ${evil})`);
+  // Desenho pesado: menos cópias, e a tela diz.
+  w.selectStyle('organic'); w.selectType('flow'); $('s-seed').value = 500; $('s-seed').dispatchEvent(new w.Event('change')); $('s-comp').value = 100; $('s-sym').value = 100; chip('grid').click(); sl.value = 8; sl.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(260);
+  ok(copies() < 8 && copies() >= 2 && art().length < WEIGHT_MAX * 1.15 && !$('note-rep').hidden && $('note-rep').textContent.includes(String(copies())), `desenho pesado sai com menos copias, e avisa (${copies()}, ${Math.round(art().length / 1024)} KB)`);
+  w.selectStyle('minimal'); w.selectType('circle'); await sleep(40); ok(copies() === 8 && $('note-rep').hidden, 'tipo leve volta ao numero pedido');
+  await a.text('OM'); w.showAsGlyph(); await sleep(60); ok(d.querySelectorAll('#main-svg text').length === 8, 'o texto tambem repete'); await a.text('');
+  w.setMode('pixel'); await sleep(40); ok(chip('ring').disabled && !$('note-rep').hidden, 'pixel art: apagado, com o motivo'); w.setMode('vector'); await sleep(40);
+  // Surpreender.
+  let on = 0, spinBad = 0; const N = 240;
+  for (let i = 0; i < N; i++) { w.surprise(); const q = d.querySelector('#rep-chips [aria-pressed="true"]').dataset.rep; if (q !== 'none') on++; if (q === 'spin' && ['pattern', 'tessellation', 'girih', 'flow', 'tree'].includes(read().type)) spinBad++; }
+  ok(on > N * 0.12 && on < N * 0.42 && spinBad === 0, `Surpreender repete de vez em quando (${on} em ${N}), sem giro onde embola`);
+  chip('ring').click(); d.querySelector('[data-lock="rep"]').click(); let held = 0; for (let i = 0; i < 12; i++) { w.surprise(); if (chip('ring').getAttribute('aria-pressed') === 'true') held++; }
+  ok(held === 12, 'o cadeado segura o arranjo'); d.querySelector('[data-lock="rep"]').click(); chip('none').click(); await sleep(40);
 });
 
 await group('Texto que o tipo ignora', async () => {
@@ -376,7 +439,7 @@ await group('Link do desenho', async () => {
   // Ida e volta por sorteio: todo retrato possível sobrevive.
   const rnd = n => Math.floor(Math.random() * n), pick = l => l[rnd(l.length)]; let lost = 0;
   for (let i = 0; i < 3000; i++) {
-    const style = pick(STYLES).id, S = { style, type: pick(TYPES_BY_STYLE[style]), comp: rnd(101) / 100, sym: rnd(101) / 100, sw: (2 + rnd(35)) / 10, fill: rnd(101) / 100, pal: rnd(2) ? rnd(8) : randomPalette(), seed: 1 + rnd(999), w: 50 + rnd(2951), h: 50 + rnd(2951), bg: pick(['palette', 'white', 'dark']), mode: pick(['vector', 'pixel']), text: pick(['', 'a b', 'é☽&=#', '日本']), font: pick(FONTS) };
+    const style = pick(STYLES).id, S = { style, type: pick(TYPES_BY_STYLE[style]), comp: rnd(101) / 100, sym: rnd(101) / 100, sw: (2 + rnd(35)) / 10, fill: rnd(101) / 100, pal: rnd(2) ? rnd(8) : randomPalette(), seed: 1 + rnd(999), w: 50 + rnd(2951), h: 50 + rnd(2951), bg: pick(['palette', 'white', 'dark']), mode: pick(['vector', 'pixel']), text: pick(['', 'a b', 'é☽&=#', '日本']), font: pick(FONTS), rep: pick(['none', 'mirror', 'spin-2', 'ring-8', 'grid-5']) };
     const r = decode(encode(S)); if (!r?.clean || !eq(r.s, S)) lost++;
   }
   ok(lost === 0, `3000 desenhos sorteados: ida e volta sem perda (${lost} perdidos)`);
@@ -412,7 +475,7 @@ await group('Link hostil', async () => {
   const c = await open(null, null, { hash: `#s=celtic&t=cross&c=50&y=50&w=12&f=0&p=4&seed=9&cw=400&ch=400&r=${ART_REV + 1}` }); ok(c.$('toast').textContent.includes(DICT.pt['link.rev']), 'link de outra revisao dos geradores avisa que pode ter mudado'); c.w.close();
   const base = createHash('sha1').update(readFileSync(path.join(ROOT, 'scripts', 'regress-baseline.json'), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
   // Mudou a linha de base? Se uma saída ANTIGA mudou, suba ART_REV (src/core/state.js). Em todo caso, atualize este par.
-  const REV = { rev: 1, baseline: 'e274da365665b5f169c83da7b548f447a45c5338' };
+  const REV = { rev: 1, baseline: '09311855812c455dfe91d3f6cba431a27058f352' };
   ok(REV.rev === ART_REV && REV.baseline === base, `ART_REV acompanha a linha de base do regress (rev ${ART_REV}, ${base.slice(0, 8)})`);
 });
 

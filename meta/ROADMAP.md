@@ -66,7 +66,7 @@
 - [x] Esqueleto nos 18 tipos dos lotes 2 e 3 que seguiam abaixo de 25% (o piloto convenceu: roteiro 1–6 ok em 2026-11-17; frente B escolhida pelo dono em 2026-11-23) — lote B1 Art Deco + Geométrico (corner, divider, frame, ornament; divider, frame, star, tessellation) entregue em v0.14.0 (DEC-027), lote B2 Barroco + Vitoriano (cartouche, divider, frame, medallion; cartouche, divider, flourish, frame, medallion, wreath) entregue em v0.15.0 (DEC-028) — placar 53/53; roteiros B1 1–10 ok e B2 1–11 ok [relatado pelo dono, 2026-12-01 e 2026-12-02].
 - [x] Lote 5a — Minimal com esqueleto semeado nos 6 tipos (`symbol`/`mark` com repertórios próprios, `line` com gerador próprio, `glyph` assêmico sem texto). v0.12.0, DEC-023, `specs/261120-esqueleto-minimal.md`. Placar: silhueta>=25% 22/53 → 28/53.
 - [x] Lote 5b — Orgânico com esqueleto semeado nos 8 tipos (`mandala` com gerador próprio). v0.13.0, DEC-024, `specs/261121-esqueleto-organico.md`. Placar: silhueta>=25% 28/53 → 35/53.
-- [ ] Modificadores universais (análise `261225-ANALISE-modificadores.md`, em discussão): traço tracejado/duplo/pontilhado, camadas, espelho, deformação leve por ruído.
+- [ ] Modificadores universais (análise `261225-ANALISE-modificadores.md`, DEC-033), em dois lotes: lote 1 — Repetir: espelho, giro, anel e grade — em v0.20.0, roteiro pendente; lote 2 — traço tracejado, pontilhado, duplo e tremido — v0.21.0.
 
 ---
 

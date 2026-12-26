@@ -34,7 +34,7 @@ export function xSVG() {
   const blob = new Blob([str], { type: 'image/svg+xml' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `vectorforge-${state.style}-${state.type}-${state.seed}.svg`;
+  a.download = `vectorforge-${state.style}-${state.type}${state.rep === 'none' ? '' : '-' + state.rep}-${state.seed}.svg`;
   a.click();
   say('st.svg');
 }

@@ -5,9 +5,10 @@
 import { state, palette, usesText, TEXT_TYPES } from './state.js';
 import { t } from './i18n.js';
 import { whyInert } from './inert.js';
+import { parseRep } from './repeat.js';
 
 const STORE_KEY = 'vf-ui';
-const SECTION_LOCKS = { style: ['style', 'type'], shape: ['comp', 'sym', 'seed'], stroke: ['sw', 'fill'], color: ['pal'], canvas: [], text: [] };
+const SECTION_LOCKS = { style: ['style', 'type'], shape: ['comp', 'sym', 'rep', 'seed'], stroke: ['sw', 'fill'], color: ['pal'], canvas: [], text: [] };
 let prefs = { open: {}, png: 2 };
 
 function save() {
@@ -28,7 +29,7 @@ export function ratioName(w = state.w, h = state.h) {
 
 const SUMMARY = {
   style: () => `${t('style.' + state.style)} · ${t('type.' + state.type)}`,
-  shape: () => `${Math.round(state.comp * 100)} · ${Math.round(state.sym * 100)} · ${t('par.seed').toLowerCase()} ${state.seed}`,
+  shape: () => `${Math.round(state.comp * 100)} · ${Math.round(state.sym * 100)}${state.rep === 'none' ? '' : ` · ${t('rep.' + parseRep(state.rep).kind).toLowerCase()} ×${parseRep(state.rep).n}`} · ${t('par.seed').toLowerCase()} ${state.seed}`,
   stroke: () => `${state.sw.toFixed(1)} · ${Math.round(state.fill * 100)}%`,
   color: () => t('pal.' + palette().id),
   canvas: () => [`${state.w} × ${state.h}`, ratioName()].filter(Boolean).join(' · '),
@@ -60,8 +61,14 @@ export function paintNotes() {
     input.disabled = why !== null;
     input.closest('.ctl').classList.toggle('off', why !== null);
     note.hidden = why === null;
-    note.textContent = why ? t('inert.' + why, { name: t('par.' + key), type: t('type.' + state.type) }) : '';
+    note.textContent = why ? t(key === 'sym' && why === 'type' && state.rep === 'none' ? 'inert.sym' : 'inert.' + why, { name: t('par.' + key), type: t('type.' + state.type) }) : '';
   }
+  // Repetir: não age no pixel art; e desenho pesado sai com menos cópias que o pedido.
+  const off = whyInert('rep', state) !== null, { n } = parseRep(state.rep), fewer = !off && state.copies < n;
+  document.querySelectorAll('#rep-chips button').forEach(b => { b.disabled = off; });
+  document.getElementById('s-copies').disabled = off;
+  document.getElementById('note-rep').hidden = !off && !fewer;
+  document.getElementById('note-rep').textContent = off ? t('inert.pixel', { name: t('par.rep') }) : fewer ? t('rep.fewer', { n: state.copies }) : '';
   document.getElementById('note-style').hidden = state.mode !== 'pixel';
   const ignored = state.text.trim() !== '' && !usesText(state);
   document.getElementById('text-note').hidden = !ignored;

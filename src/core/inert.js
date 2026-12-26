@@ -19,12 +19,12 @@ export const INERT = {
 
 /**
  * Por que um controle não age neste retrato.
- * @param {string} key - 'comp' | 'sym' | 'sw' | 'fill' | 'seed'
+ * @param {string} key - 'comp' | 'sym' | 'rep' | 'sw' | 'fill' | 'seed'
  * @param {object} s - retrato
  * @returns {'pixel'|'text'|'type'|null} null = age
  */
 export function whyInert(key, s) {
-  if (s.mode === 'pixel') return ['sw', 'fill', 'seed'].includes(key) ? 'pixel' : null;
-  if (usesText(s)) return key === 'sw' ? null : 'text';
+  if (s.mode === 'pixel') return ['rep', 'sw', 'fill', 'seed'].includes(key) ? 'pixel' : null;
+  if (usesText(s)) return key === 'sw' || key === 'rep' ? null : 'text';
   return INERT[key]?.includes(`${s.style}/${s.type}`) ? 'type' : null;
 }

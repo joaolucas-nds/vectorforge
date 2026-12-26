@@ -863,3 +863,30 @@ As ferramentas (zoom, fundo, grade, desenhar), que ele não mostrava, entram ao 
 - **Solução:** depois de uma gravação recusada, a memória manda, até uma gravação dar certo.
 - **Origem:** achado pelo Claude Code na leitura do diff da WO 0026.
 - **Lição:** o teste cobria o armazenamento bloqueado por inteiro, e não o que lê mas não grava. São duas falhas diferentes.
+
+---
+
+## DEC-033 — Modificadores por fora do gerador, desligados por padrão; o primeiro é o «Repetir»
+**Data:** 2026-12-26 · **Status:** aceita
+
+### Contexto
+Análise `meta/analises/261225-ANALISE-modificadores.md`, opção 1 aprovada pelo dono [relatado pelo dono, 2026-12-26]. A Simetria não age em 32 dos 53 tipos, e o traço é sempre contínuo.
+
+### Decisão
+1. **Controle novo, desligado por padrão, em vez de mexer na Simetria.** Nenhum desenho, link ou favorito antigo muda; `ART_REV` não sobe.
+2. **«Repetir»** (`src/core/repeat.js`): espelho, giro, anel e grade, de 2 a 8 cópias (o espelho são sempre 2). O retrato ganha um campo só, `rep` (`ring-6`), que vai no link como `a=` e só quando ligado.
+3. **As cópias se ajustam ao contorno real do desenho,** contando o que passa da borda do canvas. No anel, cada uma cabe na própria fatia; no giro, as cópias entram nos vãos da simetria que o desenho já tem.
+4. **Cópias de verdade, não `<use>`,** porque há relato de que o Figma não o importa. Para o arquivo não pesar demais, saem menos cópias quando ele passaria de cerca de 400 KB, e a tela avisa.
+5. **Surpreender repete em 1 a cada 4 sorteios,** com cadeado próprio, e não sorteia o giro nos 12 tipos em que ele embola. À mão, tudo fica disponível.
+6. **O regress passa a cobrir 4 arranjos por tipo:** 212 chaves novas; as 318 antigas não mudaram.
+
+### Alternativas consideradas
+As da análise: a Simetria comandar as cópias (mudaria 32 tipos e os links deles); reescrever os geradores; eco (só fica bem em moldura).
+
+### Diferenças em relação à análise
+O espelho virou um par, desenho e reflexo lado a lado. Por cima do próprio desenho, como no protótipo, ele só mudava 14 tipos.
+
+### Consequências
+- Mudar `repeat.js` muda desenhos salvos com cópias: vale a mesma regra do gerador (`ART_REV`, Armadilha 11).
+- Repetir custa tempo por clique: em desenho pesado, até 141 ms contra 38 ms sem repetir [medido por instrumento, Chrome]. Sem repetir, o tempo é o da v0.19.0.
+- O próximo modificador (traço) entra no mesmo lugar, por fora de `drawArt`.

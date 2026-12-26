@@ -2,7 +2,7 @@
 // Instrumento de regressão dos geradores (DEC-014). Renderiza TODAS as combinações
 // estilo × tipo de TYPES_BY_STYLE em 2 tamanhos × 3 jogos de parâmetros, direto pelo
 // generateContent() do src/ atual, e compara o hash de cada saída com a linha de base
-// versionada em scripts/regress-baseline.json. Não abre navegador: roda em Node puro.
+// versionada em scripts/regress-baseline.json. Mais 4 arranjos do «Repetir» por tipo. Não abre navegador: roda em Node puro.
 //
 // Uso:
 //   npm run regress                      → compara com a linha de base (sai 1 se algo antigo mudou)
@@ -43,7 +43,7 @@ async function loadGenerators() {
   try {
     await esbuild.build({
       stdin: {
-        contents: "export { generateContent } from './src/core/generate.js';\nexport { TYPES_BY_STYLE, PALETTES, state } from './src/core/state.js';",
+        contents: "export { generateContent } from './src/core/generate.js';\nexport { repeatArt } from './src/core/repeat.js';\nexport { TYPES_BY_STYLE, PALETTES, state } from './src/core/state.js';",
         resolveDir: ROOT, loader: 'js',
       },
       bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'warning',
@@ -59,9 +59,10 @@ async function loadGenerators() {
  * Chave = estilo/tipo/tamanho/seed. Sem tempo de execução: a linha de base precisa ser
  * determinística para poder ser versionada e comparada por diff.
  */
-function renderAll({ generateContent, TYPES_BY_STYLE, PALETTES, state }) {
+function renderAll({ generateContent, repeatArt, TYPES_BY_STYLE, PALETTES, state }) {
   const SIZES = [['main', 400, 0.46, 1.2], ['thumb', 60, 0.44, 0.8]]; // canvas e miniatura de variação
   const PARAMS = [[42, 0.55, 0.5], [7, 1, 1], [999, 0, 0]];          // seed, comp, sym
+  const REPEATS = ['mirror', 'spin-4', 'ring-6', 'grid-5'];           // arranjos do «Repetir» (DEC-033)
   const res = {};
   for (const [style, types] of Object.entries(TYPES_BY_STYLE)) for (const type of types) {
     for (const [label, W, k, sw] of SIZES) {
@@ -73,6 +74,12 @@ function renderAll({ generateContent, TYPES_BY_STYLE, PALETTES, state }) {
           sha1: createHash('sha1').update(s).digest('hex').slice(0, 12), bytes: s.length, det: s === again,
         };
       }
+    }
+    state.w = state.h = 400;
+    for (const rep of REPEATS) {
+      const one = () => repeatArt(sw => generateContent(style, type, 200, 200, 184, 0.55, 0.5, 42, PALETTES[0], sw, 0), rep, 400, 400, 1.2);
+      const s = one();
+      res[`${style}/${type}/repeat/${rep}`] = { sha1: createHash('sha1').update(s).digest('hex').slice(0, 12), bytes: s.length, det: s === one() };
     }
   }
   return res;

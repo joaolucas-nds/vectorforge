@@ -13,6 +13,8 @@ export let state = {
   h: 400,
   text: '',
   font: 'serif',
+  rep: 'none', // arranjo das cópias: 'none' | 'mirror' | 'spin-4' | 'ring-6' | 'grid-5' (DEC-033, repeat.js)
+  copies: 1,   // quantas saíram no último desenho: menos que o pedido quando ele é pesado
   mode: 'vector',
   bg: 'palette', // fundo do desenho: 'palette' | 'white' | 'dark' (DEC-029)
   grid: false,
@@ -102,7 +104,7 @@ export function canvasBg(pal = state.pal, bg = state.bg) {
 }
 
 /** Os campos que definem um desenho — o retrato usado por histórico, variações, link e favoritos. */
-export const SNAP_KEYS = ['style', 'type', 'comp', 'sym', 'sw', 'fill', 'pal', 'seed', 'w', 'h', 'bg', 'mode', 'text', 'font'];
+export const SNAP_KEYS = ['style', 'type', 'comp', 'sym', 'sw', 'fill', 'pal', 'seed', 'w', 'h', 'bg', 'mode', 'text', 'font', 'rep'];
 
 /** Retrato do desenho atual (campos sempre na mesma ordem, para comparar por JSON). */
 export function snapshot() {
