@@ -42,7 +42,7 @@
 - **`doGenRandom()`** — handler do antigo botão "↻ Regenerate" (v0.2.0, FIX-001): sorteia `state.seed` e chama `doGen()`. Desde v0.5.0 o botão do topo chama `newSeed()` (`src/core/explore.js`), que garante seed diferente e registra no histórico; `doGenRandom` segue exportado só por compatibilidade.
 - **`t(chave)` / `DICT`** — `src/core/i18n.js`: todos os textos da interface, em PT e EN. Os ids internos (`artdeco`, `medallion`) seguem em inglês no estado, no código e no nome do arquivo exportado (DEC-029).
 - **`canvasBg()` / `state.bg`** — fundo do desenho: `'palette'` (o da paleta, padrão), `'white'` ou `'dark'` (DEC-029).
-- **Retrato (`snapshot()`)** — os 14 campos que definem um desenho; é o que histórico, variações, link e favoritos guardam (DEC-031).
+- **Retrato (`snapshot()`)** — os 15 campos que definem um desenho (`SNAP_KEYS`; o 15º, `rep`, desde v0.20.0); é o que histórico, variações, link e favoritos guardam (DEC-031).
 - **`ART_REV`** — revisão dos geradores gravada em link e favorito; diferente da atual, a interface avisa que o desenho pode ter mudado (DEC-031).
 - **Paleta própria** — `state.pal` como texto `traço-acento-fundo` em hexadecimal, em vez de índice 0–7. Lida sempre por `palette()`.
 - **Modificador** — controle que age por fora do gerador, em qualquer tipo, e começa desligado (DEC-033).

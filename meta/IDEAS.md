@@ -28,6 +28,9 @@ Complemento de 2026-11-17, depois do lote 3 da F5: «ainda sinto que faltou mais
 
 ## 🤖 Ideias Ativas — Assistente
 
+### 2026-12-26 — Mais arranjos no «Repetir»
+Fora do lote 1 de propósito: espelho em quatro quadrantes (reflexo nos dois eixos) e grade com cópias alternadas, refletidas ou giradas. Cabem em `layout()` de `src/core/repeat.js` como formas novas; o link aceita por `REP_FORMAT`. Gatilho: o dono pedir mais arranjos, ou a frente B (padrão sem emenda), que usa a mesma geometria.
+
 ### 2026-06-23 — Undo stack para o modo Draw
 Cada `convertDrawToOrnament()` adiciona um `<g>` ao SVG. Manter um array de referências a esses `<g>` permitiria Ctrl+Z para remover o último ornamento adicionado. Baixa complexidade (push/pop de referências DOM), alto valor UX.
 
@@ -129,6 +132,9 @@ As funções `genADMedallion`, `genBQFrame`, etc. ainda sem docstrings completas
 ---
 
 ## 📮 Feedback para o Kit
+
+### 2026-12-26 — «WO aplicada» se confere no disco antes de seguir
+Em 2026-12-23 o dono colou a frase pronta do fecho («WO 0026 aplicada, roteiro ok, siga para o lote 4») sem que a WO tivesse rodado: HEAD antigo, árvore suja, GitHub na versão anterior. A frase copiável, que o kit manda entregar, afirma um fato que só o executor produz. O que salvou foi o ritual (`git log`, `git status` e a pasta-pai antes de responder): gravar o lote seguinte por cima teria misturado os dois e travado a WO. Sugestão: o CEREBRO dizer que, com «WO aplicada» no pedido e HEAD parado, o assistente PARA, mostra a divergência e não registra o roteiro como feito.
 
 ### 2026-11-19 — Instrumento que não vê o que o dono vê vira meta errada
 Caso deste projeto (DEC-020): o `npm run seeds` contava «formas» (estrutura de elementos), os lotes 2 e 3 da F5 subiram o placar trocando detalhe dentro do mesmo contorno, os roteiros passaram — e o dono continuou dizendo «falta variedade». Só uma segunda régua, a silhueta, mostrou o problema; e depois uma terceira, as «caras», mostrou que mesmo com silhueta variando o dono revê a mesma cara em 10 cliques. Regra candidata para o kit: **antes de um instrumento virar meta de um lote, confira que a métrica dele reproduz a queixa do dono** (o tipo que ele reclama tem de aparecer mal na régua); placar que sobe enquanto a queixa continua é sinal de régua errada, não de dono exigente. Complementa a regra «existência não é aptidão» do kit: aqui era «estrutura não é aparência».
