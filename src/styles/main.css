@@ -84,8 +84,9 @@ kbd { font: 500 11px/1.4 var(--mono); color: var(--txt2); border: 1px solid var(
 .ctl-head label, .ctl-name { flex: 1; font-weight: 500; }
 .copies { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .chip:disabled { opacity: .45; cursor: default; }
-#rep-chips { gap: 5px; }
-#rep-chips .chip { padding: 0 10px; }
+#rep-chips, #line-chips { gap: 5px; }
+#rep-chips .chip, #line-chips .chip { padding: 0 10px; }
+#line-chips .chip { padding: 0 7px; }
 .sv { font: 500 12px var(--mono); min-width: 34px; text-align: right; }
 .lock { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--txt3); }
 .lock .i { width: 14px; height: 14px; }
@@ -116,7 +117,7 @@ input[type=range]:hover::-webkit-slider-thumb { background: var(--gold3); }
 
 /* ── Barra do desenho ── */
 .work-bar { display: flex; align-items: center; gap: 10px; padding: 11px 20px; border-bottom: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
-.crumb { font-weight: 500; color: var(--txt2); }
+.crumb { font-weight: 500; color: var(--txt2); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .meta { font: 500 12px var(--mono); color: var(--txt3); }
 .status { flex: 1; min-width: 0; text-align: right; color: var(--gold); overflow: hidden; text-overflow: ellipsis; }
 
@@ -199,7 +200,7 @@ input[type=range]:hover::-webkit-slider-thumb { background: var(--gold3); }
   .seg button { min-width: 44px; }
   .sel, .inp { font-size: 16px; }
   .chip { height: 44px; padding: 0 16px; border-radius: 22px; font-size: 13px; }
-  #rep-chips .chip { padding: 0 13px; }
+  #rep-chips .chip, #line-chips .chip { padding: 0 13px; }
   .pal-swatch { width: 44px; height: 44px; }
   .sub { min-height: 44px; }
   .sub + * { margin-top: -10px; }

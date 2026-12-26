@@ -28,6 +28,9 @@ Complemento de 2026-11-17, depois do lote 3 da F5: «ainda sinto que faltou mais
 
 ## 🤖 Ideias Ativas — Assistente
 
+### 2026-12-26 — Duplo com vão de verdade
+Hoje o vão do traço duplo é uma linha na cor do fundo (DEC-034): sobre outro fundo, noutro programa, ele aparece. Duas linhas paralelas calculadas dariam vão transparente, mas pedem deslocar curvas e resolver cantos e laços. Gatilho: o dono usar o SVG do duplo sobre fundo que não é o do desenho.
+
 ### 2026-12-26 — Mais arranjos no «Repetir»
 Fora do lote 1 de propósito: espelho em quatro quadrantes (reflexo nos dois eixos) e grade com cópias alternadas, refletidas ou giradas. Cabem em `layout()` de `src/core/repeat.js` como formas novas; o link aceita por `REP_FORMAT`. Gatilho: o dono pedir mais arranjos, ou a frente B (padrão sem emenda), que usa a mesma geometria.
 

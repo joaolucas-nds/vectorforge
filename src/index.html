@@ -106,6 +106,16 @@
           <p class="ctl-note" id="note-sw" hidden></p>
         </div>
         <div class="ctl">
+          <div class="ctl-head"><span class="ctl-name" id="line-label" data-i18n="par.line" data-i18n-tip="par.line.tip"></span><button class="lock" data-lock="line" onclick="toggleLock('line')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+          <div class="type-wrap" id="line-chips" role="group" aria-labelledby="line-label"></div>
+          <p class="ctl-note" id="note-line" hidden></p>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s-wob" data-i18n="par.wob" data-i18n-tip="par.wob.tip"></label><output class="sv" id="sv-wob" for="s-wob">0</output><button class="lock" data-lock="wob" onclick="toggleLock('wob')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+          <input type="range" id="s-wob" min="0" max="100" value="0" step="1">
+          <p class="ctl-note" id="note-wob" hidden></p>
+        </div>
+        <div class="ctl">
           <div class="ctl-head"><label for="s-fill" data-i18n="par.fill" data-i18n-tip="par.fill.tip"></label><output class="sv" id="sv-fill" for="s-fill">0%</output><button class="lock" data-lock="fill" onclick="toggleLock('fill')"><svg class="i off" aria-hidden="true"><use href="#i-unlock"/></svg><svg class="i on" aria-hidden="true"><use href="#i-lock"/></svg></button></div>
           <input type="range" id="s-fill" min="0" max="100" value="0" step="1">
           <p class="ctl-note" id="note-fill" hidden></p>

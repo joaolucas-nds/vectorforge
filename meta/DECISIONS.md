@@ -890,3 +890,41 @@ O espelho virou um par, desenho e reflexo lado a lado. Por cima do próprio dese
 - Mudar `repeat.js` muda desenhos salvos com cópias: vale a mesma regra do gerador (`ART_REV`, Armadilha 11).
 - Repetir custa tempo por clique: em desenho pesado, até 141 ms contra 38 ms sem repetir [medido por instrumento, Chrome]. Sem repetir, o tempo é o da v0.19.0.
 - O próximo modificador (traço) entra no mesmo lugar, por fora de `drawArt`.
+
+---
+
+## DEC-034 — Estilo do traço e tremido: dois controles, aplicados elemento por elemento
+**Data:** 2026-12-26 · **Status:** aceita
+
+### Contexto
+Lote 2 da análise `meta/analises/261225-ANALISE-modificadores.md` (DEC-033). O brief de 2026-12-26 deixou duas perguntas, com recomendação do chat; o dono mandou seguir com as duas recomendações [relatado pelo dono, 2026-12-26].
+
+### Decisão
+1. **Tremido é um controle à parte, com intensidade,** e não um quinto estilo: combina com tracejado, pontilhado e duplo. O retrato ganha dois campos, `line` e `wob`; no link, `l=` e `z=`, só quando ligados.
+2. **Sorteio independente no Surpreender:** 1 a cada 4 mexe no traço, à parte do 1 a cada 4 do Repetir. Um sorteio só decide entre tracejado, pontilhado, duplo e tremido; em 1 a cada 4 linhas mudadas, ela também treme. O duplo não é sorteado em `artdeco/ornament` e `organic/phyllotaxis`, feitos de contas miúdas.
+3. **Por fora do gerador, dentro de `drawArt()`** (`src/core/stroke.js`): vale para desenho, miniatura, cópia do Repetir e ornamento feito à mão. Desligado, o texto do SVG é o mesmo; `ART_REV` não sobe.
+4. **Tamanho do padrão proporcional à espessura de cada elemento.** Traço curto demais para mostrar o padrão fica contínuo.
+5. **Duplo: linha engrossada mais um miolo na cor do fundo,** elemento a elemento e sem preenchimento. O miolo tem a classe `gap`, e trocar o fundo o repinta sem redesenhar, o que apagaria o ornamento à mão. Acento preenchido fica simples.
+6. **Tremido move os pontos de verdade,** por um campo de ruído (`snoise`, com o seed do desenho) que mora no canvas: linhas que se encontram continuam se encontrando, mesmo dentro de grupo girado. Perto da borda ele diminui, para a moldura não sair do canvas.
+7. **Letra não treme** (`<text>` não tem pontos), e a tela diz isso. Os estilos valem para ela.
+
+### Alternativas consideradas
+- **Tracejado herdado de um grupo, com medida única** (o protótipo) — rejeitado: traço fino e grosso no mesmo desenho pediam medidas diferentes, e conta miúda virava farelo.
+- **Duplo em duas passadas do desenho inteiro** (o protótipo) — rejeitado: o miolo aparecia como linha fantasma por cima de áreas cheias, e o preenchimento translúcido saía dobrado.
+- **Redesenhar ao trocar o fundo** (previsto na análise) — rejeitado: apagaria os ornamentos feitos à mão.
+
+### Consequências
+- No SVG exportado, o vão do duplo é uma linha na cor do fundo, não um buraco: quem apagar ou trocar o fundo noutro programa precisa recolorir a classe `gap`.
+- Mudar `stroke.js` muda desenhos salvos com traço: vale a regra do gerador (`ART_REV`, Armadilha 11).
+- Tempo por clique [medido por instrumento, Chrome]: desligado, o da v0.20.0. Em desenho pesado, mediana de até 84 ms com um traço (49 ms sem). Duplo, tremido e anel de 6 juntos: 218 a 269 ms, pior caso 573 ms.
+- Não medido: como Figma, Canva, Illustrator e Inkscape abrem os traços. É item do roteiro do dono.
+
+---
+
+## FIX-010 — Miniatura do histórico saía com o fundo anterior
+**Data:** 2026-12-26 · **Status:** resolvida
+
+- **Sintoma:** depois de trocar o fundo, a nova entrada do histórico aparecia com a cor de antes. Clicar nela abria o desenho certo.
+- **Causa raiz:** o histórico reaproveita a miniatura «Atual» já desenhada. Trocar o fundo repintava a miniatura na tela, mas não a cópia guardada em texto.
+- **Solução:** `repaintBg()` atualiza a tela e a cópia no mesmo lugar.
+- **Lição:** repintar sem redesenhar exige achar todas as cópias do desenho. Existia desde a v0.17.0, e nenhum teste olhava a cor da última miniatura.

@@ -1,10 +1,10 @@
 // Gerado a partir de vectorforge.html v0.2.0 (F3 esbuild) — corpo das funções preservado 1:1.
 
-import { state, canvasBg, withSnapshot, snapshot } from './state.js';
+import { state, withSnapshot, snapshot } from './state.js';
 import { t } from './i18n.js';
 import { setTip } from './tips.js';
 import { curvePath } from './utils.js';
-import { doGen, drawArt, setStatus } from './generate.js';
+import { doGen, drawArt, repaintBg, setStatus } from './generate.js';
 
 let manualZoom = false; // o zoom atual foi escolhido pelo usuário?
 export function zoom(delta) {
@@ -45,16 +45,15 @@ export function applyZoom() {
   updateGrid();
 }
 /**
- * Alterna o fundo do desenho: cor da paleta → branco → preto (DEC-029). Troca só a cor do retângulo
- * de fundo, sem redesenhar, para não apagar os ornamentos do modo Desenhar.
+ * Alterna o fundo do desenho: cor da paleta → branco → preto (DEC-029). Só repinta, sem
+ * redesenhar, para não apagar os ornamentos do modo Desenhar.
  */
 export function toggleBg() {
   state.bg = { palette: 'white', white: 'dark', dark: 'palette' }[state.bg];
   paintBgButton();
   if (state.mode === 'pixel') { doGen(); return; } // no pixel art o fundo faz parte dos pixels
-  document.querySelector('#main-svg rect.bg-rect')?.setAttribute('fill', canvasBg());
   // As variações são deste desenho e acompanham; o histórico não: cada entrada tem o fundo dela.
-  document.querySelectorAll('#var-grid rect.bg-rect').forEach(r => r.setAttribute('fill', canvasBg()));
+  repaintBg();
   state.vars.forEach(v => { if (v) v.bg = state.bg; });
 }
 /** Dica e destaque do botão de fundo: aceso quando o fundo não é o da paleta. */

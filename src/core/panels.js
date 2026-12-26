@@ -8,7 +8,7 @@ import { whyInert } from './inert.js';
 import { parseRep } from './repeat.js';
 
 const STORE_KEY = 'vf-ui';
-const SECTION_LOCKS = { style: ['style', 'type'], shape: ['comp', 'sym', 'rep', 'seed'], stroke: ['sw', 'fill'], color: ['pal'], canvas: [], text: [] };
+const SECTION_LOCKS = { style: ['style', 'type'], shape: ['comp', 'sym', 'rep', 'seed'], stroke: ['sw', 'line', 'wob', 'fill'], color: ['pal'], canvas: [], text: [] };
 let prefs = { open: {}, png: 2 };
 
 function save() {
@@ -27,10 +27,13 @@ export function ratioName(w = state.w, h = state.h) {
   return w / a <= 21 && h / a <= 21 ? `${w / a}:${h / a}` : '';
 }
 
+/** « · tracejado · tremido», só o que foge do padrão. */
+export const strokeName = s => (s.line === 'solid' ? '' : ' · ' + t('line.' + s.line).toLowerCase()) + (s.wob > 0 ? ' · ' + t('par.wob').toLowerCase() : '');
+
 const SUMMARY = {
   style: () => `${t('style.' + state.style)} · ${t('type.' + state.type)}`,
   shape: () => `${Math.round(state.comp * 100)} · ${Math.round(state.sym * 100)}${state.rep === 'none' ? '' : ` · ${t('rep.' + parseRep(state.rep).kind).toLowerCase()} ×${parseRep(state.rep).n}`} · ${t('par.seed').toLowerCase()} ${state.seed}`,
-  stroke: () => `${state.sw.toFixed(1)} · ${Math.round(state.fill * 100)}%`,
+  stroke: () => `${state.sw.toFixed(1)} · ${Math.round(state.fill * 100)}%${strokeName(state)}`,
   color: () => t('pal.' + palette().id),
   canvas: () => [`${state.w} × ${state.h}`, ratioName()].filter(Boolean).join(' · '),
   text: () => state.text.trim() || t('text.hint'),
@@ -56,7 +59,7 @@ export function paintSections(locks) {
  * o cadeado ficam como estão, para voltarem ao trocar de tipo. E o aviso do texto que não aparece.
  */
 export function paintNotes() {
-  for (const key of ['comp', 'sym', 'sw', 'fill', 'seed']) {
+  for (const key of ['comp', 'sym', 'sw', 'wob', 'fill', 'seed']) {
     const why = whyInert(key, state), input = document.getElementById('s-' + key), note = document.getElementById('note-' + key);
     input.disabled = why !== null;
     input.closest('.ctl').classList.toggle('off', why !== null);
@@ -69,6 +72,12 @@ export function paintNotes() {
   document.getElementById('s-copies').disabled = off;
   document.getElementById('note-rep').hidden = !off && !fewer;
   document.getElementById('note-rep').textContent = off ? t('inert.pixel', { name: t('par.rep') }) : fewer ? t('rep.fewer', { n: state.copies }) : '';
+  // Estilo do traço: não age no pixel art. Tremido: letra é letra, não tem pontos para mover.
+  const flat = whyInert('line', state) !== null, noteLine = document.getElementById('note-line'), noteWob = document.getElementById('note-wob');
+  document.querySelectorAll('#line-chips button').forEach(b => { b.disabled = flat; });
+  noteLine.hidden = !flat;
+  noteLine.textContent = flat ? t('inert.pixel', { name: t('par.line') }) : '';
+  if (usesText(state)) { noteWob.hidden = false; noteWob.textContent = t('line.wobText'); }
   document.getElementById('note-style').hidden = state.mode !== 'pixel';
   const ignored = state.text.trim() !== '' && !usesText(state);
   document.getElementById('text-note').hidden = !ignored;

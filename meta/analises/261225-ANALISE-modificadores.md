@@ -1,6 +1,6 @@
 # ANALISE — Repetir o desenho e mudar o traço, em qualquer tipo
 
-> **Status:** Decidida — opção 1 aprovada como recomendada pelo dono em 2026-12-26; ver DEC-033. Lote 1 em v0.20.0, roteiro ok; lote 2 a fazer
+> **Status:** Decidida — opção 1 aprovada como recomendada pelo dono em 2026-12-26; ver DEC-033. Lote 1 em v0.20.0, roteiro ok; lote 2 em v0.21.0 (DEC-034), roteiro pendente
 > **Data:** 2026-12-25
 
 > O QUÊ foi escolhido pelo dono: a frente A [relatado pelo dono, 2026-12-25]. Segue aberto o COMO: mexer na Simetria, que muda links e favoritos antigos, ou criar controles novos, que começam desligados.

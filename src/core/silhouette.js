@@ -29,9 +29,9 @@ export function occupancy(svg, W, H, G = 16) {
 }
 
 /** Produto de duas matrizes afins [a b c d e f] (a de dentro é a segunda). */
-const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+export const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
 /** Atributo transform → matriz. */
-function parseTransform(str) {
+export function parseTransform(str) {
   let m = [1, 0, 0, 1, 0, 0];
   for (const [, name, args] of str.matchAll(/(\w+)\(([^)]*)\)/g)) {
     const v = (args.match(NUM) || []).map(Number), [a, b = 0] = v;
@@ -99,9 +99,11 @@ function bez(p, t) {
   return [u * u * u * p[0] + 3 * u * u * t * p[2] + 3 * u * t * t * p[4] + t * t * t * p[6], u * u * u * p[1] + 3 * u * u * t * p[3] + 3 * u * t * t * p[5] + t * t * t * p[7]];
 }
 
-/** Arco SVG (forma de extremidades) convertido para centro + ângulos e amostrado (SVG 1.1, F.6.5). */
-function arc(x1, y1, rx, ry, rotDeg, la, sw, x2, y2, seg) {
-  if (!rx || !ry) { seg(x1, y1, x2, y2); return; }
+/**
+ * Arco SVG (forma de extremidades) → centro, raios corrigidos, giro (c, s), ângulo inicial e varredura (SVG 1.1, F.6.5).
+ * @returns {{cx: number, cy: number, rx: number, ry: number, c: number, s: number, t1: number, dt: number}}
+ */
+export function arcCenter(x1, y1, rx, ry, rotDeg, la, sw, x2, y2) {
   const phi = rotDeg * Math.PI / 180, c = Math.cos(phi), s = Math.sin(phi);
   const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2, xp = c * dx + s * dy, yp = -s * dx + c * dy;
   rx = Math.abs(rx); ry = Math.abs(ry);
@@ -114,6 +116,13 @@ function arc(x1, y1, rx, ry, rotDeg, la, sw, x2, y2, seg) {
   const t1 = ang(1, 0, (xp - cxp) / rx, (yp - cyp) / ry);
   let dt = ang((xp - cxp) / rx, (yp - cyp) / ry, (-xp - cxp) / rx, (-yp - cyp) / ry);
   if (!sw && dt > 0) dt -= 2 * Math.PI; else if (sw && dt < 0) dt += 2 * Math.PI;
+  return { cx, cy, rx, ry, c, s, t1, dt };
+}
+
+/** Arco amostrado em trechos de reta. */
+function arc(x1, y1, rx0, ry0, rotDeg, la, sw, x2, y2, seg) {
+  if (!rx0 || !ry0) { seg(x1, y1, x2, y2); return; }
+  const { cx, cy, rx, ry, c, s, t1, dt } = arcCenter(x1, y1, rx0, ry0, rotDeg, la, sw, x2, y2);
   const k = Math.max(4, Math.ceil(Math.abs(dt) * Math.max(rx, ry) / 6));
   let px = x1, py = y1;
   for (let i = 1; i <= k; i++) { const t = t1 + dt * i / k, ex = rx * Math.cos(t), ey = ry * Math.sin(t); const qx = c * ex - s * ey + cx, qy = s * ex + c * ey + cy; seg(px, py, qx, qy); px = qx; py = qy; }

@@ -1,10 +1,11 @@
 // src/core/link.js
 // O desenho no endereço (DEC-031): #s=artdeco&t=medallion&c=62&y=50&w=12&f=25&p=0&seed=42&cw=400&ch=400&r=1
-// e, só quando fogem do padrão, b (fundo), m (modo), x (texto), ff (fonte) e a (arranjo das cópias). O mesmo formato serve aos
-// favoritos. Nada do endereço entra no desenho sem passar por lista permitida ou faixa numérica.
+// e, só quando fogem do padrão, b (fundo), m (modo), x (texto), ff (fonte), a (arranjo das cópias), l (estilo do traço) e
+// z (tremido, 1 a 100). O mesmo formato serve aos favoritos. Nada do endereço entra no desenho sem passar por lista permitida ou faixa numérica.
 
 import { TYPES_BY_STYLE, PALETTES, FONTS, CUSTOM_PAL, ART_REV, SNAP_KEYS, snapshot } from './state.js';
 import { REP_FORMAT } from './repeat.js';
+import { LINES } from './stroke.js';
 
 /** Endereço público, usado quando a página está aberta do disco (file://). */
 const PUBLIC_URL = 'https://joaolucas-nds.github.io/vectorforge/';
@@ -21,6 +22,8 @@ export function encode(s) {
   if (s.text.trim()) q.set('x', s.text);
   if (s.font !== 'serif') q.set('ff', s.font);
   if (s.rep !== 'none') q.set('a', s.rep);
+  if (s.line !== 'solid') q.set('l', s.line);
+  if (s.wob > 0) q.set('z', Math.round(s.wob * 100));
   q.set('r', ART_REV);
   return q.toString();
 }
@@ -54,6 +57,7 @@ export function decode(hash) {
     bg: pick('b', ['white', 'dark'], 'palette'), mode: pick('m', ['pixel'], 'vector'),
     text: [...text].slice(0, TEXT_MAX).join(''), font: pick('ff', FONTS, 'serif'),
     rep: REP_FORMAT.test(q.get('a') ?? 'none') ? q.get('a') ?? 'none' : bad('none'),
+    line: pick('l', LINES, 'solid'), wob: q.has('z') ? int('z', 0, 100, 0) / 100 : 0,
   };
   const rev = +q.get('r');
   return { s: Object.fromEntries(SNAP_KEYS.map(k => [k, s[k]])), rev: Number.isInteger(rev) && rev > 0 ? rev : ART_REV, clean };

@@ -42,11 +42,13 @@
 - **`doGenRandom()`** — handler do antigo botão "↻ Regenerate" (v0.2.0, FIX-001): sorteia `state.seed` e chama `doGen()`. Desde v0.5.0 o botão do topo chama `newSeed()` (`src/core/explore.js`), que garante seed diferente e registra no histórico; `doGenRandom` segue exportado só por compatibilidade.
 - **`t(chave)` / `DICT`** — `src/core/i18n.js`: todos os textos da interface, em PT e EN. Os ids internos (`artdeco`, `medallion`) seguem em inglês no estado, no código e no nome do arquivo exportado (DEC-029).
 - **`canvasBg()` / `state.bg`** — fundo do desenho: `'palette'` (o da paleta, padrão), `'white'` ou `'dark'` (DEC-029).
-- **Retrato (`snapshot()`)** — os 15 campos que definem um desenho (`SNAP_KEYS`; o 15º, `rep`, desde v0.20.0); é o que histórico, variações, link e favoritos guardam (DEC-031).
+- **Retrato (`snapshot()`)** — os campos que definem um desenho (lista em `SNAP_KEYS`, `src/core/state.js`); é o que histórico, variações, link e favoritos guardam (DEC-031).
 - **`ART_REV`** — revisão dos geradores gravada em link e favorito; diferente da atual, a interface avisa que o desenho pode ter mudado (DEC-031).
 - **Paleta própria** — `state.pal` como texto `traço-acento-fundo` em hexadecimal, em vez de índice 0–7. Lida sempre por `palette()`.
 - **Modificador** — controle que age por fora do gerador, em qualquer tipo, e começa desligado (DEC-033).
 - **Repetir / arranjo (`rep`)** — cópias do desenho em espelho, giro, anel ou grade; no retrato é um texto, como `ring-6` (DEC-033).
+- **Estilo do traço (`line`) e tremido (`wob`)** — modificadores da linha, por fora do gerador: contínuo, tracejado, pontilhado ou duplo; e a intensidade do tremor, de 0 a 1 no retrato (DEC-034).
+- **Miolo (`gap`)** — a linha na cor do fundo que abre o vão do traço duplo; classe `gap` no SVG.
 - **Tela compacta** — o layout de celular: até 860 px de largura, ou até 1000 px com até 500 px de altura (DEC-032).
 - **`state`** — objeto global único com todo o estado da aplicação (estilo, tipo, parâmetros, modo, zoom, vars, etc.).
 
@@ -56,7 +58,7 @@
 - **`src/`** — código-fonte modular (16 arquivos ES): `core/` (utils, state, ui, view, generate, export) + `generators/` (um por estilo + generic) + `main.js`.
 - **`dist/vectorforge.html`** — o arquivo único que o usuário final abre. Gerado, mas versionado no Git (ver DEC-010).
 - **`scripts/build.js`** — script Node que roda esbuild (bundle IIFE de `main.js`) e injeta o resultado + o CSS num template HTML, produzindo `dist/vectorforge.html`.
-- **`npm run regress` / linha de base** — instrumento `scripts/regress.mjs`: renderiza as 530 chaves (318 dos geradores e 212 do «Repetir»; estilo/tipo/tamanho/seed) e compara o hash de cada uma com `scripts/regress-baseline.json`. Reprova (sai 1) se uma chave antiga muda, some ou oscila; chave nova não reprova. `--update` regrava a linha de base (DEC-014).
+- **`npm run regress` / linha de base** — instrumento `scripts/regress.mjs`: renderiza as 742 chaves (318 dos geradores, 212 do «Repetir» e 212 dos traços; estilo/tipo/tamanho/seed) e compara o hash de cada uma com `scripts/regress-baseline.json`. Reprova (sai 1) se uma chave antiga muda, some ou oscila; chave nova não reprova. `--update` regrava a linha de base (DEC-014).
 - **`npm run ui`** — instrumento `scripts/ui.mjs`: abre o `dist/` em jsdom e confere o comportamento da interface; reprova (sai 1) se algo falhar (DEC-029).
 - **`npm run seeds` / sensibilidade ao seed** — instrumento `scripts/seeds.mjs`: por tipo, em 40 seeds com os mesmos sliders, conta **distintos** (SVGs diferentes) e **formas** (estruturas diferentes). Catraca: reprova se um tipo perde variedade; meta da F5 = formas>1 em 53/53 (DEC-017).
 - **L-System estocástico** — L-System em que uma regra tem várias alternativas e o PRNG sorteia uma a cada ocorrência (`lsystemExpandStochastic`); é o que faz o seed mudar a estrutura da árvore.

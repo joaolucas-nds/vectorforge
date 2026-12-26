@@ -3,9 +3,10 @@
 import { state, palette, canvasBg, usesText, withSnapshot } from './state.js';
 import { t } from './i18n.js';
 import { setTip } from './tips.js';
-import { paintSections, paintNotes } from './panels.js';
+import { paintSections, paintNotes, strokeName } from './panels.js';
 import { syncAddress } from './link.js';
 import { repeatArt, lastRepeat, parseRep } from './repeat.js';
+import { strokeArt, GAP } from './stroke.js';
 import { mkRand, snoiseSetSeed } from './utils.js';
 import { fitToView, updateGrid } from './view.js';
 import { genADMedallion, genADFrame, genADCorner, genADOrn } from '../generators/artdeco.js';
@@ -113,13 +114,15 @@ export function generateContent(style, type, cx, cy, sz, comp, sym, seed, pal, s
 }
 
 /**
- * O desenho do `state` atual numa caixa qualquer: com texto (Texto → Forma) ou do gerador do tipo. É o
- * caminho único do desenho principal, das miniaturas e do ornamento feito à mão.
+ * O desenho do `state` atual numa caixa qualquer: com texto (Texto → Forma) ou do gerador do tipo, já com
+ * o estilo do traço e o tremido. É o caminho único do desenho principal, das miniaturas e do ornamento
+ * feito à mão.
  */
 export function drawArt(cx, cy, sz, sw = state.sw) {
   const s = state;
-  if (usesText(s)) return genTextShape(cx, cy, sz, s.text.trim(), s.font, sw);
-  return generateContent(s.style, s.type, cx, cy, sz, s.comp, s.sym, s.seed, palette(), sw, s.fill);
+  const art = usesText(s) ? genTextShape(cx, cy, sz, s.text.trim(), s.font, sw)
+    : generateContent(s.style, s.type, cx, cy, sz, s.comp, s.sym, s.seed, palette(), sw, s.fill);
+  return strokeArt(art, { line: s.line, wob: s.wob, sw, bg: canvasBg(), seed: s.seed, w: s.w, h: s.h });
 }
 /** O mesmo, centrado, do tamanho do canvas e com as cópias do «Repetir». */
 export const drawFull = (sw = state.sw) => repeatArt(k => drawArt(state.w / 2, state.h / 2, Math.min(state.w, state.h) * 0.46, k), state.rep, state.w, state.h, sw);
@@ -166,6 +169,7 @@ export function doGen() {
   state.sym  = +document.getElementById('s-sym').value / 100;
   state.sw   = +document.getElementById('s-sw').value / 10;
   state.fill = +document.getElementById('s-fill').value / 100;
+  state.wob  = +document.getElementById('s-wob').value / 100;
 
   if (state.mode === 'pixel') {
     genPixelArt();
@@ -199,6 +203,17 @@ export function doGenRandom() {
 /** SVG da miniatura do estado atual (`state.vars[0]`), para o histórico não desenhá-la de novo. */
 export let currentThumb = '';
 
+/**
+ * Troca a cor de fundo do que está na tela, sem redesenhar: o retângulo e o miolo do traço duplo, no
+ * desenho e nas miniaturas. Redesenhar apagaria os ornamentos feitos à mão.
+ */
+export function repaintBg() {
+  const bg = canvasBg();
+  document.querySelectorAll('#main-svg rect.bg-rect, #var-grid rect.bg-rect').forEach(r => r.setAttribute('fill', bg));
+  document.querySelectorAll(`#main-svg .${GAP}, #var-grid .${GAP}`).forEach(e => e.setAttribute('stroke', bg));
+  if (state.vars[0]?.mode === 'vector') currentThumb = document.getElementById('vt0').innerHTML; // senão o histórico guardaria o fundo de antes (FIX-010)
+}
+
 /** Miniaturas «Parecidos com este»: a 0 é o estado atual; as outras, ±20 e seed novo (DEC-015). */
 export function generateVariations() {
   variationSnapshots().forEach((v, i) => {
@@ -230,14 +245,14 @@ export function applyVar(i) {
   recordHistory();
 }
 
-/** Nome legível de um estilo/tipo, e do arranjo se houver, no idioma atual. */
-export const artName = s => `${t('style.' + s.style)} / ${t('type.' + s.type)}${s.rep === 'none' || s.mode === 'pixel' ? '' : ' · ' + repName(s.rep)}`;
+/** Nome legível de um estilo/tipo, com o arranjo e o traço se fogem do padrão, no idioma atual. */
+export const artName = s => `${t('style.' + s.style)} / ${t('type.' + s.type)}${s.mode === 'pixel' ? '' : (s.rep === 'none' ? '' : ' · ' + repName(s.rep)) + strokeName(s)}`;
 /** «anel ×6» */
 function repName(rep) { const { kind, n } = parseRep(rep); return `${t('rep.' + kind).toLowerCase()} ×${n}`; }
 
 /** O que está à vista na barra do desenho, e os resumos das seções recolhidas. */
 export function updateInfo() {
-  const n = document.querySelectorAll('#main-svg :is(path, circle, line, rect, ellipse, polygon)').length;
+  const n = document.querySelectorAll('#main-svg :is(path, circle, line, rect, ellipse, polygon):not(.' + GAP + ')').length;
   document.getElementById('crumb').textContent = artName(state);
   document.getElementById('meta').textContent = t('info.meta', { seed: state.seed, w: state.w, h: state.h, n });
   paintSections(locks);

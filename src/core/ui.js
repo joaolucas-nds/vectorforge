@@ -7,6 +7,7 @@ import { t } from './i18n.js';
 import { setTip } from './tips.js';
 import { RATIOS, ratioName, paintPngSize } from './panels.js';
 import { REP_KINDS, COPIES, parseRep, makeRep } from './repeat.js';
+import { LINES } from './stroke.js';
 
 const STYLE_ICONS = {
   ad:  '<polygon points="20,4 36,12 36,28 20,36 4,28 4,12" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="currentColor" opacity=".4"/><line x1="20" y1="4" x2="20" y2="8" stroke="currentColor"/><line x1="20" y1="32" x2="20" y2="36" stroke="currentColor"/>',
@@ -80,6 +81,12 @@ export function buildRep() {
   paintSlider(el);
 }
 
+/** Botões do «Estilo do traço». */
+export function buildLine() {
+  refill(document.getElementById('line-chips'), LINES.map(k => `
+    <button class="chip" ${pressed(k === state.line)} data-line="${k}" onclick="selectLine('${k}')">${t('line.' + k)}</button>`).join(''));
+}
+
 /** Botões de proporção (aceso o que corresponde ao canvas atual) e o tamanho do PNG que vai sair. */
 export function paintCanvasSize() {
   const now = ratioName();
@@ -110,6 +117,10 @@ export function selectRep(kind) {
   state.rep = makeRep(kind, copies);
   buildRep();
 }
+export function selectLine(line) {
+  state.line = line;
+  buildLine();
+}
 export function selectFont(f2) {
   state.font = f2;
   buildFontChips();
@@ -137,6 +148,7 @@ export function setMode(m) {
  ['s-sym', 'sv-sym',  v => { state.sym  = v/100; return v; }],
  ['s-sw',  'sv-sw',   v => { state.sw   = v/10;  return (v/10).toFixed(1); }],
  ['s-fill','sv-fill', v => { state.fill  = v/100; return v+'%'; }],
+ ['s-wob', 'sv-wob',  v => { state.wob  = v/100; return v; }],
  ['s-copies','sv-copies', v => { copies = v; state.rep = makeRep(parseRep(state.rep).kind, v); return v; }],
 ].forEach(([id, sv, fn]) => {
   document.getElementById(id).addEventListener('input', e => {

@@ -8,7 +8,7 @@
 
 import { state, STYLES, TYPES_BY_STYLE, PALETTES, snapshot, withSnapshot, usesText } from './state.js';
 import { mkRand, recordChoices } from './utils.js';
-import { buildStyleGrid, buildTypeChips, buildPalettes, buildFontChips, buildRep, paintCanvasSize, paintSlider, setMode } from './ui.js';
+import { buildStyleGrid, buildTypeChips, buildPalettes, buildFontChips, buildRep, buildLine, paintCanvasSize, paintSlider, setMode } from './ui.js';
 import { t } from './i18n.js';
 import { setTip } from './tips.js';
 import { paintSections, paintNotes } from './panels.js';
@@ -18,9 +18,10 @@ import { doGen, drawFull, currentThumb, paintThumb, artName } from './generate.j
 import { refit, paintBgButton } from './view.js';
 import { occupancy, silhouetteIoU } from './silhouette.js';
 import { makeRep } from './repeat.js';
+import { LINES } from './stroke.js';
 
 /** Parâmetros que o Surprise sorteia e que um cadeado pode travar. */
-export const LOCKABLE = ['style', 'type', 'pal', 'comp', 'sym', 'rep', 'sw', 'fill', 'seed'];
+export const LOCKABLE = ['style', 'type', 'pal', 'comp', 'sym', 'rep', 'sw', 'line', 'wob', 'fill', 'seed'];
 export const locks = {};
 
 /** Com que frequência o Surpreender repete o desenho (DEC-033): aparece sem dominar. */
@@ -28,6 +29,11 @@ const REP_CHANCE = 0.25;
 /** Tipos em que o giro embola: o Surpreender não o sorteia neles. À mão, continua disponível. */
 const NO_SPIN = new Set(['artdeco/pattern', 'artdeco/ornament', 'geometric/tessellation', 'celtic/knotwork', 'islamic/girih', 'islamic/pattern',
   'minimal/glyph', 'organic/leaf', 'organic/wave', 'organic/flow', 'botanical/tree', 'botanical/dragon']);
+
+/** Com que frequência o Surpreender mexe no traço (DEC-034): sorteio à parte do «Repetir». */
+const STROKE_CHANCE = 0.25;
+/** Tipos feitos de contas miúdas: o duplo as empasta, e o Surpreender não o sorteia neles. */
+const NO_DOUBLE = new Set(['artdeco/ornament', 'organic/phyllotaxis']);
 
 const HISTORY_MAX = 60;
 const HISTORY_SHOWN = 12; // miniaturas na faixa
@@ -55,12 +61,13 @@ export function applySnapshot(s) {
   setSlider('s-sym', Math.round(s.sym * 100), Math.round(s.sym * 100));
   setSlider('s-sw', Math.round(s.sw * 10), (Math.round(s.sw * 10) / 10).toFixed(1));
   setSlider('s-fill', Math.round(s.fill * 100), Math.round(s.fill * 100) + '%');
+  setSlider('s-wob', Math.round(s.wob * 100), Math.round(s.wob * 100));
   document.getElementById('s-seed').value = s.seed;
   document.getElementById('cw').value = s.w;
   document.getElementById('ch').value = s.h;
   document.getElementById('tv-ta').value = s.text;
   paintCanvasSize();
-  buildStyleGrid(); buildTypeChips(); buildPalettes(); buildFontChips(); buildRep();
+  buildStyleGrid(); buildTypeChips(); buildPalettes(); buildFontChips(); buildRep(); buildLine();
   paintBgButton();
   setMode(s.mode);
 }
@@ -140,7 +147,8 @@ function canPreview() {
 
 /**
  * «Impressão digital» de um snapshot no canvas atual: silhueta + escolhas do pickOne. Gera o desenho
- * como o doGen geraria (mesmo centro, tamanho e parâmetros), sem tocar o DOM. Guardada em cache.
+ * como o doGen geraria (mesmo centro, tamanho e parâmetros), sem tocar o DOM. O traço fica de fora: a
+ * mesma forma tracejada ainda é a mesma forma. Guardada em cache.
  * @param {object} s - snapshot
  * @returns {{kind: string, occ: Set<number>, ch: number[]}}
  */
@@ -148,7 +156,7 @@ function fingerprint(s) {
   const key = [s.style, s.type, s.comp, s.sym, s.sw, s.fill, s.seed, s.w, s.h, s.rep].join('|');
   let fp = fpCache.get(key);
   if (!fp) {
-    const [svg, ch] = withSnapshot(s, () => recordChoices(() => drawFull()));
+    const [svg, ch] = withSnapshot({ ...s, line: 'solid', wob: 0 }, () => recordChoices(() => drawFull()));
     fp = { kind: [s.style, s.type, s.rep].join('/'), occ: occupancy(svg, s.w, s.h), ch };
     if (fpCache.size >= FP_CACHE_MAX) fpCache.clear();
     fpCache.set(key, fp);
@@ -229,6 +237,10 @@ export function surprise(rand = Math.random) {
         s.rep = makeRep(kind, kind === 'spin' ? int(2, 5) : int(3, 8)); // giro com muitas cópias escurece
       }
       if (!locks.sw) s.sw = int(6, 24) / 10;
+      // Um sorteio para os dois: tracejado, pontilhado, duplo ou só tremido; às vezes a linha também treme.
+      const styled = rand() < STROKE_CHANCE, how = NO_DOUBLE.has(`${s.style}/${s.type}`) ? [1, 2, 0][pick(3)] : pick(4);
+      if (!locks.line) s.line = styled ? LINES[how] : 'solid';
+      if (!locks.wob) s.wob = styled && (how === 0 || rand() < 0.25) ? int(20, 60) / 100 : 0;
       if (!locks.fill) s.fill = rand() < 0.5 ? 0 : int(10, 60) / 100;
       if (!locks.seed) s.seed = int(1, 999);
       if (!same(s, prev)) return s;
@@ -354,7 +366,7 @@ function commitSeed(el) {
 
 /** Liga a prévia ao vivo dos sliders/campos, os atalhos de teclado e o re-enquadramento (FIX-003). */
 export function initExplore() {
-  ['s-comp', 's-sym', 's-copies', 's-sw', 's-fill'].forEach(id => {
+  ['s-comp', 's-sym', 's-copies', 's-sw', 's-wob', 's-fill'].forEach(id => {
     const el = document.getElementById(id);
     paintSlider(el);
     el.addEventListener('input', () => schedule(120));   // arrastando: redesenha com debounce

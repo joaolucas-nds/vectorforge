@@ -33,7 +33,7 @@ async function loadSrc() {
   const out = path.join(tmp, 'src.mjs');
   try {
     await esbuild.build({
-      stdin: { contents: "export { DICT } from './src/core/i18n.js';\nexport { state, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL } from './src/core/state.js';\nexport { encode, decode } from './src/core/link.js';\nexport { INERT } from './src/core/inert.js';\nexport { repeatArt, REP_KINDS, WEIGHT_MAX } from './src/core/repeat.js';\nexport { trace } from './src/core/silhouette.js';\nexport { COMPACT } from './src/core/compact.js';\nexport { randomPalette, contrast } from './src/core/harmony.js';\nexport { generateContent } from './src/core/generate.js';\nexport { occupancy, silhouetteIoU } from './src/core/silhouette.js';", resolveDir: ROOT, loader: 'js' },
+      stdin: { contents: "export { DICT } from './src/core/i18n.js';\nexport { state, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL } from './src/core/state.js';\nexport { encode, decode } from './src/core/link.js';\nexport { INERT } from './src/core/inert.js';\nexport { repeatArt, REP_KINDS, WEIGHT_MAX } from './src/core/repeat.js';\nexport { strokeArt, LINES } from './src/core/stroke.js';\nexport { trace } from './src/core/silhouette.js';\nexport { COMPACT } from './src/core/compact.js';\nexport { randomPalette, contrast } from './src/core/harmony.js';\nexport { generateContent } from './src/core/generate.js';\nexport { occupancy, silhouetteIoU } from './src/core/silhouette.js';", resolveDir: ROOT, loader: 'js' },
       bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'warning',
     });
     return await import(pathToFileURL(out));
@@ -41,7 +41,7 @@ async function loadSrc() {
     rmSync(tmp, { recursive: true, force: true });
   }
 }
-const { DICT, state: srcState, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL, encode, decode, INERT, repeatArt, REP_KINDS, WEIGHT_MAX, trace, COMPACT, randomPalette, contrast, generateContent, occupancy, silhouetteIoU } = await loadSrc();
+const { DICT, state: srcState, TYPES_BY_STYLE, STYLES, PALETTES, FONTS, ART_REV, CUSTOM_PAL, encode, decode, INERT, repeatArt, REP_KINDS, WEIGHT_MAX, strokeArt, LINES, trace, COMPACT, randomPalette, contrast, generateContent, occupancy, silhouetteIoU } = await loadSrc();
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** Espera fn() ficar verdadeira, até 2 s: máquina lenta demora, defeito não chega nunca. */
@@ -51,7 +51,7 @@ let total = 0, failed = 0;
 process.on('unhandledRejection', e => ok(false, `promessa rejeitada sem tratamento — ${e?.message}`));
 /** Uma conferência: imprime OK/XX e conta. */
 const ok = (c, m) => { total++; if (!c) failed++; console.log((c ? 'OK  ' : 'XX  ') + m); };
-/** O Surpreender pode deixar o «Repetir» ligado: cada bloco da janela principal começa com ele desligado. */
+/** O Surpreender pode deixar o «Repetir» e o traço ligados: cada bloco da janela principal começa com eles desligados. */
 let beforeGroup = async () => {};
 /** Bloco de conferências: exceção no meio reprova o bloco, sem esconder os seguintes. */
 async function group(name, fn) {
@@ -107,7 +107,7 @@ await group('Dicionario', () => {
   ok(used.every(k => k in DICT.pt), `todas as ${used.length} chaves do HTML existem (${used.filter(k => !(k in DICT.pt))})`);
   // Chave que ninguém usa é texto morto: aparece escrita no src/, ou pertence a uma família montada por id.
   const srcText = [...readdirSync(path.join(ROOT, 'src', 'core')), '../main.js'].map(f => readFileSync(path.join(ROOT, 'src', 'core', f), 'utf8').replace(/export const DICT = \{[\s\S]*?\n\};/, '')).join('') + template;
-  const dead = pt.filter(k => !/^(style|type|pal|font|bg|par|inert|rep)\./.test(k) && !srcText.includes(k));
+  const dead = pt.filter(k => !/^(style|type|pal|font|bg|par|inert|rep|line)\./.test(k) && !srcText.includes(k));
   ok(dead.length === 0, `nenhuma chave sem uso (${dead})`);
   // Rótulo escrito direto no HTML: sobra só o que não se traduz (marca, siglas, proporções, símbolos).
   const loose = [...doc.body.querySelectorAll('*')].filter(e => !['SCRIPT', 'STYLE'].includes(e.tagName))
@@ -132,7 +132,7 @@ await group('Ciclo de exploracao', async () => {
   const L = read(); let held = true;
   for (let i = 0; i < 8; i++) { key(' '); await sleep(30); const c = read(); if (c.style !== L.style || c.comp !== L.comp) held = false; }
   ok(held, 'cadeados de estilo e complexidade seguram em 8 sorteios');
-  for (const k of ['type', 'pal', 'sym', 'rep', 'sw', 'fill', 'seed']) d.querySelector(`[data-lock="${k}"]`).click();
+  for (const k of ['type', 'pal', 'sym', 'rep', 'sw', 'line', 'wob', 'fill', 'seed']) d.querySelector(`[data-lock="${k}"]`).click();
   const A = read(); key(' '); await sleep(40);
   ok(eq(read(), A) && !$('toast').hidden && $('toast').textContent.includes(DICT.pt['lock.all']), 'tudo travado: nada muda e um aviso visivel aparece');
   key('r'); await sleep(40); ok(read().seed !== A.seed, 'R troca o seed mesmo travado');
@@ -148,7 +148,10 @@ await group('Ciclo de exploracao', async () => {
   ok(eq(read(), T), 'Espaco dentro do campo de texto nao sorteia');
 });
 
-beforeGroup = async () => { if (d.querySelector('[data-rep="none"][aria-pressed="false"]')) { w.selectRep('none'); await sleep(40); } };
+const slide = (id, v) => { $(id).value = v; $(id).dispatchEvent(new w.Event('input', { bubbles: true })); };
+/** Desliga os modificadores: repetir, estilo do traço e tremido. */
+const plainArt = () => { if (!$('s-wob')) return; if ($('s-wob').value !== '0') slide('s-wob', 0); if (d.querySelector('[data-line="solid"][aria-pressed="false"]')) w.selectLine('solid'); if (d.querySelector('[data-rep="none"][aria-pressed="false"]')) w.selectRep('none'); };
+beforeGroup = async () => { plainArt(); await sleep(140); };
 
 await group('Historico com canvas', async () => {
   await a.size(400, 400); w.setRatio(16, 9); await sleep(40);
@@ -384,6 +387,76 @@ await group('Repetir', async () => {
   ok(held === 12, 'o cadeado segura o arranjo'); d.querySelector('[data-lock="rep"]').click(); chip('none').click(); await sleep(40);
 });
 
+// ── Estilo do traço e tremido (DEC-034) ─────────────────────────────────────
+await group('Traco', async () => {
+  // Nos geradores, 53 tipos e dois formatos de canvas.
+  const same = [], broken = [], out = [], far = [], fat = [], still = [], CASES = [['dashed', 0], ['dotted', 0], ['double', 0], ['solid', 0.3], ['solid', 1], ['double', 0.5]];
+  const over = (svg, W, H) => { let n = 0; trace(svg, 6, (x, y) => { n = Math.max(n, -x, -y, x - W, y - H); }); return n; }; // quanto passa da borda
+  for (const [W, H] of [[400, 400], [400, 225]]) for (const [st, types] of Object.entries(TYPES_BY_STYLE)) for (const ty of types) {
+    srcState.w = W; srcState.h = H;
+    const id = `${st}/${ty}`, one = generateContent(st, ty, W / 2, H / 2, Math.min(W, H) * 0.46, 0.55, 0.5, 77, PALETTES[0], 1.2, 0.3), o = { sw: 1.2, bg: '#fedcba', seed: 77, w: W, h: H };
+    if (strokeArt(one, { ...o, line: 'solid', wob: 0 }) !== one) broken.push(id + ' desligado');
+    for (const [line, wob] of CASES) {
+      const svg = strokeArt(one, { ...o, line, wob }), k = `${id} ${line} ${wob}`;
+      if (svg === one) same.push(k);
+      if (/NaN|undefined|Infinity/.test(svg) || (svg.match(/<g[ >]/g) || []).length !== (one.match(/<g[ >]/g) || []).length) broken.push(k);
+      if (wob) {
+        if (over(svg, W, H) > over(one, W, H) + 0.5) out.push(`${k}: ${over(one, W, H).toFixed(1)} -> ${over(svg, W, H).toFixed(1)}`);
+        if (wob < 0.5 && silhouetteIoU(occupancy(one, W, H), occupancy(svg, W, H)) < 0.6) far.push(k);
+        const was = new Set(one.match(/ d="[^"]*"/g)); if ((svg.match(/ d="[^"]*"/g) || []).some(x => was.has(x) && !/M 0 0|M 400 0/.test(x) && x.length > 60)) still.push(k);
+      }
+      // Duplo: o miolo nunca leva preenchimento, que sairia dobrado, e a tinta de acento é a mesma.
+      if (line === 'double' && (/class="gap"/.test(svg) === false || svg.match(/<[^>]*class="gap"[^>]*>/g).some(g => !g.includes('fill="none"') || !g.includes('#fedcba') || g.includes('fill-opacity')) || (svg.match(/fill-opacity/g) || []).length !== (one.match(/fill-opacity/g) || []).length)) fat.push(k);
+    }
+  }
+  srcState.w = srcState.h = 400;
+  ok(same.length === 0 && broken.length === 0, `os ${CASES.length} tracos agem nos 53 tipos, e desligados devolvem o desenho de sempre (nao agem: ${same.length} ${same.slice(0, 4)} · quebram: ${broken.slice(0, 4)})`);
+  ok(out.length === 0 && far.length === 0 && still.length === 0, `tremido: dentro do canvas, reconhecivel e em todo elemento (saem: ${out.slice(0, 3)} · mudam demais: ${far.slice(0, 3)} · parados: ${still.slice(0, 3)})`);
+  ok(fat.length === 0, `duplo: miolo na cor do fundo, sem dobrar o preenchimento (falham: ${fat.slice(0, 4)})`);
+  const probe = '<line x1="50" y1="200" x2="350" y2="200" fill="none" stroke="#000000" stroke-width="W"/>', dashOf = v => strokeArt(probe.replace('W', v), { line: 'dashed', wob: 0, sw: v, bg: '#fff', seed: 1, w: 400, h: 400 }).match(/dasharray="([\d.]+)/)[1];
+  ok(+dashOf(2) === 2 * dashOf(1), 'o tracejado acompanha a espessura (miniaturas e copias)');
+  const full = strokeArt('<circle cx="200" cy="200" r="50" fill="#c8a96e" stroke="#c8a96e" stroke-width="1" fill-opacity="0.5"/>', { line: 'double', wob: 0, sw: 1, bg: '#ffffff', seed: 1, w: 400, h: 400 });
+  ok((full.match(/fill="#c8a96e"/g) || []).length === 1 && (full.match(/fill-opacity/g) || []).length === 1 && full.includes('class="gap"'), 'desenho so de formas cheias: o duplo age, e o preenchimento sai uma vez so');
+  const shake = () => strokeArt(probe.replace('W', 1), { line: 'solid', wob: 0.6, sw: 1, bg: '#fff', seed: 5, w: 400, h: 400 }), first = shake(); generateContent('organic', 'leaf', 200, 200, 184, 0.5, 0.5, 9, PALETTES[0], 1, 0);
+  ok(shake() === first, 'o tremido so depende do seed do desenho, nao do que foi desenhado antes');
+  const join = strokeArt('<line x1="80" y1="90" x2="200" y2="210" stroke-width="1"/><g transform="translate(200 210) rotate(90)"><line x1="0" y1="0" x2="60" y2="0" stroke-width="1"/></g>', { line: 'solid', wob: 1, sw: 1, bg: '#fff', seed: 5, w: 400, h: 400 });
+  const ends = []; for (const part of [join.slice(0, join.indexOf('<g')), join.slice(join.indexOf('<g'))]) { const p = []; trace(part, 2, (x, y) => p.push([x, y])); ends.push(p); }
+  ok(Math.hypot(ends[0].at(-1)[0] - ends[1][0][0], ends[0].at(-1)[1] - ends[1][0][1]) < 0.1, 'linhas que se encontram continuam se encontrando, tambem dentro de grupo girado');
+  // Na tela.
+  w.setRatio(1, 1); w.selectPal(0); w.selectStyle('artdeco'); w.selectType('medallion'); if (read().fill !== 30) slide('s-fill', 30); $('s-fill').dispatchEvent(new w.Event('change')); await sleep(180);
+  const chip = k => d.querySelector(`[data-line="${k}"]`), on = k => chip(k).getAttribute('aria-pressed') === 'true', plain = art(), gaps = q => [...d.querySelectorAll(q + ' .gap')];
+  ok(LINES.every(k => chip(k)) && on('solid') && $('s-wob').value === '0' && !/dasharray|class="gap"/.test(plain), 'comeca desligado');
+  chip('dashed').click(); await sleep(40); ok(/stroke-dasharray/.test(art()) && /stroke-dasharray/.test($('vt1').innerHTML) && $('crumb').textContent.endsWith('tracejado'), 'tracejado: no desenho, nas miniaturas e no nome');
+  slide('s-wob', 40); await sleep(180); $('s-wob').dispatchEvent(new w.Event('change')); const both = art();
+  ok(/stroke-dasharray/.test(both) && !/<circle[^>]*r="[2-9]\d/.test(both) && $('sv-wob').textContent === '40', 'o tremido combina com o tracejado');
+  ok(await until(() => /&l=dashed&z=40&/.test(w.location.hash)), 'os dois entram no link');
+  const b = await open(null, null, { hash: w.location.hash }); ok(b.$('main-svg').innerHTML === both && b.$('s-wob').value === '40' && b.d.querySelector('[data-line="dashed"]').getAttribute('aria-pressed') === 'true', 'e o link abre igual'); a.errors.push(...b.errors); b.w.close();
+  w.undo(); await sleep(40); ok(on('dashed') && $('s-wob').value === '0', 'desfazer volta o tremido'); w.undo(); await sleep(40); ok(on('solid') && art() === plain && await until(() => !/&[lz]=/.test(w.location.hash)), 'e o estilo; o desenho e o link sao os de sempre');
+  const n = () => +$('meta').textContent.match(/~(\d+)/)[1], n0 = n(); chip('double').click(); await sleep(60); ok(gaps('#main-svg').length > 3 && n() === n0, 'duplo: o miolo nao entra na conta de elementos');
+  // Trocar o fundo repinta o miolo sem redesenhar: o ornamento feito à mão fica.
+  w.toggleDraw(); const h = $('svg-holder'), ev = (t, x, y) => (t === 'pointerdown' ? h : d).dispatchEvent(new w.PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1 }));
+  ev('pointerdown', 10, 10); for (let i = 0; i < 8; i++) ev('pointermove', 20 + i * 15, 30 + i * 9); ev('pointerup', 150, 100); w.toggleDraw();
+  const hand = d.querySelectorAll('#main-svg > g').length; w.toggleBg(); w.toggleBg();
+  ok(hand === 1 && d.querySelectorAll('#main-svg > g').length === 1 && gaps('#main-svg').every(e => e.getAttribute('stroke') === '#111111') && gaps('#var-grid').length > 3 && gaps('#var-grid').every(e => e.getAttribute('stroke') === '#111111'), 'trocar o fundo repinta o miolo, no desenho e nas miniaturas, e o ornamento a mao fica');
+  await sleep(220); const last = decodeURIComponent($('hist-row').lastElementChild.querySelector('img').src);
+  ok(/bg-rect"[^>]*fill="#111111"/.test(last) && !/class="gap"[^>]*stroke="#fff|stroke="#ffffff"[^>]*class="gap"/.test(last), 'a miniatura do historico sai com o fundo novo (FIX-010)');
+  w.toggleBg(); w.selectRep('ring'); await sleep(60); ok(d.querySelectorAll('#main-svg > g').length === +$('s-copies').value && gaps('#main-svg > g:last-of-type').length > 3, 'as copias do Repetir levam o traco'); w.selectRep('none');
+  w.selectStyle('organic'); w.selectType('flow'); $('s-seed').value = 500; $('s-seed').dispatchEvent(new w.Event('change')); slide('s-comp', 100); slide('s-sym', 100); slide('s-wob', 50); w.selectRep('grid');
+  const told = await until(() => !$('note-rep').hidden); // o aviso vem depois das miniaturas, que aqui sao pesadas
+  ok(told && art().length < WEIGHT_MAX * 1.35, `o limite de peso conta o traco (${Math.round(art().length / 1024)} KB)`); w.selectRep('none');
+  await a.text('OM'); w.showAsGlyph(); await sleep(60); ok(d.querySelectorAll('#main-svg text').length === 2 && d.querySelectorAll('#main-svg text.gap').length === 1 && !$('note-wob').hidden && $('note-wob').textContent === DICT.pt['line.wobText'], 'texto: aceita o estilo, e a tela diz que a letra nao treme');
+  await a.text(''); w.setMode('pixel'); await sleep(40); ok(chip('dashed').disabled && $('s-wob').disabled && !$('note-line').hidden && !$('note-wob').hidden, 'pixel art: apagados, com o motivo'); w.setMode('vector'); await sleep(40);
+  const evil = ['l=solidx', 'l=<script>', 'l=__proto__', 'z=101', 'z=-3', 'z=4.5', 'z=abc'].filter(v => { const r = decode('#s=celtic&t=knot&c=50&y=50&w=12&f=0&p=0&seed=9&cw=400&ch=400&' + v); return r.clean || r.s.line !== 'solid' || r.s.wob !== 0; });
+  ok(evil.length === 0, `traco estranho no link cai no padrao, com aviso (passam: ${evil})`);
+  // Surpreender.
+  let styled = 0, both2 = 0, blot = 0; const N = 300; const seen = new Set();
+  for (let i = 0; i < N; i++) { w.surprise(); const l = d.querySelector('#line-chips [aria-pressed="true"]').dataset.line, z = +$('s-wob').value, r = d.querySelector('[data-rep="none"]').getAttribute('aria-pressed') === 'false'; if (l !== 'solid' || z) { styled++; seen.add(l); if (r) both2++; } if (l === 'double' && ['ornament', 'phyllotaxis'].includes(read().type)) blot++; }
+  ok(styled > N * 0.14 && styled < N * 0.38 && seen.size === 4 && blot === 0 && both2 < N * 0.14, `Surpreender mexe no traco de vez em quando (${styled} em ${N}; junto do Repetir, ${both2}), sem duplo onde empasta`);
+  plainArt(); chip('dotted').click(); slide('s-wob', 33); for (const k of ['line', 'wob']) d.querySelector(`[data-lock="${k}"]`).click();
+  let held = 0; for (let i = 0; i < 12; i++) { w.surprise(); if (on('dotted') && $('s-wob').value === '33') held++; }
+  ok(held === 12, 'os cadeados seguram o estilo e o tremido'); for (const k of ['line', 'wob']) d.querySelector(`[data-lock="${k}"]`).click();
+});
+
 await group('Texto que o tipo ignora', async () => {
   w.selectStyle('organic'); w.selectType('leaf'); await a.text('aura');
   ok(!$('text-note').hidden && $('text-note-msg').textContent.includes('folha'), 'aviso com o nome do tipo');
@@ -439,7 +512,7 @@ await group('Link do desenho', async () => {
   // Ida e volta por sorteio: todo retrato possível sobrevive.
   const rnd = n => Math.floor(Math.random() * n), pick = l => l[rnd(l.length)]; let lost = 0;
   for (let i = 0; i < 3000; i++) {
-    const style = pick(STYLES).id, S = { style, type: pick(TYPES_BY_STYLE[style]), comp: rnd(101) / 100, sym: rnd(101) / 100, sw: (2 + rnd(35)) / 10, fill: rnd(101) / 100, pal: rnd(2) ? rnd(8) : randomPalette(), seed: 1 + rnd(999), w: 50 + rnd(2951), h: 50 + rnd(2951), bg: pick(['palette', 'white', 'dark']), mode: pick(['vector', 'pixel']), text: pick(['', 'a b', 'é☽&=#', '日本']), font: pick(FONTS), rep: pick(['none', 'mirror', 'spin-2', 'ring-8', 'grid-5']) };
+    const style = pick(STYLES).id, S = { style, type: pick(TYPES_BY_STYLE[style]), comp: rnd(101) / 100, sym: rnd(101) / 100, sw: (2 + rnd(35)) / 10, fill: rnd(101) / 100, pal: rnd(2) ? rnd(8) : randomPalette(), seed: 1 + rnd(999), w: 50 + rnd(2951), h: 50 + rnd(2951), bg: pick(['palette', 'white', 'dark']), mode: pick(['vector', 'pixel']), text: pick(['', 'a b', 'é☽&=#', '日本']), font: pick(FONTS), rep: pick(['none', 'mirror', 'spin-2', 'ring-8', 'grid-5']), line: pick(LINES), wob: rnd(2) ? 0 : rnd(101) / 100 };
     const r = decode(encode(S)); if (!r?.clean || !eq(r.s, S)) lost++;
   }
   ok(lost === 0, `3000 desenhos sorteados: ida e volta sem perda (${lost} perdidos)`);
@@ -475,7 +548,7 @@ await group('Link hostil', async () => {
   const c = await open(null, null, { hash: `#s=celtic&t=cross&c=50&y=50&w=12&f=0&p=4&seed=9&cw=400&ch=400&r=${ART_REV + 1}` }); ok(c.$('toast').textContent.includes(DICT.pt['link.rev']), 'link de outra revisao dos geradores avisa que pode ter mudado'); c.w.close();
   const base = createHash('sha1').update(readFileSync(path.join(ROOT, 'scripts', 'regress-baseline.json'), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
   // Mudou a linha de base? Se uma saída ANTIGA mudou, suba ART_REV (src/core/state.js). Em todo caso, atualize este par.
-  const REV = { rev: 1, baseline: '09311855812c455dfe91d3f6cba431a27058f352' };
+  const REV = { rev: 1, baseline: '07987581fa3e664bd0d45bdfbc00eeafca0d0ea2' };
   ok(REV.rev === ART_REV && REV.baseline === base, `ART_REV acompanha a linha de base do regress (rev ${ART_REV}, ${base.slice(0, 8)})`);
 });
 

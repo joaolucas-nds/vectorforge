@@ -7,6 +7,9 @@ import { shareUrl } from './link.js';
 import { toast } from './toast.js';
 import { isCompact } from './compact.js';
 
+/** Arranjo e traço no nome do arquivo, quando fogem do padrão: '-ring-6-dashed-wobble30'. */
+const extras = () => (state.rep === 'none' ? '' : '-' + state.rep) + (state.line === 'solid' ? '' : '-' + state.line) + (state.wob > 0 ? '-wobble' + Math.round(state.wob * 100) : '');
+
 /** Diz o resultado na barra do desenho e, na tela compacta, que não a tem, num aviso. */
 function say(key, vars) {
   setStatus(key, vars);
@@ -34,7 +37,7 @@ export function xSVG() {
   const blob = new Blob([str], { type: 'image/svg+xml' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `vectorforge-${state.style}-${state.type}${state.rep === 'none' ? '' : '-' + state.rep}-${state.seed}.svg`;
+  a.download = `vectorforge-${state.style}-${state.type}${extras()}-${state.seed}.svg`;
   a.click();
   say('st.svg');
 }

@@ -10,6 +10,20 @@
 
 ---
 
+## [0.21.0] — 2026-12-26
+### Adicionado
+- **Estilo do traço:** contínuo, tracejado, pontilhado ou duplo, em qualquer tipo.
+- **Tremido:** controle à parte, de 0 a 100, que entorta a linha como feita à mão e combina com qualquer estilo.
+- Os dois entram no histórico, no link, nos favoritos, nas miniaturas e no nome do SVG; têm cadeado, e o Surpreender os usa em 1 a cada 4 sorteios, à parte do Repetir. Ver DEC-034.
+- `npm run regress` cobre também os traços (742 chaves).
+### Alterado
+- Nome de desenho comprido demais para a barra termina em reticências.
+- `npm run ui` passa a 181 conferências.
+### Corrigido
+- Trocar o fundo gravava no histórico uma miniatura com o fundo anterior (FIX-010).
+
+---
+
 ## [0.20.0] — 2026-12-26
 ### Adicionado
 - **Repetir:** arruma de 2 a 8 cópias do desenho em espelho, giro, anel ou grade, em qualquer tipo. Entra no histórico, no link, nos favoritos e nas miniaturas; tem cadeado, e o Surpreender o usa em 1 a cada 4 sorteios. Ver DEC-033.
