@@ -32,12 +32,14 @@ function refill(box, html) {
 }
 const pressed = on => `aria-pressed="${on ? 'true' : 'false'}"`;
 
+/** Botões de estilo. */
 export function buildStyleGrid() {
   document.getElementById('style-label').textContent = t('style.count', { n: STYLES.length });
   refill(document.getElementById('style-grid'), STYLES.map(s => `
     <button class="stile" ${pressed(s.id === state.style)} data-style="${s.id}" onclick="selectStyle('${s.id}')"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true">${STYLE_ICONS[s.icon]}</svg><span>${t('style.' + s.id)}</span></button>`).join(''));
 }
 
+/** Botões de tipo do estilo atual; se o tipo atual não é dele, passa ao primeiro. */
 export function buildTypeChips() {
   const types = TYPES_BY_STYLE[state.style] || [];
   if (!types.includes(state.type)) state.type = types[0];
@@ -62,6 +64,7 @@ export function buildPalettes() {
   document.getElementById('pal-label').textContent = t('pal.' + palette().id);
 }
 
+/** Botões de fonte do Texto → Forma. */
 export function buildFontChips() {
   refill(document.getElementById('font-chips'), FONTS.map(f2 => `
     <button class="chip" ${pressed(f2 === state.font)} onclick="selectFont('${f2}')" style="font-family:${f2}">${t('font.' + f2)}</button>`).join(''));
@@ -100,31 +103,38 @@ export function paintSlider(el) {
   el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%');
 }
 
+/** Escolhe o estilo. Estas funções só mudam o `state` e os botões; quem redesenha é live() (main.js). */
 export function selectStyle(id) {
   state.style = id;
   buildStyleGrid();
   buildTypeChips();
 }
+/** Escolhe o tipo. */
 export function selectType(ty) {
   state.type = ty;
   buildTypeChips();
 }
+/** Escolhe a paleta: índice das prontas ou texto da própria. */
 export function selectPal(i) {
   state.pal = i;
   buildPalettes();
 }
+/** Escolhe o arranjo do «Repetir», com o número de cópias em uso. */
 export function selectRep(kind) {
   state.rep = makeRep(kind, copies);
   buildRep();
 }
+/** Escolhe o estilo do traço. */
 export function selectLine(line) {
   state.line = line;
   buildLine();
 }
+/** Escolhe a fonte do texto. */
 export function selectFont(f2) {
   state.font = f2;
   buildFontChips();
 }
+/** Proporção do canvas, com o lado maior em 400 px. */
 export function setRatio(w, h) {
   const base = 400;
   const ratio = w / h;
@@ -134,6 +144,7 @@ export function setRatio(w, h) {
   document.getElementById('ch').value = state.h;
   paintCanvasSize();
 }
+/** Alterna entre 'vector' e 'pixel'. */
 export function setMode(m) {
   state.mode = m;
   document.getElementById('mb-vec').setAttribute('aria-pressed', m === 'vector' ? 'true' : 'false');

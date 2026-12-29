@@ -1,6 +1,7 @@
 // Gerado a partir de vectorforge.html v0.2.0 (F3 esbuild) — corpo das funções preservado 1:1.
 
 import { state } from './state.js';
+import { pixelSvg } from '../generators/generic.js';
 import { setStatus } from './generate.js';
 import { pngScale } from './panels.js';
 import { shareUrl } from './link.js';
@@ -19,25 +20,28 @@ function say(key, vars) {
 /**
  * SVG do desenho, pronto para exportar. O elemento na tela tem largura e altura multiplicadas pelo
  * zoom; o arquivo sai sempre no tamanho do canvas (FIX-006 — antes o SVG mudava com o zoom e o PNG
- * saía cortado).
+ * saía cortado). No pixel art, são os pixels da tela.
  */
 export function getSVGString() {
+  const head = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  if (state.mode === 'pixel') return head + pixelSvg();
   const svg = document.getElementById('main-svg');
   if (!svg) return '';
   const clone = svg.cloneNode(true);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('width', state.w);
   clone.setAttribute('height', state.h);
-  return '<?xml version="1.0" encoding="UTF-8"?>\n' + clone.outerHTML;
+  return head + clone.outerHTML;
 }
 
+/** Baixa o SVG do que está na tela. */
 export function xSVG() {
   const str = getSVGString();
   if (!str) return;
   const blob = new Blob([str], { type: 'image/svg+xml' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `vectorforge-${state.style}-${state.type}${extras()}-${state.seed}.svg`;
+  a.download = state.mode === 'pixel' ? `vectorforge-pixel-${state.seed}.svg` : `vectorforge-${state.style}-${state.type}${extras()}-${state.seed}.svg`;
   a.click();
   say('st.svg');
 }
@@ -80,6 +84,7 @@ export function xPNG() {
   };
   img.src = url;
 }
+/** Copia o código SVG do que está na tela. */
 export function copySVG() {
   const str = getSVGString();
   navigator.clipboard.writeText(str).then(() => say('st.copied'), () => say('st.copyFail'));

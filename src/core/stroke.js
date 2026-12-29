@@ -149,14 +149,17 @@ const isLine = attrs => / fill="none"/.test(attrs);
 const eachStroked = (svg, fn) => svg.replace(/<text([^>]*)>([^<]*)<\/text>|<(path|circle|ellipse|line|rect|polyline|polygon)([^>]*?)\/?>/g,
   (tag, ta, content, name, attrs) => (/ stroke-width="/.test(ta ?? attrs) ? fn(ta === undefined ? name : 'text', ta ?? attrs, content, tag) : tag));
 
-/** Tracejado e pontilhado: atributos que todo programa de vetor lê. */
-function dash(svg, line, sw) {
+/**
+ * Tracejado e pontilhado: atributos que todo programa de vetor lê. Em miniatura o ponto é um quadradinho:
+ * com o traço abaixo de 1 px na tela, o WebKit não desenha a ponta redonda, e o ponto sumiria (FIX-011).
+ */
+function dash(svg, line, sw, tiny) {
   return eachStroked(svg, (name, attrs, content, tag) => {
     const w = Math.max(num(attrs, 'stroke-width'), sw * 0.45); // acento fino: o tracinho não some
-    const [on, off] = line === 'dashed' ? [w * 5, w * 3.2] : [0.01, w * 2.4]; // 0.01: há programa que descarta traço de comprimento zero
+    const [on, off] = line === 'dashed' ? [w * 5, w * 3.2] : tiny ? [w, w * 1.4] : [0.01, w * 2.4]; // 0.01: há programa que descarta traço de comprimento zero
     const list = name === 'text' ? null : shapes(name, tag);
     if (list && longest(list) < (on + off) * 2.5) return tag; // curto demais para mostrar o padrão: fica inteiro
-    const caps = line === 'dotted' ? ' stroke-linecap="round"' : '';
+    const caps = line === 'dotted' && !tiny ? ' stroke-linecap="round"' : '';
     const own = caps ? without(attrs, 'stroke-linecap') : attrs, extra = ` stroke-dasharray="${f(on)} ${f(off)}"${caps}`;
     return name === 'text' ? `<text${own}${extra}>${content}</text>` : `<${name}${own}${extra}/>`;
   });
@@ -195,9 +198,10 @@ function double(svg, bg) {
  * @param {number} o.seed - seed do desenho: o mesmo desenho treme sempre igual
  * @param {number} o.w - largura do canvas
  * @param {number} o.h - altura do canvas
+ * @param {boolean} [o.tiny] - é uma miniatura
  * @returns {string}
  */
-export function strokeArt(svg, { line, wob, sw, bg, seed, w, h }) {
+export function strokeArt(svg, { line, wob, sw, bg, seed, w, h, tiny = false }) {
   const art = wob > 0 ? wobble(svg, wob, seed, w, h) : svg;
-  return line === 'double' ? double(art, bg) : line === 'solid' ? art : dash(art, line, sw);
+  return line === 'double' ? double(art, bg) : line === 'solid' ? art : dash(art, line, sw, tiny);
 }

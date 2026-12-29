@@ -2,7 +2,7 @@
 
 Gerador procedural de arte vetorial no navegador: ornamentos, molduras, divisores, padrões e símbolos em SVG, prontos para usar no Figma, Canva, Inkscape, Illustrator ou Affinity. Um único arquivo HTML, sem instalação, sem conta e sem dependências em tempo de execução.
 
-**Abrir:** <https://joaolucas-nds.github.io/vectorforge/> — ou baixe [`dist/vectorforge.html`](dist/vectorforge.html) e abra direto no navegador (funciona offline, por `file://`).
+**Abrir:** <https://joaolucas-nds.github.io/vectorforge/> — ou baixe [`dist/vectorforge.html`](dist/vectorforge.html) e abra direto no navegador (funciona sem internet, por `file://`).
 
 ## O que ele faz
 
@@ -21,7 +21,8 @@ Gerador procedural de arte vetorial no navegador: ornamentos, molduras, divisore
 - **Estilo do traço:** contínuo, tracejado, pontilhado ou duplo, e **tremido** de intensidade ajustável, como feito à mão, em qualquer tipo.
 - **No celular:** desenho em cima, controles em abas, e dá para desenhar com o dedo.
 - **Link do desenho:** o endereço reproduz exatamente o que está na tela; **favoritos** no navegador, com exportar e importar `.json`.
-- **Export:** SVG, PNG em 1×, 2× ou 4× e cópia do código SVG.
+- **Export:** SVG, PNG em 1×, 2× ou 4× e cópia do código SVG, também no pixel art.
+- **Navegadores:** testado no Chrome, no Firefox e no WebKit (motor do Safari).
 - **Teclado:** tudo alcançável por Tab, com dicas e foco visível.
 
 | Estilo | Tipos |
@@ -62,6 +63,7 @@ Depois de editar `src/`, rode `npm run build` e inclua `dist/vectorforge.html` n
 ```
 src/
   core/          estado, UI, visualização, dispatcher dos geradores, export
+  fonts/         fontes da interface, embutidas no dist
   generators/    um arquivo por estilo (+ generic.js para os geradores compartilhados)
   main.js        ponto de entrada do bundle
   index.html     template; não abre sozinho
@@ -71,7 +73,13 @@ scripts/
   ui.mjs         instrumento da interface (jsdom sobre o dist/)
 dist/
   vectorforge.html   o app (gerado)
+LICENSE          MIT
+.github/         testes automáticos a cada envio
 meta/            documentação de contexto do projeto (decisões, estado, roadmap)
 ```
 
 As decisões de arquitetura e o porquê de cada uma estão em [`meta/DECISIONS.md`](meta/DECISIONS.md); o plano de evolução, em [`meta/ROADMAP.md`](meta/ROADMAP.md).
+
+## Licença
+
+[MIT](LICENSE). As fontes da interface (Inter, DM Mono e Fraunces) seguem a [SIL Open Font License](src/fonts/OFL.txt).

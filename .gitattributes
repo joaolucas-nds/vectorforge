@@ -1,0 +1,4 @@
+# Todo texto em LF, no repositório e no disco: acaba com o aviso «LF will be replaced by CRLF» no Windows.
+* text=auto eol=lf
+*.woff2 binary
+*.png binary

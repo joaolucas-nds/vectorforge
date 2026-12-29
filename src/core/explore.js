@@ -268,10 +268,12 @@ export function newSeed(rand = Math.random) {
   commit(pickNovel(draw));
 }
 
+/** Volta uma entrada do histórico; false se já está na primeira. */
 export function undo() {
   if (cursor <= 0) return false;
   cursor--; restore(); return true;
 }
+/** Avança uma entrada do histórico; false se já está na última. */
 export function redo() {
   if (cursor >= history.length - 1) return false;
   cursor++; restore(); return true;

@@ -25,8 +25,8 @@
 - [x] Implementar Simplex Noise 2D seeded (DEC-006).
 - [x] `genPhyllotaxis` — ângulo áureo + noise + anéis-guia.
 - [x] Noise orgânico em `genOrganicLeaf` e `genWave`.
-- [ ] JSDoc nas funções geradoras do v0.1.0 — não concluído, adiado para F3 (backlog).
-- [ ] Testar em Firefox e Safari — não concluído, adiado para F3 (backlog).
+- [x] JSDoc nas funções geradoras do v0.1.0 — concluído em v0.22.0.
+- [x] Testar em Firefox e Safari — em v0.22.0, no Firefox e no WebKit (motor do Safari).
 
 ---
 
@@ -38,8 +38,8 @@
 - [x] **Novo estilo `botanical`** com presets: árvore recursiva, Koch snowflake, Dragon curve. Ver DEC-011.
 - [x] **Flow Fields** — tipo `flow` no estilo Organic (`genFlowField` em `src/generators/organic.js`), sobre o `snoise` de `src/core/utils.js`. Variante Minimal ficou fora de escopo. Ver DEC-013 e `specs/261111-flow-fields.md`.
 - [ ] Fechar débito técnico: sincronizar `snoiseSetSeed` em `genPixelArt` (agora em `src/generators/generic.js`) se algum gerador de pixel art vier a usar noise.
-- [ ] JSDoc pendente do F2 (funções geradoras do v0.1.0).
-- [ ] Teste cross-browser (Firefox, Safari) pendente do F2.
+- [x] JSDoc pendente do F2 — v0.22.0.
+- [x] Teste cross-browser pendente do F2 — v0.22.0.
 
 ---
 
@@ -52,7 +52,7 @@
 
 ---
 
-## 🟡 F5 — Variedade procedural *(critério de conclusão atingido em v0.15.0 — silhueta 53/53; aberto: «Modificadores universais»; fechar a fase é decisão do dono)*
+## 🟢 F5 — Variedade procedural *(concluída — 2026-12-29; critério atingido em v0.15.0, modificadores em v0.20.0 e v0.21.0)*
 **Objetivo:** O seed passar a decidir a forma em TODOS os tipos, e cada tipo ter mais de uma «cara». Medido em 2026-11-15: o seed não muda nada em 46 dos 53 tipos (DEC-016).
 **Critério de conclusão:** `npm run seeds` com **53/53** tipos com `silhueta%` ≥ 25 (o seed muda o que se lê na miniatura; DEC-020 — antes a meta era `formas`, que contava detalhe), linha de base do regress regravada de propósito, e roteiro visual do dono por lote. Placar atual: rode `npm run seeds`.
 - [x] Instrumento de sensibilidade ao seed — `npm run seeds` (catraca), v0.6.0, DEC-017. Placar: formas>1 3/53 → 6/53.
@@ -66,7 +66,7 @@
 - [x] Esqueleto nos 18 tipos dos lotes 2 e 3 que seguiam abaixo de 25% (o piloto convenceu: roteiro 1–6 ok em 2026-11-17; frente B escolhida pelo dono em 2026-11-23) — lote B1 Art Deco + Geométrico (corner, divider, frame, ornament; divider, frame, star, tessellation) entregue em v0.14.0 (DEC-027), lote B2 Barroco + Vitoriano (cartouche, divider, frame, medallion; cartouche, divider, flourish, frame, medallion, wreath) entregue em v0.15.0 (DEC-028) — placar 53/53; roteiros B1 1–10 ok e B2 1–11 ok [relatado pelo dono, 2026-12-01 e 2026-12-02].
 - [x] Lote 5a — Minimal com esqueleto semeado nos 6 tipos (`symbol`/`mark` com repertórios próprios, `line` com gerador próprio, `glyph` assêmico sem texto). v0.12.0, DEC-023, `specs/261120-esqueleto-minimal.md`. Placar: silhueta>=25% 22/53 → 28/53.
 - [x] Lote 5b — Orgânico com esqueleto semeado nos 8 tipos (`mandala` com gerador próprio). v0.13.0, DEC-024, `specs/261121-esqueleto-organico.md`. Placar: silhueta>=25% 28/53 → 35/53.
-- [ ] Modificadores universais (análise `261225-ANALISE-modificadores.md`, DEC-033), em dois lotes: lote 1 — Repetir: espelho, giro, anel e grade — em v0.20.0, roteiro 1–12 ok [relatado pelo dono, 2026-12-26]; lote 2 — traço tracejado, pontilhado, duplo e tremido — em v0.21.0 (DEC-034), roteiro do dono pendente.
+- [x] Modificadores universais (análise `261225-ANALISE-modificadores.md`, DEC-033), em dois lotes: lote 1 — Repetir: espelho, giro, anel e grade — em v0.20.0, roteiro 1–12 ok [relatado pelo dono, 2026-12-26]; lote 2 — traço tracejado, pontilhado, duplo e tremido — em v0.21.0 (DEC-034), roteiro 1–11 ok [relatado pelo dono, 2026-12-29].
 
 ---
 

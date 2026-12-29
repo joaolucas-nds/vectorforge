@@ -21,6 +21,7 @@ function placeMode() {
   document.querySelector(isCompact() ? '#sec-style' : '.work-bar').append(document.getElementById('mode-seg'));
 }
 
+/** Liga as abas e acompanha a troca entre tela compacta e larga. */
 export function initCompact() {
   placeMode();
   query?.addEventListener('change', placeMode);

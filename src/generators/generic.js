@@ -7,6 +7,14 @@ import { TAU, f, pt, escapeXml, polyPath, starPath, pickOne, steppedDiamondPath,
 import { state, palette, canvasBg } from '../core/state.js';
 
 
+/**
+ * Divisor horizontal: linha, motivo central e pontas, no repertório do estilo.
+ * @param {number} x - margem esquerda
+ * @param {number} cy - altura da linha
+ * @param {number} w - largura disponível
+ * @param {string} style - artdeco | baroque | geo | victorian | outro (linha simples)
+ * @returns {string} elementos SVG
+ */
 export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
   const parts = [];
   // F5 lote B1 (DEC-027): no Art Deco e no Geométrico a linha-base deixou de ser comum — o seed escolhe
@@ -169,6 +177,11 @@ export function genDivider(x, cy, w, comp, sym, rnd, SO, FG, sw, style) {
   return parts.join('\n');
 }
 
+/**
+ * Padrão em malha que cobre a caixa (x, y, w, h), no repertório do estilo.
+ * @param {string} style - artdeco | geo | girih | islamic
+ * @returns {string} elementos SVG
+ */
 export function genPattern(x, y, w, h, comp, sym, rnd, SO, FG, sw, style) {
   const parts = [];
   let cell = 40 + Math.round((1 - comp) * 35);
@@ -274,38 +287,54 @@ export function genPattern(x, y, w, h, comp, sym, rnd, SO, FG, sw, style) {
   return parts.join('\n');
 }
 
+const PX = 64; // lado da grade do pixel art
+
 /**
- * Pixel art do `state` atual, no canvas dado (o da tela, por padrão). Só complexidade, simetria e
- * paleta agem aqui: estilo, tipo, traço, preenchimento e seed não entram (ver core/inert.js).
+ * Cor de cada pixel do `state` atual, linha a linha; null = fundo. Só complexidade, simetria e paleta
+ * agem aqui: estilo, tipo, traço, preenchimento e seed não entram (ver core/inert.js).
+ * @returns {(string|null)[][]}
  */
+function pixelRows() {
+  const pal = palette(), c = PX / 2, r = PX * 0.45 * state.comp, n = Math.round(4 + state.sym * 8);
+  return Array.from({ length: PX }, (_, y) => Array.from({ length: PX }, (_, x) => {
+    const dx = x - c, dy = y - c;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const sector = Math.floor((Math.atan2(dy, dx) + Math.PI) / (TAU / n));
+    const fib = (dist * 0.4 + sector * 2.7) % 1;
+    return dist < r && (fib < state.comp * 0.6 || dist < r * 0.1) ? (fib < 0.15 ? pal.fill : pal.stroke) : null;
+  }));
+}
+
+/** Pinta o pixel art no canvas dado (o da tela, por padrão). */
 export function genPixelArt(canvas = document.getElementById('px-canvas')) {
-  const size = 64;
-  canvas.width = size; canvas.height = size;
+  canvas.width = PX; canvas.height = PX;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const pal = palette();
-
   ctx.fillStyle = canvasBg();
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, PX, PX);
+  pixelRows().forEach((row, y) => row.forEach((color, x) => {
+    if (color) { ctx.fillStyle = color; ctx.fillRect(x, y, 1, 1); }
+  }));
+}
 
-  const cx = size / 2, cy = size / 2;
-  const r = size * 0.45 * state.comp;
-  const n = Math.round(4 + state.sym * 8);
-
-  // Draw symmetric pattern pixel by pixel
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const dx = x - cx, dy = y - cy;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      const angle = Math.atan2(dy, dx);
-      const sector = Math.floor((angle + Math.PI) / (TAU / n));
-      const fib = (dist * 0.4 + sector * 2.7) % 1;
-      if (dist < r && (fib < state.comp * 0.6 || dist < r * 0.1)) {
-        ctx.fillStyle = fib < 0.15 ? pal.fill : pal.stroke;
-        ctx.fillRect(x, y, 1, 1);
-      }
+/**
+ * O pixel art como SVG do tamanho do canvas: um path por cor, com os pixels vizinhos da mesma linha
+ * juntos num retângulo só. As medidas já saem na escala final, porque há programa que ignora viewBox.
+ * @returns {string} documento <svg>
+ */
+export function pixelSvg() {
+  const { w, h } = state, kx = w / PX, ky = h / PX, paths = new Map();
+  pixelRows().forEach((row, y) => {
+    for (let x = 0; x < PX;) {
+      const color = row[x], from = x;
+      while (x < PX && row[x] === color) x++;
+      if (color) paths.set(color, (paths.get(color) ?? '') + `M${f(from * kx)} ${f(y * ky)}H${f(x * kx)}V${f((y + 1) * ky)}H${f(from * kx)}Z`);
     }
-  }
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">
+  <rect width="${w}" height="${h}" fill="${canvasBg()}"/>
+${[...paths].map(([color, d]) => `  <path fill="${color}" d="${d}"/>`).join('\n')}
+</svg>`;
 }
 
 /**

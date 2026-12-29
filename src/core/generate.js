@@ -21,6 +21,10 @@ import { genDivider, genPattern, genPixelArt, genTextShape } from '../generators
 import { genLSysTree, genLSysKoch, genLSysDragon } from '../generators/botanical.js';
 import { variationSnapshots, applySnapshot, recordHistory, locks } from './explore.js';
 
+/**
+ * Desenho cru de um estilo/tipo, sem traço nem cópias. Os geradores de página inteira leem o tamanho do `state`.
+ * @returns {string} elementos SVG
+ */
 export function generateContent(style, type, cx, cy, sz, comp, sym, seed, pal, sw, fillOp) {
   snoiseSetSeed(seed); // sincroniza tabela de permutação com o seed atual
   const rnd = mkRand(seed);
@@ -118,21 +122,21 @@ export function generateContent(style, type, cx, cy, sz, comp, sym, seed, pal, s
  * o estilo do traço e o tremido. É o caminho único do desenho principal, das miniaturas e do ornamento
  * feito à mão.
  */
-export function drawArt(cx, cy, sz, sw = state.sw) {
+export function drawArt(cx, cy, sz, sw = state.sw, tiny = false) {
   const s = state;
   const art = usesText(s) ? genTextShape(cx, cy, sz, s.text.trim(), s.font, sw)
     : generateContent(s.style, s.type, cx, cy, sz, s.comp, s.sym, s.seed, palette(), sw, s.fill);
-  return strokeArt(art, { line: s.line, wob: s.wob, sw, bg: canvasBg(), seed: s.seed, w: s.w, h: s.h });
+  return strokeArt(art, { line: s.line, wob: s.wob, sw, bg: canvasBg(), seed: s.seed, w: s.w, h: s.h, tiny });
 }
 /** O mesmo, centrado, do tamanho do canvas e com as cópias do «Repetir». */
-export const drawFull = (sw = state.sw) => repeatArt(k => drawArt(state.w / 2, state.h / 2, Math.min(state.w, state.h) * 0.46, k), state.rep, state.w, state.h, sw);
+export const drawFull = (sw = state.sw, tiny = false) => repeatArt(k => drawArt(state.w / 2, state.h / 2, Math.min(state.w, state.h) * 0.46, k, tiny), state.rep, state.w, state.h, sw);
 
 /**
  * Miniatura de um retrato, no canvas e nas cores DELE, reduzida pelo viewBox (FIX-007), com traço
  * mínimo para não sumir.
  */
 export function thumbSvg(s) {
-  return withSnapshot(s, () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.w} ${s.h}" aria-hidden="true"><rect class="bg-rect" width="${s.w}" height="${s.h}" fill="${canvasBg()}"/>${drawFull(Math.max(s.sw, Math.min(s.w, s.h) / 130))}</svg>`);
+  return withSnapshot(s, () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.w} ${s.h}" aria-hidden="true"><rect class="bg-rect" width="${s.w}" height="${s.h}" fill="${canvasBg()}"/>${drawFull(Math.max(s.sw, Math.min(s.w, s.h) / 130), true)}</svg>`);
 }
 
 /** Endereço de imagem de um retrato: SVG, ou os pixels quando é pixel art. */
@@ -236,6 +240,7 @@ export function titleVariations() {
   });
 }
 
+/** Adota a miniatura i de «Parecidos com este». */
 export function applyVar(i) {
   const v = state.vars[i];
   if (!v) return;

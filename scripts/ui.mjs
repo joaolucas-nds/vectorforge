@@ -214,6 +214,14 @@ await group('Exportar', async () => {
   ok($('tb-status').textContent === DICT.pt['st.copied'], 'o status confirma a copia');
   w.navigator.clipboard.writeText = () => Promise.reject(new Error('negado')); w.copySVG(); await sleep(10);
   ok($('tb-status').textContent === DICT.pt['st.copyFail'], 'copia negada pelo navegador: o status avisa');
+  // Pixel art: o SVG são os pixels da tela, não o último desenho vetorial.
+  const drawn = $('main-svg').innerHTML; w.navigator.clipboard.writeText = v => { got = v; return Promise.resolve(); };
+  w.setRatio(16, 9); w.setMode('pixel'); await sleep(40); w.copySVG(); await sleep(10); const px = got;
+  ok(/<svg[^>]* width="400" height="225"/.test(px) && (px.match(/<path /g) || []).length === 2 && px.includes(PALETTES[0].stroke) && px.includes(PALETTES[0].fill) && !px.includes(drawn.slice(120, 400)), 'pixel art: o SVG leva os pixels, um path por cor, no tamanho do canvas');
+  const name = []; w.HTMLAnchorElement.prototype.click = function () { name.push(this.download); }; w.URL.createObjectURL ??= () => 'blob:x'; w.xSVG();
+  ok(/^vectorforge-pixel-\d+\.svg$/.test(name[0]), `e o arquivo diz que e pixel art (${name[0]})`); delete w.HTMLAnchorElement.prototype.click;
+  w.setMode('vector'); w.setRatio(1, 1); await sleep(40);
+  ok(!/@import|fonts\.g|url\((?!"?data:|#)|<(?:script|link|img)[^>]+(?:src|href)=/.test(html) && (html.match(/@font-face/g) || []).length === 5, 'a pagina nao pede nada a internet: fontes embutidas');
 });
 
 // ── Idioma (DEC-029) ────────────────────────────────────────────────────────
@@ -432,6 +440,7 @@ await group('Traco', async () => {
   ok(await until(() => /&l=dashed&z=40&/.test(w.location.hash)), 'os dois entram no link');
   const b = await open(null, null, { hash: w.location.hash }); ok(b.$('main-svg').innerHTML === both && b.$('s-wob').value === '40' && b.d.querySelector('[data-line="dashed"]').getAttribute('aria-pressed') === 'true', 'e o link abre igual'); a.errors.push(...b.errors); b.w.close();
   w.undo(); await sleep(40); ok(on('dashed') && $('s-wob').value === '0', 'desfazer volta o tremido'); w.undo(); await sleep(40); ok(on('solid') && art() === plain && await until(() => !/&[lz]=/.test(w.location.hash)), 'e o estilo; o desenho e o link sao os de sempre');
+  chip('dotted').click(); await sleep(60); ok(/stroke-dasharray="0.01 /.test(art()) && /stroke-dasharray/.test($('vt0').innerHTML) && !/stroke-dasharray="0.01 /.test($('vt0').innerHTML), 'pontilhado: na miniatura o ponto tem comprimento, senao some no WebKit (FIX-011)');
   const n = () => +$('meta').textContent.match(/~(\d+)/)[1], n0 = n(); chip('double').click(); await sleep(60); ok(gaps('#main-svg').length > 3 && n() === n0, 'duplo: o miolo nao entra na conta de elementos');
   // Trocar o fundo repinta o miolo sem redesenhar: o ornamento feito à mão fica.
   w.toggleDraw(); const h = $('svg-holder'), ev = (t, x, y) => (t === 'pointerdown' ? h : d).dispatchEvent(new w.PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1 }));

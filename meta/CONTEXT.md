@@ -26,8 +26,8 @@ VectorForge é um gerador procedural de arte vetorial que roda inteiramente no b
 
 - **Runtime (o que o usuário final abre):** JavaScript (ES2020, bundlado num único IIFE) + HTML5 + CSS3, tudo inline em `dist/vectorforge.html`. Zero dependências de runtime — igual a sempre.
 - **Desenvolvimento (só para quem edita o código-fonte):** Node.js + esbuild (`^0.24`) como devDependency, via `npm run build` / `npm run watch`. Ver DEC-010.
-- **Fontes:** Google Fonts (DM Mono + Fraunces) via `@import` — única dependência externa do runtime, removível.
-- **Persistência:** nenhuma — tudo em memória/estado JS local.
+- **Fontes:** Inter, DM Mono e Fraunces em `src/fonts/`, recortadas para PT e EN e embutidas no `dist` pelo build (DEC-035). O runtime não pede nada à internet.
+- **Persistência:** `localStorage` do navegador, só para favoritos, idioma e preferências da tela; o desenho mora no link.
 - **Deploy:** `dist/vectorforge.html`, abrível diretamente no browser (`file://`) ou via qualquer servidor estático. **Não** é o `src/index.html` — esse é só o template com placeholders, não abrível sozinho.
 - **Build / tooling:** esbuild bundla `src/main.js` (formato IIFE) → um script Node (`scripts/build.js`) injeta esse JS + o CSS de `src/styles/main.css` no template `src/index.html` → `dist/vectorforge.html`. O Claude Code edita os arquivos de `src/` direto e roda o build (DEC-012).
 
@@ -40,8 +40,9 @@ VectorForge é um gerador procedural de arte vetorial que roda inteiramente no b
 - **Rede automática:** `npm run regress` — compara todas as combinações estilo×tipo com a linha de base e sai 1 se uma saída antiga mudou (DEC-014). `npm run seeds` — catraca de variedade por tipo; sai 1 se algum tipo PERDER variedade (DEC-017, meta de silhueta em DEC-020). `npm run ui` — abre o `dist/` em jsdom e confere o comportamento da interface, depois do build (DEC-029).
 - **Linha de base:** `scripts/regress-baseline.json` e `scripts/seeds-baseline.json`, regravadas com `-- --update` no MESMO commit da mudança intencional.
 - **Build:** `npm run build` gera `dist/vectorforge.html` (versionado, DEC-010). Conferência do artefato: `grep -c "//__SCRIPT__" dist/vectorforge.html` = 0 (Armadilha 9) — o regress e o seeds testam `src/`; quem abre o `dist/` é o `npm run ui`.
+- **No GitHub:** `.github/workflows/testes.yml` roda a rede inteira a cada envio e confere que o `dist` é o que o `src/` gera (DEC-035).
 - **Na tela, pelo dono:** todo gerador novo ou ajustado pede roteiro visual do dono; nenhum instrumento vê aparência.
-- **O que o ambiente do chat não roda:** o Windows do dono, Firefox e Safari. Um Chrome real roda no ambiente do chat e serve para captura e medição (desde 2026-12-22); se «presta», quem diz é o roteiro do dono.
+- **O que o ambiente do chat não roda:** o Windows do dono e o Safari de verdade. Chrome, Firefox e WebKitGTK rodam no ambiente do chat e servem para captura e medição (receita no `LEIA.md` das ferramentas, desde 2026-12-29); se «presta», quem diz é o roteiro do dono.
 
 ---
 
@@ -77,6 +78,7 @@ vectorforge/
 │   │   ├── explore.js           # ciclo de exploração: surprise/newSeed/locks/undo/redo/«Like this»/prévia ao vivo (DEC-015)
 │   │   │                        #   + anti-repetição do R/Surprise: pickNovel, melhor de até 12 candidatos (DEC-022)
 │   │   └── silhouette.js        # silhueta por geometria do SVG (malha 16×16, IoU) — anti-repetição e `npm run seeds` (DEC-020, DEC-022)
+│   ├── fonts/                   # fontes da interface (.woff2) e a licença delas, OFL.txt (DEC-035)
 │   ├── generators/
 │   │   ├── artdeco.js · baroque.js · geometric.js · victorian.js
 │   │   ├── celtic.js · islamic.js · minimal.js · organic.js
@@ -92,6 +94,9 @@ vectorforge/
 │   ├── ui.mjs                   # instrumento da interface (`npm run ui`, jsdom sobre o dist/, DEC-029)
 │   └── seeds-baseline.json      # linha de base: distintos/formas/silhueta por tipo em 40 seeds
 ├── package.json                 # devDependencies: esbuild, jsdom. Scripts: build, watch, regress, seeds, ui
+├── LICENSE                      # MIT
+├── .gitattributes               # todo texto em LF
+├── .github/workflows/testes.yml # testes a cada envio
 ├── .gitignore                   # node_modules/ ignorado; dist/vectorforge.html NÃO (ver DEC-010)
 ├── dist/
 │   └── vectorforge.html         # O ARQUIVO QUE O USUÁRIO ABRE. Gerado por `npm run build`, mas versionado.

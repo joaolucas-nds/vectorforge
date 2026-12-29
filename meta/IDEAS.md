@@ -60,9 +60,6 @@ Medido em v0.15.0 (200 seeds por tipo, 7 valores): em 32 dos 53 tipos o slider S
 ### 2026-11-15 — Unificar o loader de `regress.mjs` e `seeds.mjs`
 Os dois instrumentos têm o mesmo bundle temporário com esbuild + stub de `document` (≈20 linhas duplicadas, decisão consciente do lote 1 da F5 para não mexer no regress junto). Extrair para `scripts/load-generators.mjs` quando um terceiro instrumento aparecer ou quando o stub precisar mudar.
 
-### 2026-11-15 — `.gitattributes` fixando LF
-Ver o item do backlog do STATUS: `* text=auto eol=lf` acaba com o aviso de CRLF em toda WO e com a dúvida «o arquivo está em LF ou CRLF?» nos relatórios.
-
 ### 2026-11-21 — Primeiro número do `mkRand` correlacionado com seeds baixos
 Na folha de contato do lote 5b, os seeds 1, 2, 3 e 6 deram a MESMA primeira escolha do `pickOne` em vários tipos (`flower` tulipa, `leaf` ramo, `spiral` voluta dupla). O R sorteia entre 1 e 999 e a anti-repetição filtra, então o usuário quase não vê; mas folha de contato com seeds 1–10 engana e o padrão do seed inicial (42) fica sujeito a isso. Remédio barato: descartar 1–2 números do PRNG no `mkRand` — muda TODAS as saídas (regress inteiro), então só junto com uma mudança que já regrave tudo. Gatilho: o dono notar que seeds vizinhos se parecem, ou um lote que regrave a linha de base inteira.
 
@@ -90,9 +87,6 @@ Com a escala da célula semeada (0,8×), o pior caso do `artdeco/pattern` em can
 ### 2026-06-30 — Voronoi/Worley (F3 ou F4)
 Diagrama de Voronoi para tesselações islâmicas variáveis e padrão celular orgânico. Implementável com Fortune's algorithm em ~100 linhas ou via `d3-delaunay` (2KB). Worley noise (distância ao ponto Voronoi mais próximo) para texturas de pedra/osso.
 
-### 2026-06-23 — Adicionar JSDoc a todas as funções geradoras
-As funções `genADMedallion`, `genBQFrame`, etc. ainda sem docstrings completas. Convenção do projeto exige docstring em toda função pública. Baixo esforço (tarefa direta para o Claude Code); melhora manutenibilidade. (Parcialmente feito em v0.2.0 — novos geradores já têm JSDoc; os antigos ficam pendentes.)
-
 ---
 
 ## 🛌 Adiadas
@@ -103,6 +97,8 @@ As funções `genADMedallion`, `genBQFrame`, etc. ainda sem docstrings completas
 
 ## ✅ Concluídas
 
+- **`.gitattributes` fixando LF** (ideia de 2026-11-15) — v0.22.0, DEC-035.
+- **JSDoc em todas as funções geradoras** (ideia de 2026-06-23) — completado em v0.22.0, junto com as funções públicas de `src/core/`.
 - **Preset gallery** (ideia de 2026-06-23) — virou os favoritos, com exportar e importar `.json`, em v0.18.0, DEC-031. Guarda o link do desenho em vez do `state` em JSON.
 - **Sonda de interface (jsdom) promovida a instrumento** (ideia de 2026-11-15) — `scripts/ui.mjs` + `npm run ui`, v0.16.0, DEC-029. A sonda foi a única rede que pegou o FIX-004; custo real: cerca de 40 pacotes de desenvolvimento.
 - **Gerador procedural completo com 8 estilos** — implementado em v0.1.0.

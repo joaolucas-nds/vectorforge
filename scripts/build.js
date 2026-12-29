@@ -34,10 +34,12 @@ async function build() {
   });
   const js = jsResult.outputFiles[0].text;
 
-  // 2) CSS é um arquivo único sem @import de outros módulos — só lê direto.
+  // 2) CSS é um arquivo único sem @import de outros módulos: lê direto e troca cada fonte pelo conteúdo
+  //    dela em base64, para o dist não pedir nada à internet.
   //    (Se no futuro o CSS for dividido em vários arquivos, trocar para
   //    esbuild.build({ entryPoints: [...], bundle: true }) igual ao JS.)
-  const css = fs.readFileSync(path.join(SRC, 'styles', 'main.css'), 'utf-8');
+  const css = fs.readFileSync(path.join(SRC, 'styles', 'main.css'), 'utf-8').replace(/url\((\.\.\/fonts\/[\w-]+\.woff2)\)/g,
+    (m, file) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(SRC, 'styles', file)).toString('base64')})`);
 
   // 3) Injeta no template.
   let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf-8');

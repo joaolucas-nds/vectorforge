@@ -6,6 +6,7 @@ export const escapeXml = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`
 export const TAU = Math.PI * 2;
 export const f = n => Math.round(n * 100) / 100;
 
+/** PRNG com seed: devolve uma função que dá números de 0 a 1, sempre na mesma ordem para o mesmo seed. */
 export function mkRand(seed) {
   let s = (seed ^ 0xDEADBEEF) >>> 0;
   return () => {
@@ -64,11 +65,14 @@ export function snoise(xin, yin) {
   return 70 * (n0 + n1 + n2);
 }
 
+/** Ponto a um raio r e ângulo a do centro. */
 export function pt(cx, cy, r, a) { return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+/** Polígono regular de n lados (atributo d). */
 export function polyPath(cx, cy, r, n, rot = -Math.PI / 2) {
   const pts = Array.from({ length: n }, (_, i) => pt(cx, cy, r, rot + i * TAU / n));
   return 'M ' + pts.map(p => `${f(p[0])} ${f(p[1])}`).join(' L ') + ' Z';
 }
+/** Estrela de n pontas, entre os raios r1 e r2 (atributo d). */
 export function starPath(cx, cy, r1, r2, n, rot = -Math.PI / 2) {
   const pts = [];
   for (let i = 0; i < n * 2; i++) {
@@ -77,6 +81,7 @@ export function starPath(cx, cy, r1, r2, n, rot = -Math.PI / 2) {
   }
   return 'M ' + pts.map(p => `${f(p[0])} ${f(p[1])}`).join(' L ') + ' Z';
 }
+/** Curva suave que passa perto dos pontos (atributo d). */
 export function curvePath(pts, closed = false) {
   if (pts.length < 2) return '';
   let d = `M ${f(pts[0][0])} ${f(pts[0][1])}`;

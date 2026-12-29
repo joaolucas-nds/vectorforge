@@ -16,6 +16,7 @@ export function toast(key, { vars = {}, action = null, onAction = null } = {}) {
 /** Fecha sozinho; com botão, dá mais tempo. Mouse ou foco em cima segura o aviso. */
 function arm() { clearTimeout(timer); timer = setTimeout(hideToast, now?.action ? 10000 : 6000); }
 
+/** Fecha o aviso. */
 export function hideToast() {
   clearTimeout(timer);
   now = null;
@@ -33,6 +34,7 @@ export function paintToast() {
   b.textContent = now.action ? t(now.action) : '';
 }
 
+/** Prepara o aviso; chame uma vez. */
 export function initToast() {
   box = document.getElementById('toast');
   box.querySelector('button').addEventListener('click', () => { const fn = now?.onAction; hideToast(); fn?.(); });

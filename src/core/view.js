@@ -7,6 +7,7 @@ import { curvePath } from './utils.js';
 import { doGen, drawArt, repaintBg, setStatus } from './generate.js';
 
 let manualZoom = false; // o zoom atual foi escolhido pelo usuário?
+/** Soma delta ao zoom; 0 = ajustar à tela. */
 export function zoom(delta) {
   if (delta === 0) { fitToView(); return; }
   manualZoom = true;
@@ -16,6 +17,7 @@ export function zoom(delta) {
 /** A janela mudou: enquadra de novo, sem desfazer o zoom escolhido (no celular, a barra do navegador some e volta). */
 export function refit() { if (!manualZoom) fitToView(); }
 let fitRetries = 0;
+/** Enquadra o desenho inteiro na área visível. */
 export function fitToView() {
   const area = document.getElementById('canvas-area');
   const pad = getComputedStyle(area), px = k => parseFloat(pad[k]) || 0; // o respiro do palco muda na tela compacta
@@ -32,6 +34,7 @@ export function fitToView() {
   state.zoom = Math.max(0.1, Math.min(aw / state.w, ah / state.h, 2));
   applyZoom();
 }
+/** Aplica state.zoom ao desenho, ao pixel art e à grade. */
 export function applyZoom() {
   const svg = document.getElementById('main-svg');
   const px  = document.getElementById('px-canvas');
@@ -68,12 +71,14 @@ function paintToggle(id, on) {
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
+/** Liga ou desliga a grade. */
 export function toggleGrid() {
   state.grid = !state.grid;
   document.getElementById('grid-svg').classList.toggle('visible', state.grid);
   paintToggle('btn-grid', state.grid);
   updateGrid();
 }
+/** Redesenha a grade no tamanho atual do desenho. */
 export function updateGrid() {
   if (!state.grid) return;
   const svg = document.getElementById('grid-svg');
@@ -95,6 +100,7 @@ export function updateGrid() {
 
 // Draw mode (freehand sketch on canvas) — eventos de ponteiro: o mesmo código para mouse, dedo e caneta.
 let drawing = null, drawPts = []; // drawing: id do ponteiro que risca, ou null
+/** Liga ou desliga o modo Desenhar. */
 export function toggleDraw() {
   state.draw = !state.draw;
   paintToggle('btn-draw', state.draw);
@@ -131,6 +137,7 @@ document.addEventListener('pointerup', e => {
 });
 document.addEventListener('pointercancel', e => { if (e.pointerId === drawing) endDraw(); });
 
+/** Mostra o risco em andamento. */
 export function previewDraw() {
   const ol = document.getElementById('draw-overlay');
   if (ol) ol.remove();
@@ -146,6 +153,7 @@ export function previewDraw() {
   svg.appendChild(el);
 }
 
+/** Troca o risco por um ornamento do tipo atual, do tamanho dele. */
 export function convertDrawToOrnament() {
   // Analyze drawn stroke and generate ornament that mirrors its bounding shape
   const xs = drawPts.map(p => p[0]), ys = drawPts.map(p => p[1]);

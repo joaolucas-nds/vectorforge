@@ -10,6 +10,21 @@
 
 ---
 
+## [0.22.0] — 2026-12-29
+### Adicionado
+- **SVG do pixel art:** «Baixar SVG» e «Copiar código SVG» levam os pixels da tela, no tamanho do canvas.
+- **Licença MIT.**
+- Testes automáticos no GitHub a cada envio (`.github/workflows/testes.yml`).
+### Alterado
+- **Fontes da interface embutidas:** a tela é a mesma sem internet, e a página não pede nada a outro servidor. O arquivo passa de 195 para 281 KB. Ver DEC-035.
+- Todo texto do repositório fica em LF (`.gitattributes`).
+- `npm run ui` passa a 185 conferências.
+### Corrigido
+- «Baixar SVG» no pixel art entregava o último desenho vetorial.
+- No WebKit, a miniatura de desenho pontilhado saía em branco (FIX-011) e o seletor de resolução do PNG ficava ilegível.
+
+---
+
 ## [0.21.0] — 2026-12-26
 ### Adicionado
 - **Estilo do traço:** contínuo, tracejado, pontilhado ou duplo, em qualquer tipo.

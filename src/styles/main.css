@@ -1,4 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:wght@500&family=Inter:wght@400;500;600&display=swap');
+/* Fontes embutidas no dist pelo build, só com os caracteres de PT e EN: a tela é a mesma sem internet.
+   Licença delas: src/fonts/OFL.txt. */
+@font-face { font-family: Inter; font-weight: 400; src: url(../fonts/inter-400.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 500; src: url(../fonts/inter-500.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 600; src: url(../fonts/inter-600.woff2) format('woff2'); }
+@font-face { font-family: 'DM Mono'; font-weight: 500; src: url(../fonts/dm-mono-500.woff2) format('woff2'); }
+@font-face { font-family: Fraunces; font-weight: 500; src: url(../fonts/fraunces-500.woff2) format('woff2'); }
 
 /* Layout de desktop da F4/B (lote 2, v0.17.0). Cores e medidas do mockup aprovado (DEC-016).
    Texto: --txt e --txt2 sobre qualquer fundo; --txt3 só sobre --bg, --bg2 e --bg3 (≥ 4,5:1). */
@@ -42,7 +48,7 @@ h1, h2 { font: 600 13px/1.4 var(--sans); }
 .btn-w { width: 100%; }
 .btn-group { display: flex; gap: 6px; }
 .btn-group .btn-w { flex: 1; width: auto; }
-.sel { font-family: var(--mono); padding: 0 8px; }
+.sel { font-family: var(--mono); -webkit-appearance: none; appearance: none; padding: 0 24px 0 10px; background: var(--bg3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23c8c2b6' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center / 12px; } /* sem appearance: none, o WebKit pinta a caixa de branco */
 .sel option { background: var(--bg3); color: var(--txt); }
 kbd { font: 500 11px/1.4 var(--mono); color: var(--txt2); border: 1px solid var(--line2); border-radius: 4px; padding: 1px 5px; }
 .btn-p kbd { color: #3d3220; border-color: var(--gold2); }

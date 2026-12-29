@@ -928,3 +928,37 @@ Lote 2 da análise `meta/analises/261225-ANALISE-modificadores.md` (DEC-033). O 
 - **Causa raiz:** o histórico reaproveita a miniatura «Atual» já desenhada. Trocar o fundo repintava a miniatura na tela, mas não a cópia guardada em texto.
 - **Solução:** `repaintBg()` atualiza a tela e a cópia no mesmo lugar.
 - **Lição:** repintar sem redesenhar exige achar todas as cópias do desenho. Existia desde a v0.17.0, e nenhum teste olhava a cor da última miniatura.
+
+---
+
+## DEC-035 — Acabamento antes da pausa: fontes embutidas, licença MIT, testes no GitHub, SVG do pixel art
+**Data:** 2026-12-29 · **Status:** aceita
+
+### Contexto
+F5 fechada. O dono quer deixar o projeto descansar e pediu o lote de acabamento [relatado pelo dono, 2026-12-29].
+
+### Decisão
+1. **Fontes em `src/fonts/`, embutidas pelo build,** só com os caracteres de PT e EN (63 KB). Inter 400, 500 e 600, DM Mono 500 e Fraunces 500 (só as letras do nome). Licença OFL, sem nome reservado, guardada ao lado.
+2. **Licença MIT, em nome de `joaolucas-nds`** [escolha do dono, 2026-12-29].
+3. **GitHub Actions** roda regress, seeds, build, ui, e confere que o `dist` versionado é o que o `src/` gera [escolha do dono, 2026-12-29]. Só leitura: não publica nada.
+4. **«Baixar SVG» no pixel art exporta os pixels,** em vez de ficar desabilitado: um path por cor, já na medida do canvas.
+5. **`.gitattributes`** com LF em todo texto.
+
+### Alternativas consideradas
+- **Continuar com o Google Fonts** — rejeitada: sem internet a tela mudava de letra, e cada visita avisava um terceiro.
+- **Fonte do sistema** — rejeitada: mais leve, mas muda a aparência aprovada em cada computador.
+
+### Consequências
+- Texto novo na interface com caractere fora de PT e EN cai na fonte do sistema: refazer o recorte se isso acontecer.
+- Os três avisos do `npm audit` ficam: são do esbuild e do jsdom, só de desenvolvimento, e não vão no arquivo distribuído. Atualizar pede saltar versões maiores; fica para quando o projeto voltar.
+- Navegadores [medido por instrumento, 2026-12-29]: Chrome 159, Firefox 162 e WebKitGTK 2.52 desenham os mesmos 106 casos byte a byte, sem erro. O Safari de verdade, num Mac ou iPhone, segue sem teste do chat.
+
+---
+
+## FIX-011 — Miniatura de desenho pontilhado em branco no WebKit
+**Data:** 2026-12-29 · **Status:** resolvida
+
+- **Sintoma:** no WebKit, o favorito e a entrada do histórico de um medalhão pontilhado apareciam vazios.
+- **Causa raiz:** o ponto era um traço de comprimento quase zero com ponta redonda. Com a linha abaixo de 1 px na tela, esse motor não desenha a ponta, e não sobra nada.
+- **Solução:** na miniatura, o ponto é um quadradinho da largura da linha. O desenho e o SVG exportado não mudam.
+- **Lição:** a bateria automática deu verde nos três motores; o defeito só apareceu na captura. E a primeira hipótese (comprimento pequeno demais) foi derrubada pela medição antes de virar conserto.
